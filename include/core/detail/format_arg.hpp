@@ -39,16 +39,6 @@ namespace toy::detail {
   \brief One format argument as a tag plus the scalar value the packer reduced it to.
 
   The toy::detail::packArg() overloads build the value at the call site; the tag names the union member that holds it.
-  The packers reduce argument types to tags as follows:
-
-  | Argument type                 | Tag                                          | Rule                                   |
-  |-------------------------------|----------------------------------------------|----------------------------------------|
-  | \c char                       | \ref toy::detail::FormatArgType::charValue   | exact overload                         |
-  | \c bool                       | \ref toy::detail::FormatArgType::boolValue   | exact overload                         |
-  | \c int8_t through int64_t     | \ref toy::detail::FormatArgType::int8Value   | exact overload, value keeps its width  |
-  | \c uint8_t through uint64_t   | \ref toy::detail::FormatArgType::uint8Value  | exact overload, value keeps its width  |
-  | \c const \c char \c *         | \ref toy::detail::FormatArgType::stringValue | exact overload, scan to the terminator |
-  | anything \ref toy::StringLike | \ref toy::detail::FormatArgType::stringValue | template overload, length from size()  |
 
   \section format_arg_features Key Features
 
