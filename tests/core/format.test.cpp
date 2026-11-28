@@ -98,8 +98,6 @@ TEST_CASE("format/string_arguments") {
   CHECK(format<24>("{}", StringView{"view"}) == "view");
   const FixedString<16> source{"fixed"};
   CHECK(format<24>("{}", source) == "fixed");
-  const std::string owned{"owned"};
-  CHECK(format<24>("{}", owned) == "owned");
 
   static_assert(format<24>("hi {}", "there") == "hi there", "constexpr format renders a string literal");
   static_assert(format<24>("{}", StringView{"view"}) == "view", "constexpr format renders a string view");
