@@ -22,9 +22,6 @@
   \brief  Unit tests for toy::format() and toy::vformat().
 */
 
-#include <cstdint>
-#include <string>
-
 #include "core.hpp"
 #include "toy_test.hpp"
 
