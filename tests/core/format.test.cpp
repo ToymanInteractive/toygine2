@@ -110,11 +110,15 @@ TEST_CASE("format/string_arguments") {
 
 // The two length paths diverge on an embedded terminator: StringLike keeps it, the pointer path scans to it.
 TEST_CASE("format/string_embedded_terminator") {
-  const char           raw[5] = {'a', '\x{0}', 'b', 'c', 'd'};
-  const FixedString<8> embedded{raw, 5};
+  static constexpr char    raw[5] = {'a', '\x{0}', 'b', 'c', 'd'};
+  constexpr FixedString<8> embedded{raw, 5};
 
   CHECK(format<16>("{}", embedded).size() == 5);
   CHECK(format<16>("{}", static_cast<const char *>(raw)).size() == 1);
+
+  static_assert(format<16>("{}", embedded).size() == 5, "a StringLike argument keeps its embedded terminator");
+  static_assert(format<16>("{}", static_cast<const char *>(raw)).size() == 1,
+                "a pointer argument stops at its embedded terminator");
 }
 
 } // namespace toy
