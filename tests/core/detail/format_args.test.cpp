@@ -54,8 +54,8 @@ concept CanPackArg = requires(T value) { detail::packArg(value); };
 
 // One packed argument stays small and trivially copyable, so a pack of arguments stays cheap to build and pass.
 TEST_CASE("detail/format_arg/size/trivially_copyable") {
-  static_assert(sizeof(detail::FormatArg) <= 16 && std::is_trivially_copyable_v<detail::FormatArg>,
-                "detail::FormatArg must stay a trivial value of at most sixteen bytes");
+  static_assert(sizeof(detail::FormatArg) <= 24 && std::is_trivially_copyable_v<detail::FormatArg>,
+                "detail::FormatArg must stay a trivial value of at most twenty-four bytes");
 }
 
 // Runtime and constant-evaluated packing produce the same tagged slots, payloads included.
@@ -121,18 +121,33 @@ TEST_CASE("detail/format_arg/packing/integer_slots") {
   static_assert(CanPackArg<int>, "an int packs to the slot of its own width");
 }
 
+// Strings pack to the string slot with their characters and length; constexpr and runtime agree.
+TEST_CASE("detail/format_arg/packing/string_slots") {
+  CHECK(detail::packArg("lit").type == detail::FormatArgType::stringValue);
+  CHECK(detail::packArg("lit").string == StringView{"lit"});
+  CHECK(detail::packArg(StringView{"view"}).type == detail::FormatArgType::stringValue);
+  CHECK(detail::packArg(StringView{"view"}).string == StringView{"view"});
+
+  static_assert(detail::packArg("lit").type == detail::FormatArgType::stringValue
+                  && detail::packArg("lit").string == StringView{"lit"},
+                "a literal packs with its characters and length");
+  static_assert(detail::packArg(StringView{"view"}).type == detail::FormatArgType::stringValue
+                  && detail::packArg(StringView{"view"}).string == StringView{"view"},
+                "a view packs with its characters and length");
+  static_assert(CanPackArg<const char *>, "a C string packs to the string slot");
+  static_assert(CanPackArg<StringView>, "a view packs to the string slot");
+}
+
 // Every type outside the pack surface fails to pack.
 TEST_CASE("detail/format_arg/packing/negative_probes") {
   static_assert(!CanPackArg<Unpackable>, "a type no packer serves must fail the concept");
   static_assert(!CanPackArg<float>, "floating-point values pack nowhere");
   static_assert(!CanPackArg<double>, "floating-point values pack nowhere");
   static_assert(!CanPackArg<Level>, "an enumeration packs through std::to_underlying at the call site");
-  static_assert(!CanPackArg<const char *>, "a pointer must not pack as its implicit bool");
   static_assert(!CanPackArg<std::nullptr_t>, "a null pointer constant must not pack as false");
   static_assert(!CanPackArg<int Unpackable::*>, "a pointer to member data must not pack as its implicit bool");
   static_assert(!CanPackArg<void (Unpackable::*)()>, "a pointer to member function must not pack as its implicit bool");
   static_assert(!CanPackArg<Truthy>, "a class converting to bool must not pack");
-  static_assert(!CanPackArg<StringView>, "views pack nowhere");
 }
 
 } // namespace toy

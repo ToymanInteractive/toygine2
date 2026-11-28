@@ -29,6 +29,7 @@
 #ifndef INCLUDE_CORE_DETAIL_FORMAT_ARG_HPP_
 #define INCLUDE_CORE_DETAIL_FORMAT_ARG_HPP_
 
+#include "core/string_view.hpp"
 #include "format_arg_type.hpp"
 
 namespace toy::detail {
@@ -40,18 +41,21 @@ namespace toy::detail {
   The toy::detail::packArg() overloads build the value at the call site; the tag names the union member that holds it.
   The packers reduce argument types to tags as follows:
 
-  | Argument type               | Tag                                         | Rule                                  |
-  |-----------------------------|---------------------------------------------|---------------------------------------|
-  | \c char                     | \ref toy::detail::FormatArgType::charValue  | exact overload                        |
-  | \c bool                     | \ref toy::detail::FormatArgType::boolValue  | exact overload                        |
-  | \c int8_t through int64_t   |  \ref toy::detail::FormatArgType::int8Value | exact overload, value keeps its width |
-  | \c uint8_t through uint64_t | \ref toy::detail::FormatArgType::uint8Value | exact overload, value keeps its width |
+  | Argument type                 | Tag                                          | Rule                                   |
+  |-------------------------------|----------------------------------------------|----------------------------------------|
+  | \c char                       | \ref toy::detail::FormatArgType::charValue   | exact overload                         |
+  | \c bool                       | \ref toy::detail::FormatArgType::boolValue   | exact overload                         |
+  | \c int8_t through int64_t     | \ref toy::detail::FormatArgType::int8Value   | exact overload, value keeps its width  |
+  | \c uint8_t through uint64_t   | \ref toy::detail::FormatArgType::uint8Value  | exact overload, value keeps its width  |
+  | \c const \c char \c *         | \ref toy::detail::FormatArgType::stringValue | exact overload, scan to the terminator |
+  | anything \ref toy::StringLike | \ref toy::detail::FormatArgType::stringValue | template overload, length from size()  |
 
   \section format_arg_features Key Features
 
   * **Tagged value**: one \ref toy::detail::FormatArgType selects the union member that holds the value.
   * **Trivially copyable**: a tag and a plain scalar, so a pack copies by \c memcpy and rides the stack.
-  * **Fixed footprint**: the tag plus the widest union member; sixteen bytes on a 64-bit target.
+  * **Fixed footprint**: the tag plus the widest union member; twenty-four bytes on a 64-bit target, ten to
+    sixteen on a 32-bit one by the alignment of 64-bit integers.
   * **Constexpr support**: packing a value evaluates in a constant expression.
 
   \section format_arg_usage Usage Example
@@ -67,7 +71,8 @@ namespace toy::detail {
   \section format_arg_performance Performance Characteristics
 
   * **Construction**: one tag store plus one scalar store, constant time.
-  * **Memory usage**: sixteen bytes on a 64-bit target, twelve on a 32-bit one.
+  * **Memory usage**: twenty-four bytes on a 64-bit target, ten to sixteen on a 32-bit one by the alignment of
+    64-bit integers.
 
   \section format_arg_safety Safety Guarantees
 
@@ -77,9 +82,6 @@ namespace toy::detail {
   \sa \ref toy::detail::FormatArgType
 */
 struct FormatArg {
-  /// Which union member holds the packed value.
-  FormatArgType type = FormatArgType::none;
-
   /// The value the tag names; every other member is inactive.
   union {
     /// A single byte.
@@ -111,7 +113,13 @@ struct FormatArg {
 
     /// A 64-bit unsigned integer.
     uint64_t uint64;
+
+    /// A borrowed character range.
+    StringView string;
   };
+
+  /// Which union member holds the packed value.
+  FormatArgType type = FormatArgType::none;
 };
 
 /*!
@@ -205,6 +213,34 @@ constexpr FormatArg packArg(uint32_t value) noexcept;
 constexpr FormatArg packArg(uint64_t value) noexcept;
 
 /*!
+  \brief Packs a C string to the string slot.
+
+  The length is the scan to the terminator, so a terminator among the characters ends the range there.
+
+  \param value C string to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::stringValue.
+
+  \pre \a value is non-null, checked by assert_message in debug builds.
+*/
+constexpr FormatArg packArg(const char * value) noexcept;
+
+/*!
+  \brief Packs a string-like object to the string slot.
+
+  The length is size() of the source, so a terminator among the characters stays inside the range. Every type
+  satisfying \ref toy::StringLike packs, \ref toy::StringView and \ref toy::String included.
+
+  \tparam StringType Source type; satisfies \ref toy::StringLike.
+
+  \param value String to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::stringValue.
+*/
+template <StringLike StringType>
+constexpr FormatArg packArg(const StringType & value) noexcept;
+
+/*!
   \brief Deleted: any argument type the packers do not serve.
 
   A pointer, a pointer to member, a null pointer constant, a floating-point type, or a class converting to \c bool
@@ -217,7 +253,7 @@ constexpr FormatArg packArg(uint64_t value) noexcept;
   \warning Calling this overload is a compile error; only the packed types pack.
 */
 template <typename T>
-constexpr FormatArg packArg(T value) noexcept = delete;
+constexpr FormatArg packArg(const T & value) noexcept = delete;
 
 } // namespace toy::detail
 

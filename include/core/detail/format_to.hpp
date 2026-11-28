@@ -93,6 +93,19 @@ template <typename SinkT, std::unsigned_integral T>
 [[nodiscard]] constexpr size_t formatUIntTo(SinkT & sink, T value) noexcept;
 
 /*!
+  \brief Writes the characters of a string view through \a sink.
+
+  \tparam SinkT Sink type the helper writes through.
+
+  \param sink Sink the characters go to.
+  \param value Characters to write.
+
+  \return Count of bytes handed to \a sink.
+*/
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatStringTo(SinkT & sink, StringView value) noexcept;
+
+/*!
   \brief Writes one packed argument through the formatter its tag selects.
 
   \tparam SinkT Sink type the rendered argument goes to.

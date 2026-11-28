@@ -51,6 +51,7 @@ enum class FormatArgType : uint8_t {
   uint16Value, ///< The \c uint16 member holds a 16-bit unsigned integer.
   uint32Value, ///< The \c uint32 member holds a 32-bit unsigned integer.
   uint64Value, ///< The \c uint64 member holds a 64-bit unsigned integer.
+  stringValue, ///< The \c string member holds a borrowed character range.
 };
 
 } // namespace toy::detail

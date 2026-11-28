@@ -66,6 +66,13 @@ template <typename SinkT, std::unsigned_integral T>
 }
 
 template <typename SinkT>
+[[nodiscard]] constexpr size_t formatStringTo(SinkT & sink, StringView value) noexcept {
+  sink.write(span<const char>{value.data(), value.size()});
+
+  return value.size();
+}
+
+template <typename SinkT>
 [[nodiscard]] constexpr size_t dispatchArgument(SinkT & sink, const FormatArg & arg) noexcept {
   switch (arg.type) {
     case FormatArgType::charValue:
@@ -88,6 +95,8 @@ template <typename SinkT>
       return formatUIntTo(sink, arg.uint32);
     case FormatArgType::uint64Value:
       return formatUIntTo(sink, arg.uint64);
+    case FormatArgType::stringValue:
+      return formatStringTo(sink, arg.string);
     case FormatArgType::none:
       break;
   }

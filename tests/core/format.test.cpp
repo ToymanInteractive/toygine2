@@ -23,6 +23,7 @@
 */
 
 #include <cstdint>
+#include <string>
 
 #include "core.hpp"
 #include "toy_test.hpp"
@@ -91,6 +92,29 @@ TEST_CASE("format/integer_boundaries") {
 
   static_assert(format<24>("{}", int64_t{-9223372036854775807LL - 1}) == "-9223372036854775808",
                 "INT64_MIN renders exactly");
+}
+
+// String arguments render their characters; the pack borrows the bytes.
+TEST_CASE("format/string_arguments") {
+  CHECK(format<24>("hi {}", "there") == "hi there");
+  CHECK(vformat<24>(StringView{"hi {}"}, "there") == "hi there");
+  CHECK(format<24>("{}", StringView{"view"}) == "view");
+  const FixedString<16> source{"fixed"};
+  CHECK(format<24>("{}", source) == "fixed");
+  const std::string owned{"owned"};
+  CHECK(format<24>("{}", owned) == "owned");
+
+  static_assert(format<24>("hi {}", "there") == "hi there", "constexpr format renders a string literal");
+  static_assert(format<24>("{}", StringView{"view"}) == "view", "constexpr format renders a string view");
+}
+
+// The two length paths diverge on an embedded terminator: StringLike keeps it, the pointer path scans to it.
+TEST_CASE("format/string_embedded_terminator") {
+  const char           raw[5] = {'a', '\x{0}', 'b', 'c', 'd'};
+  const FixedString<8> embedded{raw, 5};
+
+  CHECK(format<16>("{}", embedded).size() == 5);
+  CHECK(format<16>("{}", static_cast<const char *>(raw)).size() == 1);
 }
 
 } // namespace toy
