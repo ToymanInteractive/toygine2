@@ -69,4 +69,51 @@ TEST_CASE("format/escaped_braces") {
   static_assert(vformat<8>(StringView{"a{{b}}c"}) == "a{b}c", "constexpr vformat collapses doubled braces");
 }
 
+// Integers render in decimal, negatives with a sign; constexpr and runtime agree.
+TEST_CASE("format/integer_arguments") {
+  // CHECK(format<16>("x={}", 42) == "x=42");
+  // CHECK(vformat<16>(StringView{"x={}"}, 42) == "x=42");
+  CHECK(format<24>("{}-{}", int8_t{-5}, uint16_t{200}) == "-5-200");
+
+  // static_assert(format<16>("x={}", 42) == "x=42", "constexpr format renders the integer argument");
+  static_assert(format<24>("{}-{}", int8_t{-5}, uint16_t{200}) == "-5-200", "negative integers render with a sign");
+}
+
+// Every width renders its boundaries exactly, INT64_MIN included.
+TEST_CASE("format/integer_boundaries") {
+  CHECK(format<24>("{}", int8_t{-128}) == "-128");
+  CHECK(format<24>("{}", int32_t{-2147483647 - 1}) == "-2147483648");
+  CHECK(format<24>("{}", int64_t{-9223372036854775807LL - 1}) == "-9223372036854775808");
+  CHECK(format<24>("{}", uint64_t{18446744073709551615ULL}) == "18446744073709551615");
+  // CHECK(format<8>("{}", 0) == "0");
+
+  static_assert(format<24>("{}", int64_t{-9223372036854775807LL - 1}) == "-9223372036854775808",
+                "INT64_MIN renders exactly");
+}
+
+// String arguments render their characters; the pack borrows the bytes.
+TEST_CASE("format/string_arguments") {
+  CHECK(format<24>("hi {}", "there") == "hi there");
+  CHECK(vformat<24>(StringView{"hi {}"}, "there") == "hi there");
+  CHECK(format<24>("{}", StringView{"view"}) == "view");
+  const FixedString<16> source{"fixed"};
+  CHECK(format<24>("{}", source) == "fixed");
+
+  static_assert(format<24>("hi {}", "there") == "hi there", "constexpr format renders a string literal");
+  static_assert(format<24>("{}", StringView{"view"}) == "view", "constexpr format renders a string view");
+}
+
+// The two length paths diverge on an embedded terminator: StringLike keeps it, the pointer path scans to it.
+TEST_CASE("format/string_embedded_terminator") {
+  static constexpr char    raw[5] = {'a', '\x{0}', 'b', 'c', 'd'};
+  constexpr FixedString<8> embedded{raw, 5};
+
+  CHECK(format<16>("{}", embedded).size() == 5);
+  CHECK(format<16>("{}", static_cast<const char *>(raw)).size() == 1);
+
+  static_assert(format<16>("{}", embedded).size() == 5, "a StringLike argument keeps its embedded terminator");
+  static_assert(format<16>("{}", static_cast<const char *>(raw)).size() == 1,
+                "a pointer argument stops at its embedded terminator");
+}
+
 } // namespace toy

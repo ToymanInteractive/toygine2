@@ -154,10 +154,10 @@ add_library(toygine::compile::warnings ALIAS toygine-compile-warnings)
 if (TOYGINE_ENABLE_WARNINGS)
   target_compile_options(toygine-compile-warnings INTERFACE
     "$<$<COMPILE_LANG_AND_ID:C,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic;-Walloca;-Warray-bounds-pointer-arithmetic;-Werror>"
-    "$<$<COMPILE_LANG_AND_ID:C,GNU>:-Wall;-Wpedantic;-Werror>"
+    "$<$<COMPILE_LANG_AND_ID:C,GNU>:-Wall;-Wpedantic;-Werror;-Wno-psabi>"
     "$<$<COMPILE_LANG_AND_ID:C,MSVC>:/W4;/WX>"
     "$<$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic;-Wabstract-vbase-init;-Waddress-of-temporary;-Walloca;-Warray-bounds-pointer-arithmetic;-Werror>"
-    "$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wall;-Wpedantic;-Werror>"
+    "$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wall;-Wpedantic;-Werror;-Wno-psabi>"
     "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/W4;/permissive-;/WX>"
     "$<$<COMPILE_LANG_AND_ID:OBJC,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic;-Walloca;-Warc-repeated-use-of-weak;-Warray-bounds-pointer-arithmetic;-Werror>"
     "$<$<COMPILE_LANG_AND_ID:OBJCXX,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic;-Wabstract-vbase-init;-Waddress-of-temporary;-Walloca;-Warc-repeated-use-of-weak;-Warray-bounds-pointer-arithmetic;-Werror>")

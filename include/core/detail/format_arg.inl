@@ -28,11 +28,52 @@
 namespace toy::detail {
 
 constexpr FormatArg packArg(char value) noexcept {
-  return FormatArg{.type = FormatArgType::charValue, .character = value};
+  return FormatArg{.character = value, .type = FormatArgType::charValue};
 }
 
 constexpr FormatArg packArg(bool value) noexcept {
-  return FormatArg{.type = FormatArgType::boolValue, .boolean = value};
+  return FormatArg{.boolean = value, .type = FormatArgType::boolValue};
+}
+
+constexpr FormatArg packArg(int8_t value) noexcept {
+  return FormatArg{.int8 = value, .type = FormatArgType::int8Value};
+}
+
+constexpr FormatArg packArg(int16_t value) noexcept {
+  return FormatArg{.int16 = value, .type = FormatArgType::int16Value};
+}
+
+constexpr FormatArg packArg(int32_t value) noexcept {
+  return FormatArg{.int32 = value, .type = FormatArgType::int32Value};
+}
+
+constexpr FormatArg packArg(int64_t value) noexcept {
+  return FormatArg{.int64 = value, .type = FormatArgType::int64Value};
+}
+
+constexpr FormatArg packArg(uint8_t value) noexcept {
+  return FormatArg{.uint8 = value, .type = FormatArgType::uint8Value};
+}
+
+constexpr FormatArg packArg(uint16_t value) noexcept {
+  return FormatArg{.uint16 = value, .type = FormatArgType::uint16Value};
+}
+
+constexpr FormatArg packArg(uint32_t value) noexcept {
+  return FormatArg{.uint32 = value, .type = FormatArgType::uint32Value};
+}
+
+constexpr FormatArg packArg(uint64_t value) noexcept {
+  return FormatArg{.uint64 = value, .type = FormatArgType::uint64Value};
+}
+
+constexpr FormatArg packArg(const char * value) noexcept {
+  return FormatArg{.string = StringView{value}, .type = FormatArgType::stringValue};
+}
+
+template <StringLike StringType>
+constexpr FormatArg packArg(const StringType & value) noexcept {
+  return FormatArg{.string = StringView{value}, .type = FormatArgType::stringValue};
 }
 
 } // namespace toy::detail
