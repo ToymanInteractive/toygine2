@@ -75,7 +75,7 @@ struct FormatArg {
   /// The value the tag names; every other member is inactive.
   union {
     /// A single byte.
-    char character;
+    char character{};
 
     /// A truth value.
     bool boolean;
