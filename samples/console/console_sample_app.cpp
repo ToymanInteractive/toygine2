@@ -21,10 +21,9 @@
   \file   console_sample_app.cpp
   \brief  Console sample: hello world and a chrono demo.
 
-  The ConsoleApplication branch prints the greeting and version, reads the wall clock from toy::chrono::SystemClock,
-  the steady counter's frequency and tick count from toy::chrono::SteadyClock, and the output span its
-  toy::chrono::Stopwatch covered. 64-bit readings go through toy::detail::itoa: console libcs disagree on printf length
-  modifiers. The Mega Drive target keeps a raw _EntryPoint.
+  The ConsoleApplication branch prints the greeting and version, reads toy::chrono::SystemClock and
+  toy::chrono::SteadyClock, and renders dynamic lines through toy::format(). The Mega Drive target keeps a raw
+  _EntryPoint.
 */
 
 #include "toygine.hpp"
@@ -65,12 +64,8 @@ bool ConsoleSampleApp::runInternal() noexcept {
   }
   writeOutputLine(toy::StringView{""});
 
-  toy::array<char, 24> bufferMajor{};
-  toy::array<char, 24> bufferMinor{};
-  toy::array<char, 24> bufferPatch{};
-  printf("App Version: %s.%s.%s (%s)\n", toy::detail::utoa(toy::span{bufferMajor}, version().major),
-         toy::detail::utoa(toy::span{bufferMinor}, version().minor),
-         toy::detail::utoa(toy::span{bufferPatch}, version().patch), version().revision.c_str());
+  writeOutputLine(toy::format<128>("App Version: {}.{}.{} ({})", version().major, version().minor, version().patch,
+                                   version().revision));
   writeOutputLine(toy::StringView{""});
 
   if (argsCount() > 1) {
@@ -78,24 +73,23 @@ bool ConsoleSampleApp::runInternal() noexcept {
     writeOutputLine(toy::StringView{"arguments:"});
     for (size_t index = 1; index < argsCount(); ++index)
       if (const char * value = arg(index); value != nullptr)
-        printf("- %s\n", value);
+        writeOutputLine(toy::format<256>("- {}", value));
   }
 
-  if (pid() != 0) {
-    toy::array<char, 24> buffer{};
-    printf("System pid: %s\n", toy::detail::utoa(toy::span{buffer}, pid()));
-  }
+  if (pid() != 0)
+    writeOutputLine(toy::format<64>("System pid: {}", pid()));
 
-  const auto calendar = toy::chrono::SystemClock::now();
-  printf("System clock: %04d-%02d-%02d %02d:%02d:%02d.%03d dow: %d tz: utc%+d min\n", calendar.year, calendar.month,
-         calendar.day, calendar.hour, calendar.minute, calendar.second, calendar.millisecond, calendar.dayOfWeek,
-         calendar.tzOffsetMinutes);
+  const auto calendar        = toy::chrono::SystemClock::now();
+  const int  timezoneOffset  = calendar.tzOffsetMinutes;
+  const char timezoneSign    = timezoneOffset < 0 ? '-' : '+';
+  const int  timezoneMinutes = timezoneOffset < 0 ? -timezoneOffset : timezoneOffset;
+  writeOutputLine(toy::format<128>("System clock: {}-{}-{} {}:{}:{}.{} dow: {} tz: utc{}{} min", calendar.year,
+                                   calendar.month, calendar.day, calendar.hour, calendar.minute, calendar.second,
+                                   calendar.millisecond, calendar.dayOfWeek, timezoneSign, timezoneMinutes));
 
-  toy::array<char, 24> buffer{};
-  printf("Steady clock frequency: %s Hz\n",
-         toy::detail::itoa(toy::span{buffer}, toy::chrono::SteadyClock::frequency()));
-  printf("Steady clock ticks: %s\n", toy::detail::itoa(toy::span{buffer}, toy::chrono::SteadyClock::nowTicks()));
-  printf("Steady clock elapsed: %s ns\n", toy::detail::itoa(toy::span{buffer}, watch.elapsed().count()));
+  writeOutputLine(toy::format<64>("Steady clock frequency: {} Hz", toy::chrono::SteadyClock::frequency()));
+  writeOutputLine(toy::format<64>("Steady clock ticks: {}", toy::chrono::SteadyClock::nowTicks()));
+  writeOutputLine(toy::format<64>("Steady clock elapsed: {} ns", watch.elapsed().count()));
 
   writeOutputLine(toy::StringView{""});
   writeErrorLine(toy::StringView("!!!Error message demo:: this is not an error!!!"));

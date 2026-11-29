@@ -127,18 +127,157 @@ TEST_CASE("format_to/walk/positional_placeholders") {
                 "an argument without a placeholder is ignored");
 }
 
-// Each argument tag selects the formatter for its fixed representation.
-TEST_CASE("format_to/dispatch/char_and_bool") {
+// Boolean arguments render as true or false.
+TEST_CASE("format_to/dispatch/bool") {
   CHECK(recorded("{}", detail::packArg(true)) == "true");
   CHECK(recorded("{}", detail::packArg(false)) == "false");
-  CHECK(recorded("{}", detail::packArg('x')) == "x");
   CHECK(written("{}", detail::packArg(true)) == 4);
   CHECK(written("{}", detail::packArg(false)) == 5);
-  CHECK(written("{}", detail::packArg('x')) == 1);
 
   static_assert(written("{}", detail::packArg(true)) == 4, "true renders as a word");
   static_assert(written("{}", detail::packArg(false)) == 5, "false renders as a word");
+}
+
+// Character arguments render as a single character.
+TEST_CASE("format_to/dispatch/char") {
+  CHECK(recorded("{}", detail::packArg('x')) == "x");
+  CHECK(written("{}", detail::packArg('x')) == 1);
+
   static_assert(written("{}", detail::packArg('x')) == 1, "a character renders itself");
+}
+
+// Integer formatters render the minimum signed and maximum unsigned values at every width.
+TEST_CASE("format_to/dispatch/integer_boundaries") {
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<int8_t>::min())) == "-128");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<int16_t>::min())) == "-32768");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<int32_t>::min())) == "-2147483648");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<int64_t>::min())) == "-9223372036854775808");
+
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<uint8_t>::max())) == "255");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<uint16_t>::max())) == "65535");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<uint32_t>::max())) == "4294967295");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<uint64_t>::max())) == "18446744073709551615");
+
+  CHECK(written("{}", detail::packArg(std::numeric_limits<int8_t>::min())) == StringView{"-128"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<int16_t>::min())) == StringView{"-32768"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<int32_t>::min())) == StringView{"-2147483648"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<int64_t>::min()))
+        == StringView{"-9223372036854775808"}.size());
+
+  CHECK(written("{}", detail::packArg(std::numeric_limits<uint8_t>::max())) == StringView{"255"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<uint16_t>::max())) == StringView{"65535"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<uint32_t>::max())) == StringView{"4294967295"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<uint64_t>::max()))
+        == StringView{"18446744073709551615"}.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<int8_t>::min())) == StringView{"-128"}.size(),
+                "int8_t renders its minimum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<int16_t>::min())) == StringView{"-32768"}.size(),
+                "int16_t renders its minimum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<int32_t>::min())) == StringView{"-2147483648"}.size(),
+                "int32_t renders its minimum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<int64_t>::min()))
+                  == StringView{"-9223372036854775808"}.size(),
+                "int64_t renders its minimum value");
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<uint8_t>::max())) == StringView{"255"}.size(),
+                "uint8_t renders its maximum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<uint16_t>::max())) == StringView{"65535"}.size(),
+                "uint16_t renders its maximum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<uint32_t>::max())) == StringView{"4294967295"}.size(),
+                "uint32_t renders its maximum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<uint64_t>::max()))
+                  == StringView{"18446744073709551615"}.size(),
+                "uint64_t renders its maximum value");
+
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<short>::min())) == "-32768");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<short int>::min())) == "-32768");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<long long>::min())) == "-9223372036854775808");
+
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<unsigned short>::max())) == "65535");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<unsigned short int>::max())) == "65535");
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<unsigned long long>::max())) == "18446744073709551615");
+
+  CHECK(written("{}", detail::packArg(std::numeric_limits<short>::min())) == StringView{"-32768"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<short int>::min())) == StringView{"-32768"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<long long>::min()))
+        == StringView{"-9223372036854775808"}.size());
+
+  CHECK(written("{}", detail::packArg(std::numeric_limits<unsigned short>::max())) == StringView{"65535"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<unsigned short int>::max())) == StringView{"65535"}.size());
+  CHECK(written("{}", detail::packArg(std::numeric_limits<unsigned long long>::max()))
+        == StringView{"18446744073709551615"}.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<short>::min())) == StringView{"-32768"}.size(),
+                "short renders its minimum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<short int>::min())) == StringView{"-32768"}.size(),
+                "short int renders its minimum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<long long>::min()))
+                  == StringView{"-9223372036854775808"}.size(),
+                "long long renders its minimum value");
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<unsigned short>::max()))
+                  == StringView{"65535"}.size(),
+                "unsigned short renders its maximum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<unsigned short int>::max()))
+                  == StringView{"65535"}.size(),
+                "unsigned short int renders its maximum value");
+  static_assert(written("{}", detail::packArg(std::numeric_limits<unsigned long long>::max()))
+                  == StringView{"18446744073709551615"}.size(),
+                "unsigned long long int renders its maximum value");
+}
+
+// Long integers render through the slot matching their target width.
+TEST_CASE("format_to/dispatch/long_widths") {
+  constexpr StringView longMinimum = sizeof(long) == sizeof(int32_t) ? StringView{"-2147483648"}
+                                                                     : StringView{"-9223372036854775808"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<long>::min())) == longMinimum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<long>::min())) == longMinimum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<long>::min())) == longMinimum.size(),
+                "long renders its minimum value");
+
+  constexpr StringView unsignedLongMaximum = sizeof(unsigned long) == sizeof(uint32_t)
+                                               ? StringView{"4294967295"}
+                                               : StringView{"18446744073709551615"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<unsigned long>::max())) == unsignedLongMaximum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<unsigned long>::max())) == unsignedLongMaximum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<unsigned long>::max())) == unsignedLongMaximum.size(),
+                "unsigned long renders its maximum value");
+}
+
+// Standard integer aliases render through the slot matching their signedness and width.
+TEST_CASE("format_to/dispatch/standard_integer_aliases") {
+  constexpr StringView sizeMaximum = sizeof(std::size_t) == sizeof(uint32_t) ? StringView{"4294967295"}
+                                                                             : StringView{"18446744073709551615"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<std::size_t>::max())) == sizeMaximum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<std::size_t>::max())) == sizeMaximum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<std::size_t>::max())) == sizeMaximum.size(),
+                "size_t renders its maximum value");
+
+  constexpr StringView ptrdiffMinimum = sizeof(std::ptrdiff_t) == sizeof(int32_t) ? StringView{"-2147483648"}
+                                                                                  : StringView{"-9223372036854775808"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<std::ptrdiff_t>::min())) == ptrdiffMinimum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<std::ptrdiff_t>::min())) == ptrdiffMinimum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<std::ptrdiff_t>::min())) == ptrdiffMinimum.size(),
+                "ptrdiff_t renders its minimum value");
+
+  constexpr StringView intmaxMinimum = StringView{"-9223372036854775808"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<std::intmax_t>::min())) == intmaxMinimum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<std::intmax_t>::min())) == intmaxMinimum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<std::intmax_t>::min())) == intmaxMinimum.size(),
+                "intmax_t renders its minimum value");
+
+  constexpr StringView uintmaxMaximum = StringView{"18446744073709551615"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<std::uintmax_t>::max())) == uintmaxMaximum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<std::uintmax_t>::max())) == uintmaxMaximum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<std::uintmax_t>::max())) == uintmaxMaximum.size(),
+                "uintmax_t renders its maximum value");
 }
 
 // An argument with no packed value writes nothing and returns a zero byte count.
