@@ -127,17 +127,22 @@ TEST_CASE("format_to/walk/positional_placeholders") {
                 "an argument without a placeholder is ignored");
 }
 
-// Each argument tag selects the formatter for its fixed representation.
-TEST_CASE("format_to/dispatch/char_and_bool") {
+// Boolean arguments render as true or false.
+TEST_CASE("format_to/dispatch/bool") {
   CHECK(recorded("{}", detail::packArg(true)) == "true");
   CHECK(recorded("{}", detail::packArg(false)) == "false");
-  CHECK(recorded("{}", detail::packArg('x')) == "x");
   CHECK(written("{}", detail::packArg(true)) == 4);
   CHECK(written("{}", detail::packArg(false)) == 5);
-  CHECK(written("{}", detail::packArg('x')) == 1);
 
   static_assert(written("{}", detail::packArg(true)) == 4, "true renders as a word");
   static_assert(written("{}", detail::packArg(false)) == 5, "false renders as a word");
+}
+
+// Character arguments render as a single character.
+TEST_CASE("format_to/dispatch/char") {
+  CHECK(recorded("{}", detail::packArg('x')) == "x");
+  CHECK(written("{}", detail::packArg('x')) == 1);
+
   static_assert(written("{}", detail::packArg('x')) == 1, "a character renders itself");
 }
 
