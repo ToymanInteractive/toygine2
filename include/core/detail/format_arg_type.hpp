@@ -34,8 +34,8 @@ namespace toy::detail {
   \enum  FormatArgType
   \brief The union member of \ref toy::detail::FormatArg that holds the packed value.
 
-  The packer selects the tag from the argument type alone; every other member stays inactive. An integer argument
-  packs to the slot of its own width, so the exact type the caller passed stays visible in the pack.
+  The packer selects the tag from the argument kind; every other member stays inactive. Integer arguments pack to the
+  slot matching their sign and width, so distinct types can share a tag.
 
   \sa \ref toy::detail::FormatArg
 */

@@ -96,6 +96,14 @@ TEST_CASE("detail/format_arg/packing/integer_slots") {
   CHECK(detail::packArg(std::numeric_limits<long long>::min()).type == detail::FormatArgType::int64Value);
   CHECK(detail::packArg(std::numeric_limits<long long>::min()).int64 == std::numeric_limits<long long>::min());
 
+  const auto packedLong = detail::packArg(std::numeric_limits<long>::min());
+  CHECK(packedLong.type
+        == (sizeof(long) == sizeof(int32_t) ? detail::FormatArgType::int32Value : detail::FormatArgType::int64Value));
+  if constexpr (sizeof(long) == sizeof(int32_t))
+    CHECK(packedLong.int32 == std::numeric_limits<long>::min());
+  else
+    CHECK(packedLong.int64 == std::numeric_limits<long>::min());
+
   CHECK(detail::packArg(std::numeric_limits<uint8_t>::max()).type == detail::FormatArgType::uint8Value);
   CHECK(detail::packArg(std::numeric_limits<uint8_t>::max()).uint8 == uint8_t{255});
   CHECK(detail::packArg(std::numeric_limits<uint16_t>::max()).type == detail::FormatArgType::uint16Value);
@@ -112,6 +120,15 @@ TEST_CASE("detail/format_arg/packing/integer_slots") {
   CHECK(detail::packArg(std::numeric_limits<unsigned long long>::max()).type == detail::FormatArgType::uint64Value);
   CHECK(detail::packArg(std::numeric_limits<unsigned long long>::max()).uint64
         == uint64_t{18'446'744'073'709'551'615ULL});
+
+  const auto packedUnsignedLong = detail::packArg(std::numeric_limits<unsigned long>::max());
+  CHECK(packedUnsignedLong.type
+        == (sizeof(unsigned long) == sizeof(uint32_t) ? detail::FormatArgType::uint32Value
+                                                      : detail::FormatArgType::uint64Value));
+  if constexpr (sizeof(unsigned long) == sizeof(uint32_t))
+    CHECK(packedUnsignedLong.uint32 == std::numeric_limits<unsigned long>::max());
+  else
+    CHECK(packedUnsignedLong.uint64 == std::numeric_limits<unsigned long>::max());
 
   static_assert(detail::packArg(int8_t{-1}).type == detail::FormatArgType::int8Value
                   && detail::packArg(int8_t{-1}).int8 == int8_t{-1},
@@ -137,6 +154,24 @@ TEST_CASE("detail/format_arg/packing/integer_slots") {
   static_assert(detail::packArg(uint64_t{1}).type == detail::FormatArgType::uint64Value
                   && detail::packArg(uint64_t{1}).uint64 == uint64_t{1},
                 "uint64_t keeps its own slot");
+  static_assert(detail::packArg(std::numeric_limits<long>::min()).type
+                  == (sizeof(long) == sizeof(int32_t) ? detail::FormatArgType::int32Value
+                                                      : detail::FormatArgType::int64Value),
+                "long packs to the slot matching its width");
+  static_assert(sizeof(long) == sizeof(int32_t)
+                  ? detail::packArg(std::numeric_limits<long>::min()).int32 == std::numeric_limits<long>::min()
+                  : detail::packArg(std::numeric_limits<long>::min()).int64 == std::numeric_limits<long>::min(),
+                "long keeps its payload");
+  static_assert(detail::packArg(std::numeric_limits<unsigned long>::max()).type
+                  == (sizeof(unsigned long) == sizeof(uint32_t) ? detail::FormatArgType::uint32Value
+                                                                : detail::FormatArgType::uint64Value),
+                "unsigned long packs to the slot matching its width");
+  static_assert(sizeof(unsigned long) == sizeof(uint32_t)
+                  ? detail::packArg(std::numeric_limits<unsigned long>::max()).uint32
+                      == std::numeric_limits<unsigned long>::max()
+                  : detail::packArg(std::numeric_limits<unsigned long>::max()).uint64
+                      == std::numeric_limits<unsigned long>::max(),
+                "unsigned long keeps its payload");
   // static_assert(CanPackArg<int>, "an int packs to the slot of its own width");
 }
 

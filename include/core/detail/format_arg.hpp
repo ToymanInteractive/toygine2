@@ -158,11 +158,12 @@ constexpr FormatArg packArg(short value) noexcept;
 constexpr FormatArg packArg(int value) noexcept;
 
 /*!
-  \brief Packs a long signed integer to its own slot.
+  \brief Packs a long integer to the slot matching its width.
 
   \param value Integer to pack.
 
-  \return The argument tagged \ref toy::detail::FormatArgType::int64Value.
+  \return \ref toy::detail::FormatArgType::int32Value when \c long is 32 bits, otherwise
+          \ref toy::detail::FormatArgType::int64Value.
 */
 constexpr FormatArg packArg(long value) noexcept;
 
@@ -194,7 +195,7 @@ constexpr FormatArg packArg(unsigned char value) noexcept;
 constexpr FormatArg packArg(unsigned short value) noexcept;
 
 /*!
-  \brief Packs a unsigned integer to its own slot.
+  \brief Packs an unsigned integer to its own slot.
 
   \param value Integer to pack.
 
@@ -203,11 +204,12 @@ constexpr FormatArg packArg(unsigned short value) noexcept;
 constexpr FormatArg packArg(unsigned int value) noexcept;
 
 /*!
-  \brief Packs a long unsigned integer to its own slot.
+  \brief Packs an unsigned long integer to the slot matching its width.
 
   \param value Integer to pack.
 
-  \return The argument tagged \ref toy::detail::FormatArgType::uint64Value.
+  \return \ref toy::detail::FormatArgType::uint32Value when \c unsigned long is 32 bits, otherwise
+          \ref toy::detail::FormatArgType::uint64Value.
 */
 constexpr FormatArg packArg(unsigned long value) noexcept;
 

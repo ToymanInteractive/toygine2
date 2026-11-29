@@ -227,6 +227,26 @@ TEST_CASE("format_to/dispatch/integer_boundaries") {
                 "unsigned long long int renders its maximum value");
 }
 
+// Long integers render through the slot matching their target width.
+TEST_CASE("format_to/dispatch/long_widths") {
+  constexpr StringView longMinimum = sizeof(long) == sizeof(int32_t) ? StringView{"-2147483648"}
+                                                                     : StringView{"-9223372036854775808"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<long>::min())) == longMinimum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<long>::min())) == longMinimum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<long>::min())) == longMinimum.size(),
+                "long renders its minimum value");
+
+  constexpr StringView unsignedLongMaximum = sizeof(unsigned long) == sizeof(uint32_t)
+                                               ? StringView{"4294967295"}
+                                               : StringView{"18446744073709551615"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<unsigned long>::max())) == unsignedLongMaximum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<unsigned long>::max())) == unsignedLongMaximum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<unsigned long>::max())) == unsignedLongMaximum.size(),
+                "unsigned long renders its maximum value");
+}
+
 // An argument with no packed value writes nothing and returns a zero byte count.
 TEST_CASE("format_to/dispatch/none") {
   CHECK(recorded("{}", detail::FormatArg{}) == "");
