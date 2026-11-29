@@ -137,34 +137,43 @@ constexpr FormatArg packArg(bool value) noexcept;
 
   \return The argument tagged \ref toy::detail::FormatArgType::int8Value.
 */
-constexpr FormatArg packArg(int8_t value) noexcept;
+constexpr FormatArg packArg(signed char value) noexcept;
 
 /*!
-  \brief Packs a 16-bit signed integer to its own slot.
+  \brief Packs a short signed integer to its own slot.
 
   \param value Integer to pack.
 
   \return The argument tagged \ref toy::detail::FormatArgType::int16Value.
 */
-constexpr FormatArg packArg(int16_t value) noexcept;
+constexpr FormatArg packArg(short value) noexcept;
 
 /*!
-  \brief Packs a 32-bit signed integer to its own slot.
+  \brief Packs a signed integer to its own slot.
 
   \param value Integer to pack.
 
   \return The argument tagged \ref toy::detail::FormatArgType::int32Value.
 */
-constexpr FormatArg packArg(int32_t value) noexcept;
+constexpr FormatArg packArg(int value) noexcept;
 
 /*!
-  \brief Packs a 64-bit signed integer to its own slot.
+  \brief Packs a long signed integer to its own slot.
 
   \param value Integer to pack.
 
   \return The argument tagged \ref toy::detail::FormatArgType::int64Value.
 */
-constexpr FormatArg packArg(int64_t value) noexcept;
+constexpr FormatArg packArg(long value) noexcept;
+
+/*!
+  \brief Packs a long long integer to the signed 64-bit slot.
+
+  \param value Integer to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::int64Value.
+*/
+constexpr FormatArg packArg(long long value) noexcept;
 
 /*!
   \brief Packs an 8-bit unsigned integer to its own slot.
@@ -173,34 +182,43 @@ constexpr FormatArg packArg(int64_t value) noexcept;
 
   \return The argument tagged \ref toy::detail::FormatArgType::uint8Value.
 */
-constexpr FormatArg packArg(uint8_t value) noexcept;
+constexpr FormatArg packArg(unsigned char value) noexcept;
 
 /*!
-  \brief Packs a 16-bit unsigned integer to its own slot.
+  \brief Packs a short unsigned integer to its own slot.
 
   \param value Integer to pack.
 
   \return The argument tagged \ref toy::detail::FormatArgType::uint16Value.
 */
-constexpr FormatArg packArg(uint16_t value) noexcept;
+constexpr FormatArg packArg(unsigned short value) noexcept;
 
 /*!
-  \brief Packs a 32-bit unsigned integer to its own slot.
+  \brief Packs a unsigned integer to its own slot.
 
   \param value Integer to pack.
 
   \return The argument tagged \ref toy::detail::FormatArgType::uint32Value.
 */
-constexpr FormatArg packArg(uint32_t value) noexcept;
+constexpr FormatArg packArg(unsigned int value) noexcept;
 
 /*!
-  \brief Packs a 64-bit unsigned integer to its own slot.
+  \brief Packs a long unsigned integer to its own slot.
 
   \param value Integer to pack.
 
   \return The argument tagged \ref toy::detail::FormatArgType::uint64Value.
 */
-constexpr FormatArg packArg(uint64_t value) noexcept;
+constexpr FormatArg packArg(unsigned long value) noexcept;
+
+/*!
+  \brief Packs an unsigned long long integer to the unsigned 64-bit slot.
+
+  \param value Integer to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::uint64Value.
+*/
+constexpr FormatArg packArg(unsigned long long value) noexcept;
 
 /*!
   \brief Packs a C string to the string slot.

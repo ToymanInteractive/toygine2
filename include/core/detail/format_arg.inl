@@ -35,35 +35,71 @@ constexpr FormatArg packArg(bool value) noexcept {
   return FormatArg{.boolean = value, .type = FormatArgType::boolValue};
 }
 
-constexpr FormatArg packArg(int8_t value) noexcept {
+constexpr FormatArg packArg(signed char value) noexcept {
+  static_assert(sizeof(value) == sizeof(int8_t), "Unsupported value size");
+
   return FormatArg{.int8 = value, .type = FormatArgType::int8Value};
 }
 
-constexpr FormatArg packArg(int16_t value) noexcept {
+constexpr FormatArg packArg(short value) noexcept {
+  static_assert(sizeof(value) == sizeof(int16_t), "Unsupported value size");
+
   return FormatArg{.int16 = value, .type = FormatArgType::int16Value};
 }
 
-constexpr FormatArg packArg(int32_t value) noexcept {
-  return FormatArg{.int32 = value, .type = FormatArgType::int32Value};
+constexpr FormatArg packArg(int value) noexcept {
+  static_assert(sizeof(value) == sizeof(int16_t) || sizeof(value) == sizeof(int32_t), "Unsupported value size");
+
+  if constexpr (sizeof(value) == sizeof(int16_t))
+    return FormatArg{.int16 = static_cast<int16_t>(value), .type = FormatArgType::int16Value};
+  else
+    return FormatArg{.int32 = static_cast<int32_t>(value), .type = FormatArgType::int32Value};
 }
 
-constexpr FormatArg packArg(int64_t value) noexcept {
+constexpr FormatArg packArg(long value) noexcept {
+  static_assert(sizeof(value) == sizeof(int32_t) || sizeof(value) == sizeof(int64_t), "Unsupported value size");
+
+  if constexpr (sizeof(value) == sizeof(int32_t))
+    return FormatArg{.int32 = static_cast<int32_t>(value), .type = FormatArgType::int32Value};
+  else
+    return FormatArg{.int64 = static_cast<int64_t>(value), .type = FormatArgType::int64Value};
+}
+
+constexpr FormatArg packArg(long long value) noexcept {
   return FormatArg{.int64 = value, .type = FormatArgType::int64Value};
 }
 
-constexpr FormatArg packArg(uint8_t value) noexcept {
+constexpr FormatArg packArg(unsigned char value) noexcept {
+  static_assert(sizeof(value) == sizeof(uint8_t), "Unsupported value size");
+
   return FormatArg{.uint8 = value, .type = FormatArgType::uint8Value};
 }
 
-constexpr FormatArg packArg(uint16_t value) noexcept {
+constexpr FormatArg packArg(unsigned short value) noexcept {
+  static_assert(sizeof(value) == sizeof(uint16_t), "Unsupported value size");
+
   return FormatArg{.uint16 = value, .type = FormatArgType::uint16Value};
 }
 
-constexpr FormatArg packArg(uint32_t value) noexcept {
-  return FormatArg{.uint32 = value, .type = FormatArgType::uint32Value};
+constexpr FormatArg packArg(unsigned int value) noexcept {
+  static_assert(sizeof(value) == sizeof(uint16_t) || sizeof(value) == sizeof(uint32_t), "Unsupported value size");
+
+  if constexpr (sizeof(value) == sizeof(uint16_t))
+    return FormatArg{.uint16 = static_cast<uint16_t>(value), .type = FormatArgType::uint16Value};
+  else
+    return FormatArg{.uint32 = static_cast<uint32_t>(value), .type = FormatArgType::uint32Value};
 }
 
-constexpr FormatArg packArg(uint64_t value) noexcept {
+constexpr FormatArg packArg(unsigned long value) noexcept {
+  static_assert(sizeof(value) == sizeof(uint32_t) || sizeof(value) == sizeof(uint64_t), "Unsupported value size");
+
+  if constexpr (sizeof(value) == sizeof(uint32_t))
+    return FormatArg{.uint32 = static_cast<uint32_t>(value), .type = FormatArgType::uint32Value};
+  else
+    return FormatArg{.uint64 = static_cast<uint64_t>(value), .type = FormatArgType::uint64Value};
+}
+
+constexpr FormatArg packArg(unsigned long long value) noexcept {
   return FormatArg{.uint64 = value, .type = FormatArgType::uint64Value};
 }
 
