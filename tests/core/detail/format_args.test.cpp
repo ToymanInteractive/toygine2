@@ -58,17 +58,20 @@ TEST_CASE("detail/format_arg/size/trivially_copyable") {
                 "detail::FormatArg must stay a trivial value of at most twenty-four bytes");
 }
 
-// Runtime and constant-evaluated packing produce the same tagged slots, payloads included.
-TEST_CASE("detail/format_arg/packing/scalar_slots") {
+TEST_CASE("detail/format_arg/packing/char_slots") {
   CHECK(detail::packArg('x').type == detail::FormatArgType::charValue);
   CHECK(detail::packArg('x').character == 'x');
+
+  static_assert(detail::packArg('x').type == detail::FormatArgType::charValue && detail::packArg('x').character == 'x',
+                "char keeps its own slot");
+}
+
+TEST_CASE("detail/format_arg/packing/boolean_slots") {
   CHECK(detail::packArg(true).type == detail::FormatArgType::boolValue);
   CHECK(detail::packArg(true).boolean == true);
   CHECK(detail::packArg(false).type == detail::FormatArgType::boolValue);
   CHECK(detail::packArg(false).boolean == false);
 
-  static_assert(detail::packArg('x').type == detail::FormatArgType::charValue && detail::packArg('x').character == 'x',
-                "char keeps its own slot");
   static_assert(detail::packArg(true).type == detail::FormatArgType::boolValue && detail::packArg(true).boolean,
                 "bool keeps its own slot");
   static_assert(detail::packArg(false).type == detail::FormatArgType::boolValue && !detail::packArg(false).boolean,
@@ -77,22 +80,38 @@ TEST_CASE("detail/format_arg/packing/scalar_slots") {
 
 // Integers pack to the slot of their own width, tag and payload included; constexpr and runtime agree.
 TEST_CASE("detail/format_arg/packing/integer_slots") {
-  CHECK(detail::packArg(int8_t{-1}).type == detail::FormatArgType::int8Value);
-  CHECK(detail::packArg(int8_t{-1}).int8 == int8_t{-1});
-  CHECK(detail::packArg(int16_t{300}).type == detail::FormatArgType::int16Value);
-  CHECK(detail::packArg(int16_t{300}).int16 == int16_t{300});
-  CHECK(detail::packArg(int32_t{70'000}).type == detail::FormatArgType::int32Value);
-  CHECK(detail::packArg(int32_t{70'000}).int32 == int32_t{70'000});
-  CHECK(detail::packArg(int64_t{1}).type == detail::FormatArgType::int64Value);
-  CHECK(detail::packArg(int64_t{1}).int64 == int64_t{1});
-  CHECK(detail::packArg(uint8_t{200}).type == detail::FormatArgType::uint8Value);
-  CHECK(detail::packArg(uint8_t{200}).uint8 == uint8_t{200});
-  CHECK(detail::packArg(uint16_t{40'000}).type == detail::FormatArgType::uint16Value);
-  CHECK(detail::packArg(uint16_t{40'000}).uint16 == uint16_t{40'000});
-  CHECK(detail::packArg(uint32_t{3'000'000'000U}).type == detail::FormatArgType::uint32Value);
-  CHECK(detail::packArg(uint32_t{3'000'000'000U}).uint32 == uint32_t{3'000'000'000U});
-  CHECK(detail::packArg(uint64_t{1}).type == detail::FormatArgType::uint64Value);
-  CHECK(detail::packArg(uint64_t{1}).uint64 == uint64_t{1});
+  CHECK(detail::packArg(std::numeric_limits<int8_t>::min()).type == detail::FormatArgType::int8Value);
+  CHECK(detail::packArg(std::numeric_limits<int8_t>::min()).int8 == int8_t{-128});
+  CHECK(detail::packArg(std::numeric_limits<int16_t>::min()).type == detail::FormatArgType::int16Value);
+  CHECK(detail::packArg(std::numeric_limits<int16_t>::min()).int16 == int16_t{-32'768});
+  CHECK(detail::packArg(std::numeric_limits<int32_t>::min()).type == detail::FormatArgType::int32Value);
+  CHECK(detail::packArg(std::numeric_limits<int32_t>::min()).int32 == int32_t{-2'147'483'648});
+  CHECK(detail::packArg(std::numeric_limits<int64_t>::min()).type == detail::FormatArgType::int64Value);
+  CHECK(detail::packArg(std::numeric_limits<int64_t>::min()).int64 == std::numeric_limits<int64_t>::min());
+
+  CHECK(detail::packArg(std::numeric_limits<signed char>::min()).type == detail::FormatArgType::int8Value);
+  CHECK(detail::packArg(std::numeric_limits<signed char>::min()).int8 == int8_t{-128});
+  CHECK(detail::packArg(std::numeric_limits<short>::min()).type == detail::FormatArgType::int16Value);
+  CHECK(detail::packArg(std::numeric_limits<short>::min()).int16 == int16_t{-32'768});
+  CHECK(detail::packArg(std::numeric_limits<long long>::min()).type == detail::FormatArgType::int64Value);
+  CHECK(detail::packArg(std::numeric_limits<long long>::min()).int64 == std::numeric_limits<long long>::min());
+
+  CHECK(detail::packArg(std::numeric_limits<uint8_t>::max()).type == detail::FormatArgType::uint8Value);
+  CHECK(detail::packArg(std::numeric_limits<uint8_t>::max()).uint8 == uint8_t{255});
+  CHECK(detail::packArg(std::numeric_limits<uint16_t>::max()).type == detail::FormatArgType::uint16Value);
+  CHECK(detail::packArg(std::numeric_limits<uint16_t>::max()).uint16 == uint16_t{65'535});
+  CHECK(detail::packArg(std::numeric_limits<uint32_t>::max()).type == detail::FormatArgType::uint32Value);
+  CHECK(detail::packArg(std::numeric_limits<uint32_t>::max()).uint32 == uint32_t{4'294'967'295});
+  CHECK(detail::packArg(std::numeric_limits<uint64_t>::max()).type == detail::FormatArgType::uint64Value);
+  CHECK(detail::packArg(std::numeric_limits<uint64_t>::max()).uint64 == uint64_t{18'446'744'073'709'551'615ULL});
+
+  CHECK(detail::packArg(std::numeric_limits<unsigned char>::max()).type == detail::FormatArgType::uint8Value);
+  CHECK(detail::packArg(std::numeric_limits<unsigned char>::max()).uint8 == uint8_t{255});
+  CHECK(detail::packArg(std::numeric_limits<unsigned short>::max()).type == detail::FormatArgType::uint16Value);
+  CHECK(detail::packArg(std::numeric_limits<unsigned short>::max()).uint16 == uint16_t{65'535});
+  CHECK(detail::packArg(std::numeric_limits<unsigned long long>::max()).type == detail::FormatArgType::uint64Value);
+  CHECK(detail::packArg(std::numeric_limits<unsigned long long>::max()).uint64
+        == uint64_t{18'446'744'073'709'551'615ULL});
 
   static_assert(detail::packArg(int8_t{-1}).type == detail::FormatArgType::int8Value
                   && detail::packArg(int8_t{-1}).int8 == int8_t{-1},
