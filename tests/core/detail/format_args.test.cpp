@@ -175,6 +175,61 @@ TEST_CASE("detail/format_arg/packing/integer_slots") {
   // static_assert(CanPackArg<int>, "an int packs to the slot of its own width");
 }
 
+// Standard integer aliases pack to the slot matching their signedness and width.
+TEST_CASE("detail/format_arg/packing/standard_integer_aliases") {
+  static_assert(sizeof(std::intmax_t) == sizeof(int64_t), "intmax_t must match the 64-bit slot");
+  static_assert(sizeof(std::uintmax_t) == sizeof(uint64_t), "uintmax_t must match the 64-bit slot");
+
+  constexpr std::size_t sizeMaximum = std::numeric_limits<std::size_t>::max();
+  const auto            packedSize  = detail::packArg(sizeMaximum);
+  CHECK(packedSize.type
+        == (sizeof(std::size_t) == sizeof(uint32_t) ? detail::FormatArgType::uint32Value
+                                                    : detail::FormatArgType::uint64Value));
+  if constexpr (sizeof(std::size_t) == sizeof(uint32_t))
+    CHECK(packedSize.uint32 == sizeMaximum);
+  else
+    CHECK(packedSize.uint64 == sizeMaximum);
+
+  constexpr std::ptrdiff_t ptrdiffMinimum = std::numeric_limits<std::ptrdiff_t>::min();
+  const auto               packedPtrdiff  = detail::packArg(ptrdiffMinimum);
+  CHECK(packedPtrdiff.type
+        == (sizeof(std::ptrdiff_t) == sizeof(int32_t) ? detail::FormatArgType::int32Value
+                                                      : detail::FormatArgType::int64Value));
+  if constexpr (sizeof(std::ptrdiff_t) == sizeof(int32_t))
+    CHECK(packedPtrdiff.int32 == ptrdiffMinimum);
+  else
+    CHECK(packedPtrdiff.int64 == ptrdiffMinimum);
+
+  constexpr std::intmax_t intmaxMinimum = std::numeric_limits<std::intmax_t>::min();
+  CHECK(detail::packArg(intmaxMinimum).type == detail::FormatArgType::int64Value);
+  CHECK(detail::packArg(intmaxMinimum).int64 == intmaxMinimum);
+
+  constexpr std::uintmax_t uintmaxMaximum = std::numeric_limits<std::uintmax_t>::max();
+  CHECK(detail::packArg(uintmaxMaximum).type == detail::FormatArgType::uint64Value);
+  CHECK(detail::packArg(uintmaxMaximum).uint64 == uintmaxMaximum);
+
+  static_assert(detail::packArg(sizeMaximum).type
+                  == (sizeof(std::size_t) == sizeof(uint32_t) ? detail::FormatArgType::uint32Value
+                                                              : detail::FormatArgType::uint64Value),
+                "size_t packs to the unsigned slot matching its width");
+  static_assert(sizeof(std::size_t) == sizeof(uint32_t) ? detail::packArg(sizeMaximum).uint32 == sizeMaximum
+                                                        : detail::packArg(sizeMaximum).uint64 == sizeMaximum,
+                "size_t keeps its payload");
+  static_assert(detail::packArg(ptrdiffMinimum).type
+                  == (sizeof(std::ptrdiff_t) == sizeof(int32_t) ? detail::FormatArgType::int32Value
+                                                                : detail::FormatArgType::int64Value),
+                "ptrdiff_t packs to the signed slot matching its width");
+  static_assert(sizeof(std::ptrdiff_t) == sizeof(int32_t) ? detail::packArg(ptrdiffMinimum).int32 == ptrdiffMinimum
+                                                          : detail::packArg(ptrdiffMinimum).int64 == ptrdiffMinimum,
+                "ptrdiff_t keeps its payload");
+  static_assert(detail::packArg(intmaxMinimum).type == detail::FormatArgType::int64Value
+                  && detail::packArg(intmaxMinimum).int64 == intmaxMinimum,
+                "intmax_t keeps the signed 64-bit slot");
+  static_assert(detail::packArg(uintmaxMaximum).type == detail::FormatArgType::uint64Value
+                  && detail::packArg(uintmaxMaximum).uint64 == uintmaxMaximum,
+                "uintmax_t keeps the unsigned 64-bit slot");
+}
+
 // Strings pack to the string slot with their characters and length; constexpr and runtime agree.
 TEST_CASE("detail/format_arg/packing/string_slots") {
   CHECK(detail::packArg("lit").type == detail::FormatArgType::stringValue);

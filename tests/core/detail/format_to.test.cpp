@@ -247,6 +247,39 @@ TEST_CASE("format_to/dispatch/long_widths") {
                 "unsigned long renders its maximum value");
 }
 
+// Standard integer aliases render through the slot matching their signedness and width.
+TEST_CASE("format_to/dispatch/standard_integer_aliases") {
+  constexpr StringView sizeMaximum = sizeof(std::size_t) == sizeof(uint32_t) ? StringView{"4294967295"}
+                                                                             : StringView{"18446744073709551615"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<std::size_t>::max())) == sizeMaximum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<std::size_t>::max())) == sizeMaximum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<std::size_t>::max())) == sizeMaximum.size(),
+                "size_t renders its maximum value");
+
+  constexpr StringView ptrdiffMinimum = sizeof(std::ptrdiff_t) == sizeof(int32_t) ? StringView{"-2147483648"}
+                                                                                  : StringView{"-9223372036854775808"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<std::ptrdiff_t>::min())) == ptrdiffMinimum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<std::ptrdiff_t>::min())) == ptrdiffMinimum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<std::ptrdiff_t>::min())) == ptrdiffMinimum.size(),
+                "ptrdiff_t renders its minimum value");
+
+  constexpr StringView intmaxMinimum = StringView{"-9223372036854775808"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<std::intmax_t>::min())) == intmaxMinimum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<std::intmax_t>::min())) == intmaxMinimum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<std::intmax_t>::min())) == intmaxMinimum.size(),
+                "intmax_t renders its minimum value");
+
+  constexpr StringView uintmaxMaximum = StringView{"18446744073709551615"};
+  CHECK(recorded("{}", detail::packArg(std::numeric_limits<std::uintmax_t>::max())) == uintmaxMaximum);
+  CHECK(written("{}", detail::packArg(std::numeric_limits<std::uintmax_t>::max())) == uintmaxMaximum.size());
+
+  static_assert(written("{}", detail::packArg(std::numeric_limits<std::uintmax_t>::max())) == uintmaxMaximum.size(),
+                "uintmax_t renders its maximum value");
+}
+
 // An argument with no packed value writes nothing and returns a zero byte count.
 TEST_CASE("format_to/dispatch/none") {
   CHECK(recorded("{}", detail::FormatArg{}) == "");
