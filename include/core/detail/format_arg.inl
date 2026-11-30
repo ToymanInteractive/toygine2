@@ -112,6 +112,21 @@ constexpr FormatArg packArg(const StringType & value) noexcept {
   return FormatArg{.string = StringView{value}, .type = FormatArgType::stringValue};
 }
 
+template <typename T>
+  requires(!std::is_function_v<T> && !std::is_same_v<T, const char>)
+constexpr FormatArg packArg(T * value) noexcept {
+  static_assert(sizeof(uintptr_t) == sizeof(void *), "uintptr_t must have pointer width");
+
+  if (value == nullptr)
+    return FormatArg{.address = 0, .type = FormatArgType::pointerValue};
+
+  return FormatArg{.address = bit_cast<uintptr_t>(value), .type = FormatArgType::pointerValue};
+}
+
+constexpr FormatArg packArg(std::nullptr_t) noexcept {
+  return FormatArg{.type = FormatArgType::nullptrValue};
+}
+
 } // namespace toy::detail
 
 #endif // INCLUDE_CORE_DETAIL_FORMAT_ARG_INL_

@@ -81,6 +81,20 @@ FixedString<64> recorded(StringView pattern, const Args &... args) {
   }
 }
 
+// Builds expected pointer text independently of the formatter.
+FixedString<64> pointerText(uintptr_t address) noexcept {
+  constexpr char   hexDigits[] = "0123456789ABCDEF";
+  constexpr size_t digitCount  = sizeof(void *) * 2;
+  FixedString<64>  text{"0x"};
+
+  for (size_t index = 0; index < digitCount; ++index) {
+    const size_t shift = (digitCount - index - 1) * 4;
+    text.push_back(hexDigits[(address >> shift) & 0x0FU]);
+  }
+
+  return text;
+}
+
 } // namespace
 
 // Literal text passes through unchanged, and an empty pattern writes nothing.
@@ -269,6 +283,37 @@ TEST_CASE("format_to/dispatch/standard_integer_aliases") {
 
   static_assert(written("{}", detail::packArg(std::numeric_limits<std::uintmax_t>::max())) == uintmaxMaximum.size(),
                 "uintmax_t renders its maximum value");
+}
+
+TEST_CASE("format_to/dispatch/pointer") {
+  int        value    = 0;
+  int *      pointer  = &value;
+  const auto expected = pointerText(reinterpret_cast<uintptr_t>(pointer));
+
+  CHECK(recorded("{}", detail::packArg(pointer)) == expected);
+  CHECK(written("{}", detail::packArg(pointer)) == expected.size());
+
+  char         text[]      = "text";
+  char *       mutableText = text;
+  const char * constText   = text;
+  CHECK(recorded("{}", detail::packArg(mutableText)) == pointerText(reinterpret_cast<uintptr_t>(mutableText)));
+  CHECK(recorded("{}", detail::packArg(constText)) == "text");
+
+  constexpr int *      nullPointer     = nullptr;
+  constexpr StringView nullPointerText = sizeof(void *) == 4 ? StringView{"0x00000000"}
+                                                             : StringView{"0x0000000000000000"};
+  CHECK(recorded("{}", detail::packArg(nullPointer)) == nullPointerText);
+  CHECK(written("{}", detail::packArg(nullPointer)) == nullPointerText.size());
+
+  static_assert(written("{}", detail::packArg(nullPointer)) == nullPointerText.size(),
+                "a typed null pointer renders a full-width zero address");
+}
+
+TEST_CASE("format_to/dispatch/nullptr") {
+  CHECK(recorded("{}", detail::packArg(nullptr)) == "nullptr");
+  CHECK(written("{}", detail::packArg(nullptr)) == 7);
+
+  static_assert(written("{}", detail::packArg(nullptr)) == 7, "nullptr renders as a seven-byte word");
 }
 
 // An argument with no packed value writes nothing and returns a zero byte count.

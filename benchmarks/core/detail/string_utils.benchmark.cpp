@@ -365,8 +365,7 @@ BENCHMARK_CASE("core/detail/string_utils/utoa_uint64") {
 BENCHMARK_CASE("core/detail/string_utils/utoa_hex") {
   const uint32_t value = opaqueValue(uint32_t(0xDEADBEEF));
 
-  // Eight digits and the terminator, so no row truncates.
-  array<char, 9> buffer{};
+  array<char, 8> buffer{};
 
   bench.unit("conversion");
 
@@ -386,8 +385,7 @@ BENCHMARK_CASE("core/detail/string_utils/utoa_hex") {
 BENCHMARK_CASE("core/detail/string_utils/utoa_hex_uint64") {
   const uint64_t value = opaqueValue(UINT64_C(0xDEADBEEFCAFEBABE));
 
-  // Sixteen digits and the terminator, so no row truncates.
-  array<char, 17> buffer{};
+  array<char, 16> buffer{};
 
   bench.unit("conversion");
 

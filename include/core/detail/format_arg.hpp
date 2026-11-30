@@ -22,8 +22,8 @@
   \brief  Type-erased format arguments and the packers that build them.
 
   Defines \ref toy::detail::FormatArg, one tagged value per packable argument, and the toy::detail::packArg() overloads
-  that pack a character, a truth value, or an integer into it. Used by any caller that assembles an argument pack for a
-  later format walk by hand.
+  that pack a character, a truth value, an integer, a string, an object pointer, or \c nullptr. Callers use these to
+  assemble an argument pack before a format walk.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_FORMAT_ARG_HPP_
@@ -39,6 +39,7 @@ namespace toy::detail {
   \brief One format argument as a tag plus the scalar value the packer reduced it to.
 
   The toy::detail::packArg() overloads build the value at the call site; the tag names the union member that holds it.
+  \ref toy::detail::FormatArgType::nullptrValue reads no union member.
 
   \section format_arg_features Key Features
 
@@ -46,7 +47,8 @@ namespace toy::detail {
   * **Trivially copyable**: a tag and a plain scalar, so a pack copies by \c memcpy and rides the stack.
   * **Fixed footprint**: the tag plus the widest union member; twenty-four bytes on a 64-bit target, ten to
     sixteen on a 32-bit one by the alignment of 64-bit integers.
-  * **Constexpr support**: packing a value evaluates in a constant expression.
+  * **Constexpr support**: scalar values, strings, \c nullptr, and null pointers pack in a constant expression; a
+    non-null pointer address requires runtime evaluation.
 
   \section format_arg_usage Usage Example
 
@@ -106,6 +108,9 @@ struct FormatArg {
 
     /// A borrowed character range.
     StringView string;
+
+    /// Object pointer address; zero for a null pointer.
+    uintptr_t address;
   };
 
   /// Which union member holds the packed value.
@@ -251,10 +256,37 @@ template <StringLike StringType>
 constexpr FormatArg packArg(const StringType & value) noexcept;
 
 /*!
+  \brief Packs an object pointer to the pointer slot.
+
+  Stores the address as \c uintptr_t; a null pointer stores zero. A \c const \c char pointer uses packArg(const char *)
+  and packs its text.
+
+  \tparam T Pointee type; \c const \c char and function types do not satisfy the requires clause.
+
+  \param value Object pointer to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::pointerValue.
+
+  \note A non-null pointer address requires runtime evaluation.
+*/
+template <typename T>
+  requires(!std::is_function_v<T> && !std::is_same_v<T, const char>)
+constexpr FormatArg packArg(T * value) noexcept;
+
+/*!
+  \brief Packs a null pointer constant to the nullptr slot.
+
+  \param value Null pointer constant to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::nullptrValue.
+*/
+constexpr FormatArg packArg(std::nullptr_t value) noexcept;
+
+/*!
   \brief Deleted: any argument type the packers do not serve.
 
-  A pointer, a pointer to member, a null pointer constant, a floating-point type, or a class converting to \c bool
-  stops at the call site; the packed types are unaffected.
+  A function pointer, a pointer to member, a floating-point type, or a class converting to \c bool stops at the call
+  site; the packed types are unaffected.
 
   \tparam T Type of the rejected argument.
 

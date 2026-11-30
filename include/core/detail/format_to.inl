@@ -73,6 +73,18 @@ template <typename SinkT>
 }
 
 template <typename SinkT>
+[[nodiscard]] constexpr size_t formatPointerTo(SinkT & sink, uintptr_t address) noexcept {
+  char         buffer[sizeof(uintptr_t) * 2];
+  char * const first = utoaHex(span{buffer}, address);
+  const auto   count = static_cast<size_t>(buffer + sizeof(buffer) - first);
+
+  sink.write(span<const char>{"0x", 2});
+  sink.write(span<const char>{first, count});
+
+  return count + 2;
+}
+
+template <typename SinkT>
 [[nodiscard]] constexpr size_t dispatchArgument(SinkT & sink, const FormatArg & arg) noexcept {
   switch (arg.type) {
     case FormatArgType::charValue:
@@ -97,6 +109,10 @@ template <typename SinkT>
       return formatUIntTo(sink, arg.uint64);
     case FormatArgType::stringValue:
       return formatStringTo(sink, arg.string);
+    case FormatArgType::pointerValue:
+      return formatPointerTo(sink, arg.address);
+    case FormatArgType::nullptrValue:
+      return formatStringTo(sink, StringView{"nullptr"});
     case FormatArgType::none:
       break;
   }

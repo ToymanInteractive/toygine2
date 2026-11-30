@@ -43,6 +43,9 @@ namespace toy {
   types fails the build. Each argument packs to its tagged slot and the walk renders it in placeholder order; the output
   clamps byte by byte at the string's capacity.
 
+  An object pointer renders as \c 0x followed by \c 2 * sizeof(void *) uppercase hexadecimal digits. A zero object
+  pointer keeps every leading zero. \c nullptr renders as \c nullptr, and a \c const \c char pointer renders its text.
+
   \tparam BufferSize Storage size of the returned FixedString; its capacity() is the output budget.
   \tparam Args       Argument types; each one packs through toy::detail::packArg().
 
@@ -66,7 +69,8 @@ template <size_t BufferSize, typename... Args>
 /*!
   \brief Formats the arguments into a fixed-size string from a pattern read at runtime.
 
-  Walks the same engine as toy::format() with a pattern that did not pass a compile-time check.
+  Walks the same engine as toy::format() with a pattern that did not pass a compile-time check. Argument rendering
+  follows the same type rules as toy::format().
 
   \tparam BufferSize Storage size of the returned FixedString; its capacity() is the output budget.
   \tparam Args       Argument types; each one packs through toy::detail::packArg().

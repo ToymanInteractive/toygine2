@@ -529,10 +529,11 @@ template <std::unsigned_integral T>
 /*!
   \brief Formats \a value in hexadecimal at the full digit width of \a T, right-aligned against the buffer's last byte.
 
-  Prints exactly \c 2 * sizeof(T) uppercase digits, zero-padded and without a \c 0x prefix.
+  Prints exactly \c 2 * sizeof(T) uppercase digits, zero-padded and without a \c 0x prefix. Writes no terminator; the
+  result closes the buffer.
 
   \tparam T  Any unsigned integer type.
-  \param dest   Buffer that receives the string; its size is the capacity, terminator included.
+  \param dest   Buffer that receives the digits; its size is the capacity.
   \param value  Value to format.
 
   \return Pointer to the first digit, a position in \a dest at or after its data, or \a dest.data(), with nothing
@@ -541,7 +542,8 @@ template <std::unsigned_integral T>
 
   \pre \a dest is non-null and its size is greater than zero, checked by assert_message in debug builds.
 
-  \warning A shipping build skips the size check: a one-byte window holds only the terminator.
+  \warning A window narrower than the value keeps its lowest nibbles. A shipping build also skips the zero-capacity
+           check.
 
   \sa toy::detail::utoa(toy::span<char>, T)
 */

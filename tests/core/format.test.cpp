@@ -27,6 +27,24 @@
 
 namespace toy {
 
+namespace {
+
+// Builds expected pointer text independently of the formatter.
+FixedString<64> pointerText(uintptr_t address) noexcept {
+  constexpr char   hexDigits[] = "0123456789ABCDEF";
+  constexpr size_t digitCount  = sizeof(void *) * 2;
+  FixedString<64>  text{"0x"};
+
+  for (size_t index = 0; index < digitCount; ++index) {
+    const size_t shift = (digitCount - index - 1) * 4;
+    text.push_back(hexDigits[(address >> shift) & 0x0FU]);
+  }
+
+  return text;
+}
+
+}
+
 // A pattern without placeholders returns its literal text.
 TEST_CASE("format/literals") {
   CHECK(format<8>("hi") == "hi");
@@ -101,6 +119,42 @@ TEST_CASE("format/string_arguments") {
 
   static_assert(format<24>("hi {}", "there") == "hi there", "constexpr format renders a string literal");
   static_assert(format<24>("{}", StringView{"view"}) == "view", "constexpr format renders a string view");
+}
+
+TEST_CASE("format/nullptr_argument") {
+  CHECK(format<8>("{}", nullptr) == "nullptr");
+  CHECK(vformat<8>(StringView{"{}"}, nullptr) == "nullptr");
+
+  static_assert(format<8>("{}", nullptr) == "nullptr", "nullptr prints as a word");
+  static_assert(vformat<8>(StringView{"{}"}, nullptr) == "nullptr", "constexpr vformat prints nullptr as a word");
+}
+
+TEST_CASE("format/pointer_arguments") {
+  int        value    = 0;
+  int *      pointer  = &value;
+  const auto expected = pointerText(reinterpret_cast<uintptr_t>(pointer));
+
+  CHECK(format<64>("{}", pointer) == expected);
+  CHECK(vformat<64>(StringView{"{}"}, pointer) == expected);
+
+  char         text[]      = "text";
+  char *       mutableText = text;
+  const char * constText   = text;
+  CHECK(format<64>("{}", mutableText) == pointerText(reinterpret_cast<uintptr_t>(mutableText)));
+  CHECK(vformat<64>(StringView{"{}"}, mutableText) == pointerText(reinterpret_cast<uintptr_t>(mutableText)));
+  CHECK(format<64>("{}", constText) == "text");
+  CHECK(vformat<64>(StringView{"{}"}, constText) == "text");
+
+  constexpr int *      nullPointer     = nullptr;
+  constexpr StringView nullPointerText = sizeof(void *) == 4 ? StringView{"0x00000000"}
+                                                             : StringView{"0x0000000000000000"};
+  CHECK(format<20>("{}", nullPointer) == nullPointerText);
+  CHECK(vformat<20>(StringView{"{}"}, nullPointer) == nullPointerText);
+
+  static_assert(format<20>("{}", nullPointer) == nullPointerText,
+                "a typed null pointer prints a full-width zero address");
+  static_assert(vformat<20>(StringView{"{}"}, nullPointer) == nullPointerText,
+                "constexpr vformat prints a typed null pointer as a full-width zero address");
 }
 
 // The two length paths diverge on an embedded terminator: StringLike keeps it, the pointer path scans to it.

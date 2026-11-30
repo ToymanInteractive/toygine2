@@ -22,8 +22,8 @@
   \brief  The pattern walk and the per-type formatters it dispatches to.
 
   Defines toy::detail::formatTo(), which walks a pattern and writes its arguments through a
-  \ref toy::detail::FormatContext. Also defines toy::detail::formatChar(), toy::detail::formatBool(), and sink-based
-  variants for reuse by callers and the format entry points.
+  \ref toy::detail::FormatContext. Sink-based variants serve toy::detail::formatChar(), toy::detail::formatBool(),
+  toy::detail::formatPointerTo(), other callers, and the format entry points.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_FORMAT_TO_HPP_
@@ -104,6 +104,21 @@ template <typename SinkT, std::unsigned_integral T>
 */
 template <typename SinkT>
 [[nodiscard]] constexpr size_t formatStringTo(SinkT & sink, StringView value) noexcept;
+
+/*!
+  \brief Writes an object pointer address as \c 0x and full-width uppercase hexadecimal digits through \a sink.
+
+  \tparam SinkT Sink type the helper writes through.
+
+  \param sink    Sink the address goes to.
+  \param address Object pointer address to write.
+
+  \return Count of bytes handed to \a sink, including the two-byte prefix.
+
+  \note The digit count is \c 2 * sizeof(void *); a zero address keeps every leading zero.
+*/
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatPointerTo(SinkT & sink, uintptr_t address) noexcept;
 
 /*!
   \brief Writes one packed argument through the formatter its tag selects.
