@@ -124,7 +124,7 @@ constexpr FormatArg packArg(T * value) noexcept {
 }
 
 constexpr FormatArg packArg(std::nullptr_t) noexcept {
-  return FormatArg{.type = FormatArgType::nullptrValue};
+  return FormatArg{.address = 0, .type = FormatArgType::nullptrValue};
 }
 
 } // namespace toy::detail
