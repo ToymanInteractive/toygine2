@@ -271,13 +271,51 @@ TEST_CASE("detail/format_arg/packing/string_slots") {
   static_assert(CanPackArg<StringView>, "a view packs to the string slot");
 }
 
+TEST_CASE("detail/format_arg/packing/pointer_slots") {
+  int          value       = 42;
+  int *        pointer     = &value;
+  const auto   packed      = detail::packArg(pointer);
+  char         text[]      = "text";
+  char *       mutableText = text;
+  const char * constText   = text;
+
+  CHECK(packed.type == detail::FormatArgType::pointerValue);
+  CHECK(packed.address == reinterpret_cast<uintptr_t>(pointer));
+  CHECK(detail::packArg(mutableText).type == detail::FormatArgType::pointerValue);
+  CHECK(detail::packArg(mutableText).address == reinterpret_cast<uintptr_t>(mutableText));
+  CHECK(detail::packArg(constText).type == detail::FormatArgType::stringValue);
+  CHECK(detail::packArg(constText).string == StringView{"text"});
+
+  static_assert(CanPackArg<int *>, "an object pointer packs to the pointer slot");
+  static_assert(CanPackArg<const void *>, "a const object pointer packs to the pointer slot");
+}
+
+TEST_CASE("detail/format_arg/packing/nullptr_slots") {
+  CHECK(detail::packArg(nullptr).type == detail::FormatArgType::nullptrValue);
+
+  constexpr int * nullPointer        = nullptr;
+  constexpr auto  packedNullPointer  = detail::packArg(nullPointer);
+  const auto      runtimeNullPointer = detail::packArg(nullPointer);
+  constexpr auto  packedNullptr      = detail::packArg(nullptr);
+
+  CHECK(runtimeNullPointer.type == detail::FormatArgType::pointerValue);
+  CHECK(runtimeNullPointer.address == 0);
+  CHECK(packedNullPointer.type == detail::FormatArgType::pointerValue);
+  CHECK(packedNullPointer.address == 0);
+
+  static_assert(packedNullPointer.type == detail::FormatArgType::pointerValue && packedNullPointer.address == 0,
+                "a typed null pointer packs as a zero address");
+  static_assert(packedNullptr.type == detail::FormatArgType::nullptrValue, "nullptr keeps its own tag");
+  static_assert(CanPackArg<std::nullptr_t>, "nullptr packs to its own slot");
+}
+
 // Every type outside the pack surface fails to pack.
 TEST_CASE("detail/format_arg/packing/negative_probes") {
   static_assert(!CanPackArg<Unpackable>, "a type no packer serves must fail the concept");
   static_assert(!CanPackArg<float>, "floating-point values pack nowhere");
   static_assert(!CanPackArg<double>, "floating-point values pack nowhere");
   static_assert(!CanPackArg<Level>, "an enumeration packs through std::to_underlying at the call site");
-  static_assert(!CanPackArg<std::nullptr_t>, "a null pointer constant must not pack as false");
+  static_assert(!CanPackArg<void (*)()>, "a function pointer must not pack");
   static_assert(!CanPackArg<int Unpackable::*>, "a pointer to member data must not pack as its implicit bool");
   static_assert(!CanPackArg<void (Unpackable::*)()>, "a pointer to member function must not pack as its implicit bool");
   static_assert(!CanPackArg<Truthy>, "a class converting to bool must not pack");

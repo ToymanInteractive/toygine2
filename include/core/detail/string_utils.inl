@@ -338,17 +338,15 @@ constexpr char * utoa(span<char> dest, T value) noexcept {
 template <std::unsigned_integral T>
 constexpr char * utoaHex(span<char> dest, T value) noexcept {
   assert_message(dest.data() != nullptr, "a null pointer names no buffer to write into");
-  assert_message(dest.size() > 0, "a zero capacity cannot hold even a terminator");
+  assert_message(dest.size() > 0, "a zero capacity cannot hold a digit");
 
   if (dest.data() == nullptr || dest.size() == 0)
     return dest.data();
 
   char * end = dest.data() + dest.size();
-  *--end     = '\0';
 
   const size_t digits = sizeof(T) * 2;
-  const auto   room   = static_cast<size_t>(end - dest.data());
-  const auto   count  = min(digits, room);
+  const auto   count  = min(digits, dest.size());
 
   for (size_t index = count; index > 0; --index) {
     const auto nibble   = static_cast<unsigned>(value & 0x0FU);

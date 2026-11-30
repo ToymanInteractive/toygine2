@@ -392,61 +392,6 @@ TEST_CASE("string_view/remove_prefix") {
   static_assert(withoutPrefix(sampleText, sampleLength).empty(), "dropping the whole length must leave an empty view");
 }
 
-// With assertions compiled out, the cases below reach the documented fallbacks.
-#if !defined(TOYGINE_ASSERTIONS_ENABLED)
-// A count past the length drops every character and stops at the terminator.
-TEST_CASE("string_view/remove_prefix_past_end") {
-  StringView view(sampleText);
-  view.remove_prefix(sampleLength + 1);
-  CHECK(view.empty());
-  CHECK(view.data() == sampleText + sampleLength);
-
-  // A default view has no characters to drop, so its pointer stays null.
-  StringView defaulted;
-  defaulted.remove_prefix(1);
-  CHECK(defaulted.empty());
-  CHECK(defaulted.data() == nullptr);
-
-  constexpr auto defaultedDropped = [] {
-    StringView empty;
-    empty.remove_prefix(1);
-
-    return empty;
-  };
-
-  static_assert(withoutPrefix(sampleText, sampleLength + 1).empty(), "an oversized count must drop every character");
-  static_assert(withoutPrefix(sampleText, sampleLength + 1).data() == sampleText + sampleLength,
-                "an oversized count must leave the view over the terminator");
-  static_assert(defaultedDropped().data() == nullptr, "a default view must keep its null pointer");
-}
-
-// A read from an offset past the end sees an empty range.
-TEST_CASE("string_view/read_past_end") {
-  const StringView view(sampleText);
-
-  array<char, 16> buffer = sentinelBuffer();
-  CHECK(view.copy(buffer.data(), 4, sampleLength + 1) == 0);
-  CHECK(buffer[0] == sentinel);
-  CHECK(view.compare(sampleLength + 1, 1, StringView{}) == 0);
-  CHECK(view.compare(sampleLength + 1, 1, StringView(sampleText)) < 0);
-  CHECK(view.compare(0, sampleLength, StringView(sampleText), sampleLength + 1, 1) > 0);
-  CHECK(view.compare(sampleLength + 1, 1, sampleText) < 0);
-  CHECK(view.compare(sampleLength + 1, 1, sampleText, sampleLength) < 0);
-
-  static_assert(copiedCount(sampleText, 4, sampleLength + 1) == 0, "a copy from past the end must write nothing");
-  static_assert(sampleView.compare(sampleLength + 1, 1, StringView{}) == 0,
-                "a part past the end must compare equal to an empty view");
-  static_assert(sampleView.compare(sampleLength + 1, 1, StringView(sampleText)) < 0,
-                "a part past the end must order before a non-empty view");
-  static_assert(sampleView.compare(0, sampleLength, StringView(sampleText), sampleLength + 1, 1) > 0,
-                "an argument part past its end must compare as empty");
-  static_assert(sampleView.compare(sampleLength + 1, 1, sampleText) < 0,
-                "a part past the end must order before a non-empty pointer");
-  static_assert(sampleView.compare(sampleLength + 1, 1, sampleText, sampleLength) < 0,
-                "a part past the end must order before a non-empty counted pointer");
-}
-#endif // !TOYGINE_ASSERTIONS_ENABLED
-
 // Which string each of the two views reads after they exchange their contents.
 TEST_CASE("string_view/swap") {
   StringView left(sampleText);

@@ -16,6 +16,7 @@ You are an expert in GameDev and C++ development. Your goal is to build a perfor
 * **Dependencies:** Justify a new library's cost (build time, size, portability) and vendor it under `thirdparty/` — see **Dependency Management**.
 * **Tooling:** Format, lint, and build warning-free before committing — see **Lint Rules**.
 * **Testing:** Prefer compile-time `static_assert`; add a DocTest runtime case for what constant evaluation cannot reach, and for the runtime half of a constexpr / runtime parity check — see [`tests/AGENTS.md`](tests/AGENTS.md).
+* **Assertion-only tests:** Do not add `TEST_CASE` blocks gated on `TOYGINE_ASSERTIONS_ENABLED` or `TOYGINE_ASSERTIONS_DISABLE`; assertion configuration must not decide whether a contract is tested.
 
 ## Project Structure
 

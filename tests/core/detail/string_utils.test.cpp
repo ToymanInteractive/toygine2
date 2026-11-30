@@ -173,12 +173,6 @@ constexpr bool matchesText(const char * text, const char (&expected)[Size]) noex
   return traits_type::compare(text, expected, Size - 1) == 0;
 }
 
-// Checks that a terminated formatter's string closes the window.
-template <size_t Size, size_t Extent>
-constexpr bool closesWindow(const char * start, const array<char, Extent> & window, const char (&)[Size]) noexcept {
-  return start + Size == window.data() + window.size();
-}
-
 // Checks that a non-terminated formatter's digits close the window.
 template <size_t Size, size_t Extent>
 constexpr bool closesDigitsWindow(const char * start, const array<char, Extent> & window,
@@ -222,7 +216,7 @@ constexpr auto hexText(T value, size_t destSize) noexcept {
 
   const char * const first = detail::utoaHex(span{buffer}.first(destSize), value);
 
-  return copiedToFront(first, static_cast<size_t>(buffer.data() + destSize - 1 - first));
+  return copiedToFront(first, static_cast<size_t>(buffer.data() + destSize - first));
 }
 
 } // namespace
@@ -1235,61 +1229,6 @@ TEST_CASE("detail/string_utils/itoa/keeps_the_bytes_before_the_string") {
   static_assert(filled[11] == sentinel, "a byte past the window must stay as the caller left it");
 }
 
-#if !defined(TOYGINE_ASSERTIONS_ENABLED)
-// With assertions compiled out, an empty window leaves every byte untouched.
-TEST_CASE("detail/string_utils/itoa/shipping_empty_window_writes_nothing") {
-  array<char, 6> buffer{};
-  buffer.fill(sentinel);
-
-  const char * const first = detail::itoa(span{buffer}.subspan(2, 0), -7);
-  CHECK(first == buffer.data() + 2);
-  for (const char byte : buffer)
-    CHECK(byte == sentinel);
-}
-
-// A one-byte shipping window keeps the lowest digit of a positive value.
-TEST_CASE("detail/string_utils/itoa/shipping_one_byte_positive_window_keeps_lowest_digit") {
-  array<char, 6> buffer{};
-  buffer.fill(sentinel);
-
-  const char * const first = detail::itoa(span{buffer}.subspan(2, 1), 7);
-  CHECK(first == buffer.data() + 2);
-  CHECK(buffer[1] == sentinel);
-  CHECK(buffer[2] == '7');
-  CHECK(buffer[3] == sentinel);
-}
-
-// A one-byte shipping window keeps only the sign of a negative value.
-TEST_CASE("detail/string_utils/itoa/shipping_one_byte_negative_window_keeps_sign") {
-  array<char, 6> buffer{};
-  buffer.fill(sentinel);
-
-  const char * const first = detail::itoa(span{buffer}.subspan(2, 1), -7);
-  CHECK(first == buffer.data() + 2);
-  CHECK(buffer[1] == sentinel);
-  CHECK(buffer[2] == '-');
-  CHECK(buffer[3] == sentinel);
-}
-
-// A narrow shipping window keeps the sign and as many low-order digits as fit.
-TEST_CASE("detail/string_utils/itoa/shipping_narrow_window_keeps_low_digits") {
-  array<char, 8> buffer{};
-  buffer.fill(sentinel);
-
-  const char * start = detail::itoa(span{buffer}.subspan(2, 4), 12345);
-  CHECK(start == buffer.data() + 2);
-  CHECK(matchesText(start, "2345"));
-  CHECK(buffer[1] == sentinel);
-  CHECK(buffer[6] == sentinel);
-
-  start = detail::itoa(span{buffer}.subspan(2, 4), -12345);
-  CHECK(start == buffer.data() + 2);
-  CHECK(matchesText(start, "-345"));
-  CHECK(buffer[1] == sentinel);
-  CHECK(buffer[6] == sentinel);
-}
-#endif // !TOYGINE_ASSERTIONS_ENABLED
-
 // The shortest decimal form of an unsigned value: as many digits as the value needs, without padding.
 TEST_CASE("detail/string_utils/utoa/writes_the_shortest_decimal_form") {
   array<char, 16> buffer{};
@@ -1375,61 +1314,69 @@ TEST_CASE("detail/string_utils/utoa/truncates_a_window_too_narrow_for_the_value"
 
 // Full-width uppercase hexadecimal of each unsigned type, zero-padded, without a prefix.
 TEST_CASE("detail/string_utils/utoa_hex/formats_the_full_width_of_the_type") {
-  array<char, 9> byteWindow{};
+  array<char, 3> byteWindow{};
+  byteWindow.fill(sentinel);
 
-  const char * start = detail::utoaHex(span{byteWindow}, uint8_t{0x0F});
+  const char * start = detail::utoaHex(span{byteWindow}.first(2), uint8_t{0x0F});
+  CHECK(start == byteWindow.data());
   CHECK(matchesText(start, "0F"));
-  CHECK(closesWindow(start, byteWindow, "0F"));
+  CHECK(byteWindow[2] == sentinel);
 
-  array<char, 17> hexWindow{};
+  array<char, 9> hexWindow{};
+  hexWindow.fill(sentinel);
 
-  start = detail::utoaHex(span{hexWindow}.first(9), 0x1234ABCDU);
+  start = detail::utoaHex(span{hexWindow}.first(8), 0x1234ABCDU);
   CHECK(matchesText(start, "1234ABCD"));
   CHECK(start == hexWindow.data());
+  CHECK(hexWindow[8] == sentinel);
 
-  start = detail::utoaHex(span{hexWindow}, UINT64_C(0xDEADBEEFCAFEBABE));
+  array<char, 17> wideWindow{};
+  wideWindow.fill(sentinel);
+
+  start = detail::utoaHex(span{wideWindow}.first(16), UINT64_C(0xDEADBEEFCAFEBABE));
   CHECK(matchesText(start, "DEADBEEFCAFEBABE"));
-  CHECK(closesWindow(start, hexWindow, "DEADBEEFCAFEBABE"));
+  CHECK(start == wideWindow.data());
+  CHECK(wideWindow[16] == sentinel);
 
   // Zero padding fills the high nibbles, so u16 prints four digits and u64 sixteen digits.
-  array<char, 5> padded16{};
+  array<char, 4> padded16{};
   CHECK(matchesText(detail::utoaHex(span{padded16}, uint16_t{0x0021}), "0021"));
 
-  array<char, 17> padded64{};
+  array<char, 16> padded64{};
   CHECK(matchesText(detail::utoaHex(span{padded64}, UINT64_C(1)), "0000000000000001"));
 
-  static_assert(matchesText(hexText(uint16_t{0x0021}, 5).data(), "0021"), "u16 pads to four digits");
-  static_assert(matchesText(hexText(std::numeric_limits<uint32_t>::max(), 9).data(), "FFFFFFFF"),
+  static_assert(matchesText(hexText(uint16_t{0x0021}, 4).data(), "0021"), "u16 pads to four digits");
+  static_assert(matchesText(hexText(std::numeric_limits<uint32_t>::max(), 8).data(), "FFFFFFFF"),
                 "u32 pads to eight digits");
-  static_assert(matchesText(hexText(UINT64_C(1), 17).data(), "0000000000000001"), "u64 pads to sixteen digits");
+  static_assert(matchesText(hexText(UINT64_C(1), 16).data(), "0000000000000001"), "u64 pads to sixteen digits");
 
   constexpr auto hexClosesTheWindow = [] {
-    array<char, 9> window{};
+    array<char, 2> window{};
 
-    return closesWindow(detail::utoaHex(span{window}, uint8_t{0x0F}), window, "0F");
+    return closesDigitsWindow(detail::utoaHex(span{window}, uint8_t{0x0F}), window, "0F");
   }();
 
   static_assert(hexClosesTheWindow, "a constant expression must close the window the way the runtime call does");
 }
 
-// A window shorter than the width of the type keeps its low digits, and a one-byte window holds only the terminator.
 TEST_CASE("detail/string_utils/utoa_hex/truncates_a_window_shorter_than_the_width") {
-  array<char, 17> window{};
+  array<char, 7> window{};
+  window.fill(sentinel);
 
-  // Six bytes hold the terminator plus five digits: the two leading nibbles of 0x12345678 go missing.
   const char * start = detail::utoaHex(span{window}.first(6), uint32_t{0x12345678});
-  CHECK(matchesText(start, "45678"));
+  CHECK(matchesText(start, "345678"));
   CHECK(start == window.data());
+  CHECK(window[6] == sentinel);
 
   array<char, 4> oneByte{};
   oneByte.fill(sentinel);
   CHECK(detail::utoaHex(span{oneByte}.first(1), uint8_t{0xAB}) == oneByte.data());
-  CHECK(oneByte[0] == '\0');
+  CHECK(oneByte[0] == 'B');
   CHECK(oneByte[1] == sentinel);
 
-  static_assert(matchesText(hexText(uint32_t{0x12345678}, 6).data(), "45678"),
-                "a truncated window must keep its low digits");
-  static_assert(matchesText(hexText(uint8_t{0xAB}, 1).data(), ""), "a one-byte window holds only the terminator");
+  static_assert(matchesText(hexText(uint32_t{0x12345678}, 6).data(), "345678"),
+                "a truncated window must keep its low nibbles");
+  static_assert(matchesText(hexText(uint8_t{0xAB}, 1).data(), "B"), "a one-byte window holds the lowest nibble");
 
   constexpr auto singleByteWindow = [] {
     array<char, 4> buffer{};
@@ -1439,8 +1386,8 @@ TEST_CASE("detail/string_utils/utoa_hex/truncates_a_window_shorter_than_the_widt
     return buffer;
   }();
 
-  static_assert(singleByteWindow[0] == '\0' && singleByteWindow[1] == sentinel,
-                "a one-byte window must hold the terminator and leave the next byte alone");
+  static_assert(singleByteWindow[0] == 'B' && singleByteWindow[1] == sentinel,
+                "a one-byte window must hold the lowest nibble and leave the next byte alone");
 }
 
 } // namespace toy::detail

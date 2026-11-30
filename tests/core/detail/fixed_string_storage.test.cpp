@@ -421,26 +421,6 @@ TEST_CASE("detail/fixed_string_storage/set_size_shrink") {
                 "a character past the new length must survive the call");
 }
 
-// With assertions compiled out, the cases below reach the documented fallbacks.
-#if !defined(TOYGINE_ASSERTIONS_ENABLED)
-// A length past capacity() leaves the length and every byte of the buffer as they were.
-TEST_CASE("detail/fixed_string_storage/set_size_past_capacity") {
-  constexpr auto pastCapacity = [] {
-    Storage storage = sampleStorage();
-    storage.setSize(storage.capacity() + 1);
-
-    return storage;
-  };
-
-  CHECK(pastCapacity().size() == sampleLength);
-  CHECK(firstDifference(pastCapacity(), compileTimeStorage) == allocatedSize);
-
-  static_assert(pastCapacity().size() == sampleLength, "a length past capacity() must keep the old length");
-  static_assert(firstDifference(pastCapacity(), compileTimeStorage) == allocatedSize,
-                "a length past capacity() must leave every byte of the buffer");
-}
-#endif // !TOYGINE_ASSERTIONS_ENABLED
-
 // Assignments reproduce the source over both copy paths; the length-based one keeps the bytes past the terminator.
 TEST_CASE("detail/fixed_string_storage/assignment") {
   CHECK(sampleDifference(copyAssigned<Storage>()) == sampleLength + 1);
