@@ -167,22 +167,29 @@ constexpr char sentinel = '#';
 // The UTF-16 counterpart of sentinel, for buffers of char16_t.
 constexpr char16_t utf16Sentinel = u'#';
 
-// Compares written text with a literal over its whole extent, terminator included, so no length is counted by hand.
+// Compares written digits with a literal, excluding its terminator.
 template <size_t Size>
 constexpr bool matchesText(const char * text, const char (&expected)[Size]) noexcept {
-  return traits_type::compare(text, expected, Size) == 0;
+  return traits_type::compare(text, expected, Size - 1) == 0;
 }
 
-// Checks that the string a formatter wrote closes the window, taking the length from the expected literal.
+// Checks that a terminated formatter's string closes the window.
 template <size_t Size, size_t Extent>
 constexpr bool closesWindow(const char * start, const array<char, Extent> & window, const char (&)[Size]) noexcept {
   return start + Size == window.data() + window.size();
 }
 
-// Copies the text a formatter wrote to the front of a fixed array, so it compares with a literal.
-constexpr auto copiedToFront(const char * start) noexcept {
+// Checks that a non-terminated formatter's digits close the window.
+template <size_t Size, size_t Extent>
+constexpr bool closesDigitsWindow(const char * start, const array<char, Extent> & window,
+                                  const char (&)[Size]) noexcept {
+  return start + (Size - 1) == window.data() + window.size();
+}
+
+// Copies exactly the written text to the front of a fixed array.
+constexpr auto copiedToFront(const char * start, size_t size) noexcept {
   array<char, 24> text{};
-  for (size_t index = 0; start[index] != '\0'; ++index)
+  for (size_t index = 0; index < size; ++index)
     text[index] = start[index];
 
   return text;
@@ -191,9 +198,11 @@ constexpr auto copiedToFront(const char * start) noexcept {
 // What toy::detail::itoa() writes for a signed value, in the smallest window its precondition allows.
 template <typename T>
 constexpr auto decimalText(T value) noexcept {
-  array<char, std::numeric_limits<T>::digits10 + 3> buffer{};
+  array<char, std::numeric_limits<T>::digits10 + 2> buffer{};
 
-  return copiedToFront(detail::itoa(span{buffer}, value));
+  const char * const first = detail::itoa(span{buffer}, value);
+
+  return copiedToFront(first, static_cast<size_t>(buffer.data() + buffer.size() - first));
 }
 
 // What toy::detail::utoa() writes into a window of destSize bytes.
@@ -201,7 +210,9 @@ template <std::unsigned_integral T>
 constexpr auto unsignedText(T value, size_t destSize) noexcept {
   array<char, 24> buffer{};
 
-  return copiedToFront(detail::utoa(span{buffer}.first(destSize), value));
+  const char * const first = detail::utoa(span{buffer}.first(destSize), value);
+
+  return copiedToFront(first, static_cast<size_t>(buffer.data() + destSize - first));
 }
 
 // What toy::detail::utoaHex() writes into a window of destSize bytes.
@@ -209,7 +220,9 @@ template <std::unsigned_integral T>
 constexpr auto hexText(T value, size_t destSize) noexcept {
   array<char, 24> buffer{};
 
-  return copiedToFront(detail::utoaHex(span{buffer}.first(destSize), value));
+  const char * const first = detail::utoaHex(span{buffer}.first(destSize), value);
+
+  return copiedToFront(first, static_cast<size_t>(buffer.data() + destSize - 1 - first));
 }
 
 } // namespace
@@ -1137,13 +1150,13 @@ TEST_CASE("detail/string_utils/utf8_to_utf16/handles_null_and_empty_arguments") 
   CHECK(fromEmpty[0] == u'\0');
 }
 
-// A non-negative value prints its digits in order, zero included, and the string ends at the buffer's last byte.
+// A non-negative value prints its digits in order, zero included, and the digits end at the buffer's last byte.
 TEST_CASE("detail/string_utils/itoa/writes_non_negative_values_in_order") {
   array<char, 16> buffer{};
 
   const char * start = detail::itoa(span{buffer}, 0);
   CHECK(matchesText(start, "0"));
-  CHECK(closesWindow(start, buffer, "0"));
+  CHECK(closesDigitsWindow(start, buffer, "0"));
 
   // The digits arrive from the least significant, so the printed order shows no reversal step is missing.
   start = detail::itoa(span{buffer}, 12345);
@@ -1151,7 +1164,7 @@ TEST_CASE("detail/string_utils/itoa/writes_non_negative_values_in_order") {
 
   start = detail::itoa(span{buffer}, std::numeric_limits<int32_t>::max());
   CHECK(matchesText(start, "2147483647"));
-  CHECK(closesWindow(start, buffer, "2147483647"));
+  CHECK(closesDigitsWindow(start, buffer, "2147483647"));
 
   static_assert(matchesText(decimalText(0).data(), "0"), "zero must print alone");
   static_assert(matchesText(decimalText(10).data(), "10"), "a ten must take two digits");
@@ -1166,7 +1179,7 @@ TEST_CASE("detail/string_utils/itoa/writes_a_minus_before_negative_values") {
 
   const char * start = detail::itoa(span{buffer}, -1);
   CHECK(matchesText(start, "-1"));
-  CHECK(closesWindow(start, buffer, "-1"));
+  CHECK(closesDigitsWindow(start, buffer, "-1"));
 
   start = detail::itoa(span{buffer}, -12345);
   CHECK(matchesText(start, "-12345"));
@@ -1198,91 +1211,152 @@ TEST_CASE("detail/string_utils/itoa/keeps_the_bytes_before_the_string") {
   buffer.fill(sentinel);
 
   const char * start = detail::itoa(span{buffer}, 12345);
-  CHECK(closesWindow(start, buffer, "12345"));
-  CHECK(buffer[9] == sentinel);
-  CHECK(buffer[15] == '\0');
+  CHECK(closesDigitsWindow(start, buffer, "12345"));
+  CHECK(buffer[10] == sentinel);
+  CHECK(buffer[15] == '5');
 
-  // Twelve bytes is the minimum int32_t asserts, so this value fills the window from its first byte.
+  // Eleven bytes is the minimum int32_t asserts, so this value fills the window from its first byte.
   array<char, 16> tight{};
   tight.fill(sentinel);
 
-  start = detail::itoa(span{tight}.first(12), std::numeric_limits<int32_t>::min());
+  start = detail::itoa(span{tight}.first(11), std::numeric_limits<int32_t>::min());
   CHECK(start == tight.data());
-  CHECK(tight[11] == '\0');
-  CHECK(tight[12] == sentinel);
+  CHECK(tight[10] == '8');
+  CHECK(tight[11] == sentinel);
 
   constexpr auto filled = [] {
     array<char, 16> text{};
     text.fill(sentinel);
-    (void)detail::itoa(span{text}.first(12), std::numeric_limits<int32_t>::min());
+    (void)detail::itoa(span{text}.first(11), std::numeric_limits<int32_t>::min());
     return text;
   }();
 
-  static_assert(filled[0] == '-' && filled[11] == '\0', "the widest value must fit the asserted minimum whole");
-  static_assert(filled[12] == sentinel, "a byte past the window must stay as the caller left it");
+  static_assert(filled[0] == '-' && filled[10] == '8', "the widest value must fit the asserted minimum whole");
+  static_assert(filled[11] == sentinel, "a byte past the window must stay as the caller left it");
 }
+
+#if !defined(TOYGINE_ASSERTIONS_ENABLED)
+// With assertions compiled out, an empty window leaves every byte untouched.
+TEST_CASE("detail/string_utils/itoa/shipping_empty_window_writes_nothing") {
+  array<char, 6> buffer{};
+  buffer.fill(sentinel);
+
+  const char * const first = detail::itoa(span{buffer}.subspan(2, 0), -7);
+  CHECK(first == buffer.data() + 2);
+  for (const char byte : buffer)
+    CHECK(byte == sentinel);
+}
+
+// A one-byte shipping window keeps the lowest digit of a positive value.
+TEST_CASE("detail/string_utils/itoa/shipping_one_byte_positive_window_keeps_lowest_digit") {
+  array<char, 6> buffer{};
+  buffer.fill(sentinel);
+
+  const char * const first = detail::itoa(span{buffer}.subspan(2, 1), 7);
+  CHECK(first == buffer.data() + 2);
+  CHECK(buffer[1] == sentinel);
+  CHECK(buffer[2] == '7');
+  CHECK(buffer[3] == sentinel);
+}
+
+// A one-byte shipping window keeps only the sign of a negative value.
+TEST_CASE("detail/string_utils/itoa/shipping_one_byte_negative_window_keeps_sign") {
+  array<char, 6> buffer{};
+  buffer.fill(sentinel);
+
+  const char * const first = detail::itoa(span{buffer}.subspan(2, 1), -7);
+  CHECK(first == buffer.data() + 2);
+  CHECK(buffer[1] == sentinel);
+  CHECK(buffer[2] == '-');
+  CHECK(buffer[3] == sentinel);
+}
+
+// A narrow shipping window keeps the sign and as many low-order digits as fit.
+TEST_CASE("detail/string_utils/itoa/shipping_narrow_window_keeps_low_digits") {
+  array<char, 8> buffer{};
+  buffer.fill(sentinel);
+
+  const char * start = detail::itoa(span{buffer}.subspan(2, 4), 12345);
+  CHECK(start == buffer.data() + 2);
+  CHECK(matchesText(start, "2345"));
+  CHECK(buffer[1] == sentinel);
+  CHECK(buffer[6] == sentinel);
+
+  start = detail::itoa(span{buffer}.subspan(2, 4), -12345);
+  CHECK(start == buffer.data() + 2);
+  CHECK(matchesText(start, "-345"));
+  CHECK(buffer[1] == sentinel);
+  CHECK(buffer[6] == sentinel);
+}
+#endif // !TOYGINE_ASSERTIONS_ENABLED
 
 // The shortest decimal form of an unsigned value: as many digits as the value needs, without padding.
 TEST_CASE("detail/string_utils/utoa/writes_the_shortest_decimal_form") {
   array<char, 16> buffer{};
+  buffer.fill(sentinel);
 
   const char * start = detail::utoa(span{buffer}, uint32_t{0});
   CHECK(matchesText(start, "0"));
-  CHECK(closesWindow(start, buffer, "0"));
+  CHECK(closesDigitsWindow(start, buffer, "0"));
 
   // A value below a hundred takes both digits from the pair table in one read.
   start = detail::utoa(span{buffer}, uint32_t{42});
   CHECK(matchesText(start, "42"));
-  CHECK(closesWindow(start, buffer, "42"));
+  CHECK(closesDigitsWindow(start, buffer, "42"));
+  CHECK(buffer[13] == sentinel);
+  CHECK(buffer[15] == '2');
 
   start = detail::utoa(span{buffer}, UINT64_C(987654321));
   CHECK(matchesText(start, "987654321"));
 
-  start = detail::utoa(span{buffer}.first(11), std::numeric_limits<uint32_t>::max());
+  start = detail::utoa(span{buffer}.first(10), std::numeric_limits<uint32_t>::max());
   CHECK(matchesText(start, "4294967295"));
   CHECK(start == buffer.data());
+  CHECK(buffer[9] == '5');
 
-  // u8 prints three digits and u64 prints nineteen, each in a window that holds the string and the terminator.
-  array<char, 4> byteWindow{};
+  // u8 prints three digits and u64 prints nineteen, each in a window that holds exactly the string.
+  array<char, 3> byteWindow{};
   CHECK(detail::utoa(span{byteWindow}, uint8_t{200}) == byteWindow.data());
   CHECK(matchesText(byteWindow.data(), "200"));
+  CHECK(byteWindow[2] == '0');
 
-  array<char, 20> wideWindow{};
+  array<char, 19> wideWindow{};
   CHECK(detail::utoa(span{wideWindow}, UINT64_C(1234567890123456789)) == wideWindow.data());
   CHECK(matchesText(wideWindow.data(), "1234567890123456789"));
+  CHECK(wideWindow[18] == '9');
 
-  constexpr auto tenDigits = unsignedText(std::numeric_limits<uint32_t>::max(), 11);
+  constexpr auto tenDigits = unsignedText(std::numeric_limits<uint32_t>::max(), 10);
 
   static_assert(matchesText(tenDigits.data(), "4294967295"), "the widest u32 value must fit its digit count exactly");
-  static_assert(matchesText(unsignedText(uint8_t{200}, 4).data(), "200"), "u8 prints up to three digits");
-  static_assert(matchesText(unsignedText(uint32_t{42}, 3).data(), "42"),
+  static_assert(matchesText(unsignedText(uint8_t{200}, 3).data(), "200"), "u8 prints up to three digits");
+  static_assert(matchesText(unsignedText(uint32_t{42}, 2).data(), "42"),
                 "a two-digit value must print both of its digits");
-  static_assert(matchesText(unsignedText(UINT64_C(1234567890123456789), 20).data(), "1234567890123456789"),
+  static_assert(matchesText(unsignedText(UINT64_C(1234567890123456789), 19).data(), "1234567890123456789"),
                 "u64 must fill a window sized to its digits");
   constexpr auto closesTheWindow = [] {
     array<char, 16> window{};
 
-    return closesWindow(detail::utoa(span{window}, uint32_t{42}), window, "42");
+    return closesDigitsWindow(detail::utoa(span{window}, uint32_t{42}), window, "42");
   }();
 
   static_assert(closesTheWindow, "a constant expression must close the window the way the runtime call does");
 }
 
-// A window too narrow for the value keeps its low digits, and a one-byte window holds only the terminator.
+// A window too narrow for the value keeps its low digits, and a one-byte window holds the lowest digit.
 TEST_CASE("detail/string_utils/utoa/truncates_a_window_too_narrow_for_the_value") {
   array<char, 16> buffer{};
 
   const char * start = detail::utoa(span{buffer}.first(4), uint32_t{123456});
-  CHECK(matchesText(start, "456"));
+  CHECK(matchesText(start, "3456"));
   CHECK(start == buffer.data());
 
   array<char, 4> oneByte{};
   oneByte.fill(sentinel);
   CHECK(detail::utoa(span{oneByte}.first(1), uint32_t{7}) == oneByte.data());
-  CHECK(oneByte[0] == '\0');
+  CHECK(oneByte[0] == '7');
   CHECK(oneByte[1] == sentinel);
 
-  // Four bytes hold terminator plus three digits: the leading half of 123456 goes missing, "456" stays.
+  // Four bytes hold four digits: the leading half of 123456 goes missing, "3456" stays.
   constexpr auto cut = unsignedText(uint32_t{123456}, 4);
 
   constexpr auto singleByteWindow = [] {
@@ -1293,10 +1367,10 @@ TEST_CASE("detail/string_utils/utoa/truncates_a_window_too_narrow_for_the_value"
     return window;
   }();
 
-  static_assert(matchesText(cut.data(), "456"), "a truncated value must keep its low digits in order");
-  static_assert(matchesText(unsignedText(uint32_t{7}, 1).data(), ""), "a one-byte window holds only the terminator");
-  static_assert(singleByteWindow[0] == '\0' && singleByteWindow[1] == sentinel,
-                "a one-byte window must hold the terminator and leave the next byte alone");
+  static_assert(matchesText(cut.data(), "3456"), "a truncated value must keep its low digits in order");
+  static_assert(matchesText(unsignedText(uint32_t{7}, 1).data(), "7"), "a one-byte window holds the lowest digit");
+  static_assert(singleByteWindow[0] == '7' && singleByteWindow[1] == sentinel,
+                "a one-byte window must hold the lowest digit and leave the next byte alone");
 }
 
 // Full-width uppercase hexadecimal of each unsigned type, zero-padded, without a prefix.

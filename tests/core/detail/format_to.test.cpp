@@ -191,27 +191,21 @@ TEST_CASE("format_to/dispatch/integer_boundaries") {
                 "uint64_t renders its maximum value");
 
   CHECK(recorded("{}", detail::packArg(std::numeric_limits<short>::min())) == "-32768");
-  CHECK(recorded("{}", detail::packArg(std::numeric_limits<short int>::min())) == "-32768");
   CHECK(recorded("{}", detail::packArg(std::numeric_limits<long long>::min())) == "-9223372036854775808");
 
   CHECK(recorded("{}", detail::packArg(std::numeric_limits<unsigned short>::max())) == "65535");
-  CHECK(recorded("{}", detail::packArg(std::numeric_limits<unsigned short int>::max())) == "65535");
   CHECK(recorded("{}", detail::packArg(std::numeric_limits<unsigned long long>::max())) == "18446744073709551615");
 
   CHECK(written("{}", detail::packArg(std::numeric_limits<short>::min())) == StringView{"-32768"}.size());
-  CHECK(written("{}", detail::packArg(std::numeric_limits<short int>::min())) == StringView{"-32768"}.size());
   CHECK(written("{}", detail::packArg(std::numeric_limits<long long>::min()))
         == StringView{"-9223372036854775808"}.size());
 
   CHECK(written("{}", detail::packArg(std::numeric_limits<unsigned short>::max())) == StringView{"65535"}.size());
-  CHECK(written("{}", detail::packArg(std::numeric_limits<unsigned short int>::max())) == StringView{"65535"}.size());
   CHECK(written("{}", detail::packArg(std::numeric_limits<unsigned long long>::max()))
         == StringView{"18446744073709551615"}.size());
 
   static_assert(written("{}", detail::packArg(std::numeric_limits<short>::min())) == StringView{"-32768"}.size(),
                 "short renders its minimum value");
-  static_assert(written("{}", detail::packArg(std::numeric_limits<short int>::min())) == StringView{"-32768"}.size(),
-                "short int renders its minimum value");
   static_assert(written("{}", detail::packArg(std::numeric_limits<long long>::min()))
                   == StringView{"-9223372036854775808"}.size(),
                 "long long renders its minimum value");
@@ -219,9 +213,6 @@ TEST_CASE("format_to/dispatch/integer_boundaries") {
   static_assert(written("{}", detail::packArg(std::numeric_limits<unsigned short>::max()))
                   == StringView{"65535"}.size(),
                 "unsigned short renders its maximum value");
-  static_assert(written("{}", detail::packArg(std::numeric_limits<unsigned short int>::max()))
-                  == StringView{"65535"}.size(),
-                "unsigned short int renders its maximum value");
   static_assert(written("{}", detail::packArg(std::numeric_limits<unsigned long long>::max()))
                   == StringView{"18446744073709551615"}.size(),
                 "unsigned long long int renders its maximum value");

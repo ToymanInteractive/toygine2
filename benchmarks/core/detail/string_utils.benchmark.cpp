@@ -77,8 +77,8 @@ constexpr array<int64_t, 19> digitLadder = [] {
 void runDigitLadderCase(benchmark::Bench & bench, size_t digitCount) {
   const int64_t value = opaqueValue(digitLadder[digitCount - 1]);
 
-  // Sign, nineteen digits, and the terminator, so no row truncates.
-  array<char, 21> buffer{};
+  // The sign and nineteen digits fit the window.
+  array<char, 20> buffer{};
 
   bench.unit("conversion");
 
@@ -89,7 +89,7 @@ void runDigitLadderCase(benchmark::Bench & bench, size_t digitCount) {
   });
 
 #if defined(TOYGINE_BENCHMARKS_STD_REFERENCE)
-  // The standard equivalent writes the same digits without a terminator, so its time is the floor for the engine row.
+  // The standard equivalent writes the same digits.
   bench.run("std::to_chars", [&] {
     benchmark::doNotOptimizeAway(std::to_chars(buffer.data(), buffer.data() + buffer.size(), value));
   });
@@ -202,8 +202,8 @@ BENCHMARK_CASE("core/detail/string_utils/validate_utf16") {
 BENCHMARK_CASE("core/detail/string_utils/itoa") {
   const int32_t value = opaqueValue(std::numeric_limits<int32_t>::min());
 
-  // Sign, ten digits, and the terminator, so no row truncates.
-  array<char, 12> buffer{};
+  // The sign and ten digits fit the window.
+  array<char, 11> buffer{};
 
   bench.unit("conversion");
 
@@ -224,8 +224,8 @@ BENCHMARK_CASE("core/detail/string_utils/itoa") {
 BENCHMARK_CASE("core/detail/string_utils/itoa_int64") {
   const int64_t value = opaqueValue(std::numeric_limits<int64_t>::min());
 
-  // Sign, nineteen digits, and the terminator, so no row truncates.
-  array<char, 21> buffer{};
+  // The sign and nineteen digits fit the window.
+  array<char, 20> buffer{};
 
   bench.unit("conversion");
 
@@ -321,8 +321,8 @@ BENCHMARK_CASE("core/detail/string_utils/itoa_19_digits") {
 BENCHMARK_CASE("core/detail/string_utils/utoa") {
   const uint32_t value = opaqueValue(std::numeric_limits<uint32_t>::max());
 
-  // Ten digits and the terminator, so no row truncates.
-  array<char, 11> buffer{};
+  // Ten digits fit the window.
+  array<char, 10> buffer{};
 
   bench.unit("conversion");
 
@@ -342,8 +342,8 @@ BENCHMARK_CASE("core/detail/string_utils/utoa") {
 BENCHMARK_CASE("core/detail/string_utils/utoa_uint64") {
   const uint64_t value = opaqueValue(std::numeric_limits<uint64_t>::max());
 
-  // Twenty digits and the terminator, the longest decimal form of any standard type.
-  array<char, 21> buffer{};
+  // Twenty digits, the longest decimal form of any standard type.
+  array<char, 20> buffer{};
 
   bench.unit("conversion");
 

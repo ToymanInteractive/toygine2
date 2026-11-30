@@ -45,9 +45,9 @@ template <typename SinkT>
 
 template <typename SinkT, std::signed_integral T>
 [[nodiscard]] constexpr size_t formatIntTo(SinkT & sink, T value) noexcept {
-  char         buffer[std::numeric_limits<T>::digits10 + 3]; // The sign, the widest magnitude, and the terminator.
+  char         buffer[std::numeric_limits<T>::digits10 + 2];
   char * const first = itoa(span<char>{buffer}, value);
-  const auto   count = static_cast<size_t>(buffer + sizeof(buffer) - 1 - first);
+  const auto   count = static_cast<size_t>(buffer + sizeof(buffer) - first);
 
   sink.write(span<const char>{first, count});
 
@@ -56,9 +56,9 @@ template <typename SinkT, std::signed_integral T>
 
 template <typename SinkT, std::unsigned_integral T>
 [[nodiscard]] constexpr size_t formatUIntTo(SinkT & sink, T value) noexcept {
-  char         buffer[std::numeric_limits<T>::digits10 + 2]; // The widest magnitude and the terminator.
+  char         buffer[std::numeric_limits<T>::digits10 + 1];
   char * const first = utoa(span<char>{buffer}, value);
-  const auto   count = static_cast<size_t>(buffer + sizeof(buffer) - 1 - first);
+  const auto   count = static_cast<size_t>(buffer + sizeof(buffer) - first);
 
   sink.write(span<const char>{first, count});
 

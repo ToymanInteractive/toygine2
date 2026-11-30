@@ -263,7 +263,7 @@ constexpr size_t utf8Size(span<const char> data) noexcept {
 template <std::signed_integral T>
 constexpr char * itoa(span<char> dest, T value) noexcept {
   assert_message(dest.data() != nullptr, "a null pointer names no buffer to write into");
-  assert_message(dest.size() >= std::numeric_limits<T>::digits10 + 3,
+  assert_message(dest.size() >= std::numeric_limits<T>::digits10 + 2,
                  "the capacity must hold the widest value of the type");
 
   if (value >= 0)
@@ -271,11 +271,6 @@ constexpr char * itoa(span<char> dest, T value) noexcept {
 
   if (dest.data() == nullptr || dest.size() == 0)
     return dest.data();
-  else if (dest.size() == 1) {
-    *dest.data() = '\0';
-
-    return dest.data();
-  }
 
   // The sum is computed in unsigned int; the outer cast keeps utoa on the width of T, as the non-negative branch does.
   using Unsigned           = std::make_unsigned_t<T>;
@@ -290,7 +285,7 @@ constexpr char * itoa(span<char> dest, T value) noexcept {
 template <std::unsigned_integral T>
 constexpr char * utoa(span<char> dest, T value) noexcept {
   assert_message(dest.data() != nullptr, "a null pointer names no buffer to write into");
-  assert_message(dest.size() > 0, "a zero capacity cannot hold even a terminator");
+  assert_message(dest.size() > 0, "a zero capacity cannot hold a digit");
 
   if (dest.data() == nullptr || dest.size() == 0)
     return dest.data();
@@ -299,34 +294,25 @@ constexpr char * utoa(span<char> dest, T value) noexcept {
 
   // A single digit comes from the value with no division; the loop below divides once per digit.
   if (value < 10) {
-    if (dest.size() < 2) {
-      *base = '\0';
+    base[dest.size() - 1] = static_cast<char>('0' + static_cast<uint8_t>(value));
 
-      return base;
-    }
-
-    base[dest.size() - 2] = static_cast<char>('0' + static_cast<uint8_t>(value));
-    base[dest.size() - 1] = '\0';
-
-    return base + dest.size() - 2;
+    return base + dest.size() - 1;
   }
 
-  // Two digits and the terminator need three bytes.
-  if (value < 100 && dest.size() >= 3) {
+  // Two digits need two bytes.
+  if (value < 100 && dest.size() >= 2) {
     const char * const digits = &digitPairs[static_cast<size_t>(value) * 2];
-    char * const       start  = base + dest.size() - 3;
+    char * const       start  = base + dest.size() - 2;
     start[0]                  = digits[0];
     start[1]                  = digits[1];
-    start[2]                  = '\0';
 
     return start;
   }
 
   char * end = base + dest.size();
-  *--end     = '\0';
 
   // A window that holds the widest value of T needs no room test per digit; a narrower one truncates.
-  const bool fullWindow = dest.size() >= std::numeric_limits<T>::digits10 + 2;
+  const bool fullWindow = dest.size() >= std::numeric_limits<T>::digits10 + 1;
 
   while (value >= 100 && (fullWindow || end - base >= 2)) {
     const T    quotient  = value / static_cast<T>(100);
