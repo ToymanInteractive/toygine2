@@ -1150,7 +1150,7 @@ TEST_CASE("detail/string_utils/utf8_to_utf16/handles_null_and_empty_arguments") 
   CHECK(fromEmpty[0] == u'\0');
 }
 
-// A non-negative value prints its digits in order, zero included, and the digits end at the buffer's last byte.
+// A non-negative value prints its digits in order, including zero, and ends at the buffer's last byte.
 TEST_CASE("detail/string_utils/itoa/writes_non_negative_values_in_order") {
   array<char, 16> buffer{};
 
@@ -1215,7 +1215,7 @@ TEST_CASE("detail/string_utils/itoa/keeps_the_bytes_before_the_string") {
   CHECK(buffer[10] == sentinel);
   CHECK(buffer[15] == '5');
 
-  // Eleven bytes is the minimum int32_t asserts, so this value fills the window from its first byte.
+  // An eleven-byte window is the minimum int32_t asserts, so this value fills it from the first byte.
   array<char, 16> tight{};
   tight.fill(sentinel);
 
@@ -1356,7 +1356,7 @@ TEST_CASE("detail/string_utils/utoa/truncates_a_window_too_narrow_for_the_value"
   CHECK(oneByte[0] == '7');
   CHECK(oneByte[1] == sentinel);
 
-  // Four bytes hold four digits: the leading half of 123456 goes missing, "3456" stays.
+  // A four-byte window keeps the four low-order digits of 123456: "3456".
   constexpr auto cut = unsignedText(uint32_t{123456}, 4);
 
   constexpr auto singleByteWindow = [] {

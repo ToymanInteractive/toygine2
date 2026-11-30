@@ -518,7 +518,8 @@ template <std::signed_integral T>
 
   \pre \a dest is non-null and its size is greater than zero, checked by assert_message in debug builds.
 
-  \warning A shipping build skips the size check: a one-byte window holds the value's lowest digit.
+  \warning A window narrower than the value keeps its lowest digits. A shipping build also skips the zero-capacity
+  check.
 
   \sa toy::detail::utoaHex(toy::span<char>, T)
 */
