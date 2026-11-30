@@ -1245,6 +1245,19 @@ TEST_CASE("detail/string_utils/itoa/shipping_empty_window_writes_nothing") {
   CHECK(first == buffer.data() + 2);
   for (const char byte : buffer)
     CHECK(byte == sentinel);
+
+  constexpr auto emptyWindowUnchanged = [] {
+    array<char, 6> buffer{};
+    buffer.fill(sentinel);
+    const char * const first = detail::itoa(span{buffer}.subspan(2, 0), -7);
+    for (const char byte : buffer)
+      if (byte != sentinel)
+        return false;
+
+    return first == buffer.data() + 2;
+  }();
+
+  static_assert(emptyWindowUnchanged, "an empty shipping window must leave every byte untouched");
 }
 
 // A one-byte shipping window keeps the lowest digit of a positive value.
@@ -1257,6 +1270,16 @@ TEST_CASE("detail/string_utils/itoa/shipping_one_byte_positive_window_keeps_lowe
   CHECK(buffer[1] == sentinel);
   CHECK(buffer[2] == '7');
   CHECK(buffer[3] == sentinel);
+
+  constexpr auto oneBytePositive = [] {
+    array<char, 6> buffer{};
+    buffer.fill(sentinel);
+    const char * const first = detail::itoa(span{buffer}.subspan(2, 1), 7);
+
+    return first == buffer.data() + 2 && buffer[1] == sentinel && buffer[2] == '7' && buffer[3] == sentinel;
+  }();
+
+  static_assert(oneBytePositive, "a one-byte shipping window must keep the positive value's lowest digit");
 }
 
 // A one-byte shipping window keeps only the sign of a negative value.
@@ -1269,6 +1292,16 @@ TEST_CASE("detail/string_utils/itoa/shipping_one_byte_negative_window_keeps_sign
   CHECK(buffer[1] == sentinel);
   CHECK(buffer[2] == '-');
   CHECK(buffer[3] == sentinel);
+
+  constexpr auto oneByteNegative = [] {
+    array<char, 6> buffer{};
+    buffer.fill(sentinel);
+    const char * const first = detail::itoa(span{buffer}.subspan(2, 1), -7);
+
+    return first == buffer.data() + 2 && buffer[1] == sentinel && buffer[2] == '-' && buffer[3] == sentinel;
+  }();
+
+  static_assert(oneByteNegative, "a one-byte shipping window must keep the negative value's sign");
 }
 
 // A narrow shipping window keeps the sign and as many low-order digits as fit.
@@ -1287,6 +1320,20 @@ TEST_CASE("detail/string_utils/itoa/shipping_narrow_window_keeps_low_digits") {
   CHECK(matchesText(start, "-345"));
   CHECK(buffer[1] == sentinel);
   CHECK(buffer[6] == sentinel);
+
+  constexpr auto narrowWindow = [] {
+    array<char, 8> buffer{};
+    buffer.fill(sentinel);
+    const char * const positive = detail::itoa(span{buffer}.subspan(2, 4), 12345);
+    const bool positiveOk = positive == buffer.data() + 2 && matchesText(positive, "2345") && buffer[1] == sentinel
+                            && buffer[6] == sentinel;
+    const char * const negative = detail::itoa(span{buffer}.subspan(2, 4), -12345);
+
+    return positiveOk && negative == buffer.data() + 2 && matchesText(negative, "-345") && buffer[1] == sentinel
+           && buffer[6] == sentinel;
+  }();
+
+  static_assert(narrowWindow, "a narrow shipping window must keep the sign and low-order digits");
 }
 #endif // !TOYGINE_ASSERTIONS_ENABLED
 
