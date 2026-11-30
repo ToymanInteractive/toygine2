@@ -293,10 +293,13 @@ TEST_CASE("detail/format_arg/packing/pointer_slots") {
 TEST_CASE("detail/format_arg/packing/nullptr_slots") {
   CHECK(detail::packArg(nullptr).type == detail::FormatArgType::nullptrValue);
 
-  constexpr int * nullPointer       = nullptr;
-  constexpr auto  packedNullPointer = detail::packArg(nullPointer);
-  constexpr auto  packedNullptr     = detail::packArg(nullptr);
+  constexpr int * nullPointer        = nullptr;
+  constexpr auto  packedNullPointer  = detail::packArg(nullPointer);
+  const auto      runtimeNullPointer = detail::packArg(nullPointer);
+  constexpr auto  packedNullptr      = detail::packArg(nullptr);
 
+  CHECK(runtimeNullPointer.type == detail::FormatArgType::pointerValue);
+  CHECK(runtimeNullPointer.address == 0);
   CHECK(packedNullPointer.type == detail::FormatArgType::pointerValue);
   CHECK(packedNullPointer.address == 0);
 
