@@ -43,7 +43,7 @@ FixedString<64> pointerText(uintptr_t address) noexcept {
   return text;
 }
 
-}
+} // namespace
 
 // A pattern without placeholders returns its literal text.
 TEST_CASE("format/literals") {
