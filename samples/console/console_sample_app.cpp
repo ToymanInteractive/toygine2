@@ -72,8 +72,10 @@ bool ConsoleSampleApp::runInternal() noexcept {
     writeOutputLine(toy::StringView{""});
     writeOutputLine(toy::StringView{"arguments:"});
     for (size_t index = 1; index < argsCount(); ++index)
-      if (const char * value = arg(index); value != nullptr)
-        writeOutputLine(toy::format<256>("- {}", value));
+      if (const char * value = arg(index); value != nullptr) {
+        writeOutput(toy::StringView{"- "});
+        writeOutputLine(toy::StringView{value});
+      }
   }
 
   if (pid() != 0)

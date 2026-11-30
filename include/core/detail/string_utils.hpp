@@ -481,21 +481,21 @@ char * utf16ToUtf8(span<char> dest, span<const char16_t> src) noexcept;
 /*!
   \brief Formats \a value in decimal inside \a dest, right-aligned against the buffer's last byte.
 
-  The string and its terminator close the buffer, so the bytes before it stay as the caller left them. A negative value
-  writes one \c '-' right before its digits.
+  Writes no terminator. The result closes the buffer, so the bytes before it stay as the caller left them. A negative
+  value writes one \c '-' right before its digits.
 
   \tparam T  Any signed integer type.
-  \param dest   Buffer that receives the string; its size is the capacity, terminator included.
+  \param dest   Buffer that receives the string; its size is the capacity.
   \param value  Value to format.
 
   \return Pointer to the first character of the string, a position in \a dest at or after its data, or
           \a dest.data(), with nothing written, when \a dest holds no bytes.
 
-  \pre \a dest is non-null and its size is at least \c std::numeric_limits<T>::digits10 + 3, which holds every value
+  \pre \a dest is non-null and its size is at least \c std::numeric_limits<T>::digits10 + 2, which holds every value
        of \a T including the most negative, checked by assert_message in debug builds.
 
   \warning A shipping build skips the size check, and a window narrower than the value drops its leading digits: a
-           negative value in a two-byte window keeps the \c '-' alone, a one-byte window holds only the terminator.
+           negative value in a one-byte window keeps the \c '-' alone, a positive value keeps its lowest digit.
 
   \sa toy::detail::utoa(toy::span<char>, T)
 */
@@ -505,10 +505,11 @@ template <std::signed_integral T>
 /*!
   \brief Formats \a value in decimal inside \a dest, right-aligned against the buffer's last byte.
 
-  Prints the shortest form: as many digits as the value needs, without padding.
+  Prints the shortest form: as many digits as the value needs, without padding. Writes no terminator; the result
+  closes the buffer.
 
   \tparam T  Any unsigned integer type.
-  \param dest   Buffer that receives the string; its size is the capacity, terminator included.
+  \param dest   Buffer that receives the string; its size is the capacity.
   \param value  Value to format.
 
   \return Pointer to the first character of the string, a position in \a dest at or after its data, or
@@ -517,7 +518,8 @@ template <std::signed_integral T>
 
   \pre \a dest is non-null and its size is greater than zero, checked by assert_message in debug builds.
 
-  \warning A shipping build skips the size check: a one-byte window holds only the terminator.
+  \warning A window narrower than the value keeps its lowest digits. A shipping build also skips the zero-capacity
+  check.
 
   \sa toy::detail::utoaHex(toy::span<char>, T)
 */
