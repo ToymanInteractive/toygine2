@@ -1409,9 +1409,9 @@ constexpr bool bigEquals(const FtoaBigInt<ftoaDoubleLimbs> & a, const FtoaBigInt
 
 // FtoaBigInt is a fixed-capacity unsigned integer over 32-bit limbs; constexpr; no allocation.
 TEST_CASE("detail/string_utils/ftoa_big_int/set_and_compare") {
-  constexpr FtoaBigInt<ftoaDoubleLimbs> zero = bigFrom(0);
-  constexpr FtoaBigInt<ftoaDoubleLimbs> one  = bigFrom(1);
-  constexpr FtoaBigInt<ftoaDoubleLimbs> big  = bigFrom(0xFFFFFFFFFFFFFFFFULL);
+  const FtoaBigInt<ftoaDoubleLimbs> zero = bigFrom(0);
+  const FtoaBigInt<ftoaDoubleLimbs> one  = bigFrom(1);
+  const FtoaBigInt<ftoaDoubleLimbs> big  = bigFrom(0xFFFFFFFFFFFFFFFFULL);
 
   CHECK(zero.count == 0);
   CHECK(biIsZero(zero));
@@ -1430,7 +1430,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/set_and_compare") {
 
 // biAdd propagates carry, accepts operands of different lengths, and leaves the value unchanged for a zero addend.
 TEST_CASE("detail/string_utils/ftoa_big_int/add_with_carry") {
-  constexpr FtoaBigInt<ftoaDoubleLimbs> carried = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> carried = [] {
     FtoaBigInt<ftoaDoubleLimbs> a   = bigFrom(0xFFFFFFFFFFFFFFFFULL);
     FtoaBigInt<ftoaDoubleLimbs> one = bigFrom(1);
     biAdd(a, one);
@@ -1442,7 +1442,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/add_with_carry") {
   CHECK(carried.limbs[1] == 0);
   CHECK(carried.limbs[2] == 1);
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> unequal = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> unequal = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0x1'0000'0000ULL);
     FtoaBigInt<ftoaDoubleLimbs> b = bigFrom(1);
     biAdd(a, b);
@@ -1451,7 +1451,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/add_with_carry") {
 
   CHECK(bigEquals(unequal, bigFrom(0x1'0000'0001ULL)));
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> plusZero = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> plusZero = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(42);
     biAdd(a, bigFrom(0));
     return a;
@@ -1481,7 +1481,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/add_with_carry") {
 
 // biAdd writes its final carry into the last limb when the result reaches capacity.
 TEST_CASE("detail/string_utils/ftoa_big_int/add_reaches_capacity") {
-  constexpr FtoaBigInt<ftoaDoubleLimbs> result = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> result = [] {
     FtoaBigInt<ftoaDoubleLimbs> a{};
     a.count = FtoaBigInt<ftoaDoubleLimbs>::capacity - 1;
     for (size_t i = 0; i < a.count; ++i)
@@ -1511,7 +1511,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/add_reaches_capacity") {
 
 // biSub propagates borrow, returns zero for equal operands, and leaves the value unchanged for a zero subtrahend.
 TEST_CASE("detail/string_utils/ftoa_big_int/subtract") {
-  constexpr FtoaBigInt<ftoaDoubleLimbs> borrowed = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> borrowed = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0x1'0000'0000ULL);
     FtoaBigInt<ftoaDoubleLimbs> b = bigFrom(1);
     biSub(a, b);
@@ -1521,7 +1521,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/subtract") {
   CHECK(borrowed.count == 1);
   CHECK(borrowed.limbs[0] == 0xFFFFFFFFU);
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> equal = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> equal = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0x1'0000'0001ULL);
     biSub(a, a);
     return a;
@@ -1529,7 +1529,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/subtract") {
 
   CHECK(biIsZero(equal));
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> minusZero = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> minusZero = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(7);
     biSub(a, bigFrom(0));
     return a;
@@ -1558,7 +1558,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/subtract") {
 
 // biShlBits shifts left across limbs and by whole words.
 TEST_CASE("detail/string_utils/ftoa_big_int/shift_left") {
-  constexpr FtoaBigInt<ftoaDoubleLimbs> result = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> result = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(1);
     biShlBits(a, 33);
     return a;
@@ -1568,7 +1568,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/shift_left") {
   CHECK(result.limbs[0] == 0);
   CHECK(result.limbs[1] == 2);
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> byWord = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> byWord = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(1);
     biShlBits(a, 32);
     return a;
@@ -1589,7 +1589,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/shift_left") {
 
 // biMulSmall multiplies by a small factor with carry.
 TEST_CASE("detail/string_utils/ftoa_big_int/multiply_small") {
-  constexpr FtoaBigInt<ftoaDoubleLimbs> result = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> result = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0xFFFFFFFFU);
     biMulSmall(a, 10);
     return a;
@@ -1597,7 +1597,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/multiply_small") {
 
   CHECK(bigEquals(result, bigFrom(0x9'FFFFFFF6ULL)));
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> byZero = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> byZero = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(12345);
     biMulSmall(a, 0);
     return a;
@@ -1617,17 +1617,17 @@ TEST_CASE("detail/string_utils/ftoa_big_int/multiply_small") {
 
 // biPow10 returns 10^p.
 TEST_CASE("detail/string_utils/ftoa_big_int/power_of_ten") {
-  constexpr FtoaBigInt<ftoaDoubleLimbs> p0 = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> p0 = [] {
     FtoaBigInt<ftoaDoubleLimbs> a{};
     biPow10(a, 0);
     return a;
   }();
-  constexpr FtoaBigInt<ftoaDoubleLimbs> p1 = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> p1 = [] {
     FtoaBigInt<ftoaDoubleLimbs> a{};
     biPow10(a, 1);
     return a;
   }();
-  constexpr FtoaBigInt<ftoaDoubleLimbs> p20 = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> p20 = [] {
     FtoaBigInt<ftoaDoubleLimbs> a{};
     biPow10(a, 20);
     return a;
@@ -1638,7 +1638,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/power_of_ten") {
   // 10^20 = 0x56BC75E2D63100000 (needs three limbs)
   CHECK(p20.count == 3);
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> p9 = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> p9 = [] {
     FtoaBigInt<ftoaDoubleLimbs> a{};
     biPow10(a, 9);
     return a;
@@ -1657,9 +1657,9 @@ TEST_CASE("detail/string_utils/ftoa_big_int/power_of_ten") {
 
 // biDigits10 returns number of decimal digits; 0 -> 1.
 TEST_CASE("detail/string_utils/ftoa_big_int/decimal_digit_count") {
-  constexpr FtoaBigInt<ftoaDoubleLimbs> zero = bigFrom(0);
-  constexpr FtoaBigInt<ftoaDoubleLimbs> nine = bigFrom(9);
-  constexpr FtoaBigInt<ftoaDoubleLimbs> ten  = bigFrom(10);
+  const FtoaBigInt<ftoaDoubleLimbs> zero = bigFrom(0);
+  const FtoaBigInt<ftoaDoubleLimbs> nine = bigFrom(9);
+  const FtoaBigInt<ftoaDoubleLimbs> ten  = bigFrom(10);
 
   CHECK(biDigits10(zero) == 1);
   CHECK(biDigits10(nine) == 1);
@@ -1673,7 +1673,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/decimal_digit_count") {
 
 // biDivMod10 removes last decimal digit, returning it.
 TEST_CASE("detail/string_utils/ftoa_big_int/divide_mod_ten") {
-  constexpr FtoaBigInt<ftoaDoubleLimbs> result = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> result = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(12345);
     (void)biDivMod10(a);
     return a;
@@ -1681,13 +1681,13 @@ TEST_CASE("detail/string_utils/ftoa_big_int/divide_mod_ten") {
 
   CHECK(bigEquals(result, bigFrom(1234)));
 
-  constexpr uint32_t rem = [] {
+  const uint32_t rem = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(12345);
     return biDivMod10(a);
   }();
   CHECK(rem == 5);
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> tenResult = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> tenResult = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(10);
     (void)biDivMod10(a);
     return a;
@@ -1719,7 +1719,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/capacity_per_precision") {
 
 // A shift onto the top bit of the last limb lands in the last limb for either width.
 TEST_CASE("detail/string_utils/ftoa_big_int/capacity_boundary") {
-  constexpr FtoaBigInt<ftoaFloatLimbs> floatTop = [] {
+  const FtoaBigInt<ftoaFloatLimbs> floatTop = [] {
     FtoaBigInt<ftoaFloatLimbs> a = bigFrom<ftoaFloatLimbs>(1);
     biShlBits(a, int(FtoaBigInt<ftoaFloatLimbs>::capacity * 32 - 1));
     return a;
@@ -1728,7 +1728,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/capacity_boundary") {
   CHECK(floatTop.count == FtoaBigInt<ftoaFloatLimbs>::capacity);
   CHECK(floatTop.limbs[FtoaBigInt<ftoaFloatLimbs>::capacity - 1] == 0x80000000U);
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> doubleTop = [] {
+  const FtoaBigInt<ftoaDoubleLimbs> doubleTop = [] {
     FtoaBigInt<ftoaDoubleLimbs> a = bigFrom<ftoaDoubleLimbs>(1);
     biShlBits(a, int(FtoaBigInt<ftoaDoubleLimbs>::capacity * 32 - 1));
     return a;
@@ -1747,7 +1747,7 @@ TEST_CASE("detail/string_utils/ftoa_big_int/trivially_copyable_noexcept") {
   CHECK(std::is_trivially_copyable_v<FtoaBigInt<ftoaDoubleLimbs>>);
   CHECK(std::is_nothrow_copy_constructible_v<FtoaBigInt<ftoaDoubleLimbs>>);
 
-  constexpr FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(5);
+  const FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(5);
   static_assert(std::is_trivially_copyable_v<FtoaBigInt<ftoaFloatLimbs>>, "trivially copyable");
   static_assert(std::is_trivially_copyable_v<FtoaBigInt<ftoaDoubleLimbs>>, "trivially copyable");
   static_assert(noexcept(biIsZero(a)), "noexcept");

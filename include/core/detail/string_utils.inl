@@ -35,6 +35,9 @@ inline constexpr size_t ftoaFloatLimbs = 8;
 /// Limbs the double path needs: the 1500-bit bound covers the widest scaling of a subnormal.
 inline constexpr size_t ftoaDoubleLimbs = 48;
 
+/// Largest supported significant digit count; callers clamp the requested precision to it.
+inline constexpr size_t ftoaMaxSignificantDigits = 17;
+
 /*!
   \struct FtoaBigInt
   \brief Fixed-capacity unsigned integer over 32-bit limbs for exact digit extraction.
@@ -578,12 +581,16 @@ template <size_t Limbs>
 
   \pre \a mant != 0.
   \pre \a k >= 1.
+  \pre \a k <= ftoaMaxSignificantDigits, checked by assert_message in debug builds.
   \pre \a outDigits capacity >= \a k.
   \pre Every intermediate value fits \c Limbs limbs, checked by assert_message in debug builds.
 */
 template <size_t Limbs>
 [[nodiscard]] constexpr FtoaDigitResult exactDigits(uint64_t mant, int binExp, size_t k,
                                                     span<char> outDigits) noexcept {
+  assert_message(k <= static_cast<int>(ftoaMaxSignificantDigits),
+                 "the significant digit count exceeds the supported precision");
+
   FtoaBigInt<Limbs> num1{};
   FtoaBigInt<Limbs> den1{};
   biSet(num1, mant);
