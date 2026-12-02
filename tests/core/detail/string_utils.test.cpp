@@ -1833,7 +1833,7 @@ TEST_CASE("detail/string_utils/ftoa_float_parts/decompose_double") {
 
 // reducePow2 strips common factor 2 from mant, adding it to binExp; zero unaffected.
 TEST_CASE("detail/string_utils/ftoa_float_parts/reduce_pow2") {
-  constexpr auto reduced = [] {
+  const auto reduced = [] {
     uint64_t mant   = 12;
     int      binExp = -5;
     reducePow2(mant, binExp);
@@ -1843,7 +1843,7 @@ TEST_CASE("detail/string_utils/ftoa_float_parts/reduce_pow2") {
   CHECK(reduced.first == 3);
   CHECK(reduced.second == -3); // 12*2^-5 == 3*2^-3
 
-  constexpr auto odd = [] {
+  const auto odd = [] {
     uint64_t mant   = 7;
     int      binExp = 4;
     reducePow2(mant, binExp);
@@ -1852,7 +1852,7 @@ TEST_CASE("detail/string_utils/ftoa_float_parts/reduce_pow2") {
   CHECK(odd.first == 7);
   CHECK(odd.second == 4);
 
-  constexpr auto zero = [] {
+  const auto zero = [] {
     uint64_t mant   = 0;
     int      binExp = 9;
     reducePow2(mant, binExp);
@@ -1869,6 +1869,36 @@ TEST_CASE("detail/string_utils/ftoa_float_parts/reduce_pow2") {
       return mant == 1 && binExp == 4;
     }(),
     "reduce powers of two in constant evaluation"
+  );
+
+  static_assert(
+    [] {
+      uint64_t mant   = 12;
+      int      binExp = -5;
+      reducePow2(mant, binExp);
+      return mant == 3 && binExp == -3;
+    }(),
+    "reduced pairs mirror the runtime input in constant evaluation"
+  );
+
+  static_assert(
+    [] {
+      uint64_t mant   = 7;
+      int      binExp = 4;
+      reducePow2(mant, binExp);
+      return mant == 7 && binExp == 4;
+    }(),
+    "odd pairs mirror the runtime input in constant evaluation"
+  );
+
+  static_assert(
+    [] {
+      uint64_t mant   = 0;
+      int      binExp = 9;
+      reducePow2(mant, binExp);
+      return mant == 0 && binExp == 9;
+    }(),
+    "zero pairs mirror the runtime input in constant evaluation"
   );
 }
 
