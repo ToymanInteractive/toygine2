@@ -339,11 +339,16 @@ template <size_t Limbs>
   \param b Big integer to measure.
 
   \return `floor(log10(b)) + 1`, or `1` for zero.
+
+  \pre \a b leaves at least seven bits of headroom below the \c Limbs capacity: the next-decade probe needs them,
+       checked by assert_message in debug builds.
 */
 template <size_t Limbs>
 [[nodiscard]] constexpr int biDigits10(const FtoaBigInt<Limbs> & b) noexcept {
   if (b.count == 0)
     return 1;
+  assert_message(biBitLength(b) + 7 <= static_cast<int>(Limbs * 32),
+                 "the big integer leaves no headroom for the decimal digit probe");
 
   int digits = static_cast<int>((static_cast<int64_t>(biBitLength(b)) * 1233) >> 12); // floor(log10(2) * bits)
 

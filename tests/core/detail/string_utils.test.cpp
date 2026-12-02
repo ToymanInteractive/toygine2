@@ -1739,6 +1739,26 @@ TEST_CASE("detail/string_utils/ftoa_big_int/capacity_boundary") {
 
   static_assert(FtoaBigInt<ftoaFloatLimbs>::capacity * 32 == 256, "the float width holds 256 bits");
   static_assert(FtoaBigInt<ftoaDoubleLimbs>::capacity * 32 == 1536, "the double width holds 1536 bits");
+
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaFloatLimbs> a = bigFrom<ftoaFloatLimbs>(1);
+      biShlBits(a, int(FtoaBigInt<ftoaFloatLimbs>::capacity * 32 - 1));
+      return a.count == FtoaBigInt<ftoaFloatLimbs>::capacity
+             && a.limbs[FtoaBigInt<ftoaFloatLimbs>::capacity - 1] == 0x80000000U;
+    }(),
+    "the float top-bit shift mirrors the runtime result in constant evaluation"
+  );
+
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a = bigFrom<ftoaDoubleLimbs>(1);
+      biShlBits(a, int(FtoaBigInt<ftoaDoubleLimbs>::capacity * 32 - 1));
+      return a.count == FtoaBigInt<ftoaDoubleLimbs>::capacity
+             && a.limbs[FtoaBigInt<ftoaDoubleLimbs>::capacity - 1] == 0x80000000U;
+    }(),
+    "the double top-bit shift mirrors the runtime result in constant evaluation"
+  );
 }
 
 // Trivially copyable, noexcept, no allocation.
@@ -1782,8 +1802,8 @@ TEST_CASE("detail/string_utils/ftoa_float_parts/decompose_float") {
 
   CHECK(partsEqual(decomposeFloat(std::numeric_limits<float>::infinity()), false, true, false, false, 0, 0));
   CHECK(partsEqual(decomposeFloat(-std::numeric_limits<float>::infinity()), true, true, false, false, 0, 0));
-  CHECK(partsEqual(decomposeFloat(std::numeric_limits<float>::quiet_NaN()), false, false, true, false, 0, 0));
-  CHECK(partsEqual(decomposeFloat(-std::numeric_limits<float>::quiet_NaN()), true, false, true, false, 0, 0));
+  CHECK(partsEqual(decomposeFloat(bit_cast<float>(uint32_t{0x7FC00000U})), false, false, true, false, 0, 0));
+  CHECK(partsEqual(decomposeFloat(bit_cast<float>(uint32_t{0xFFC00000U})), true, false, true, false, 0, 0));
   // NaN payload still classifies as NaN.
   CHECK(decomposeFloat(bit_cast<float>(uint32_t{0x7FC00001U})).isNaN);
   CHECK(decomposeFloat(bit_cast<float>(uint32_t{0xFFC00001U})).isNaN);
@@ -1815,8 +1835,9 @@ TEST_CASE("detail/string_utils/ftoa_float_parts/decompose_double") {
 
   CHECK(partsEqual(decomposeDouble(std::numeric_limits<double>::infinity()), false, true, false, false, 0, 0));
   CHECK(partsEqual(decomposeDouble(-std::numeric_limits<double>::infinity()), true, true, false, false, 0, 0));
-  CHECK(partsEqual(decomposeDouble(std::numeric_limits<double>::quiet_NaN()), false, false, true, false, 0, 0));
-  CHECK(partsEqual(decomposeDouble(-std::numeric_limits<double>::quiet_NaN()), true, false, true, false, 0, 0));
+  CHECK(partsEqual(decomposeDouble(bit_cast<double>(uint64_t{0x7FF8000000000000ULL})), false, false, true, false, 0,
+                   0));
+  CHECK(partsEqual(decomposeDouble(bit_cast<double>(uint64_t{0xFFF8000000000000ULL})), true, false, true, false, 0, 0));
   CHECK(decomposeDouble(bit_cast<double>(uint64_t{0x7FF8000000000001ULL})).isNaN);
 
   CHECK(partsEqual(decomposeDouble(std::numeric_limits<double>::denorm_min()), false, false, false, false, 1, -1074));
@@ -1920,6 +1941,15 @@ constexpr DigitResult digitsOf(FtoaFloatParts p, size_t k) noexcept {
   return r;
 }
 
+// Runs exactDigits on the float-width limbs, where the float conversion runs.
+constexpr DigitResult digitsOfFloat(FtoaFloatParts p, size_t k) noexcept {
+  DigitResult r{};
+  const auto  res = exactDigits<ftoaFloatLimbs>(p.mant, p.binExp, k, span<char>(r.buffer));
+  r.exp10         = res.exp10;
+  r.count         = res.count;
+  return r;
+}
+
 // Compares extracted digits against a null-terminated literal.
 constexpr bool digitsEq(const DigitResult & got, const char * expected) noexcept {
   size_t i = 0;
@@ -1944,7 +1974,7 @@ TEST_CASE("detail/string_utils/ftoa_digit_result/pi_k") {
   CHECK(digitsEq(pi17, "31415926535897931"));
   CHECK(pi17.exp10 == 0);
 
-  const auto pif7 = digitsOf(decomposeFloat(3.14159265358979323846F), 7);
+  const auto pif7 = digitsOfFloat(decomposeFloat(3.14159265358979323846F), 7);
   CHECK(digitsEq(pif7, "3141593"));
 
   static_assert(digitsEq(digitsOf(decomposeDouble(3.14159265358979323846), 7), "3141593"),
@@ -2011,11 +2041,11 @@ TEST_CASE("detail/string_utils/ftoa_digit_result/strip_trailing_zeros") {
 
 // extreme finite + subnormal exactly rounded.
 TEST_CASE("detail/string_utils/ftoa_digit_result/extremes_subnormal") {
-  CHECK(digitsEq(digitsOf(decomposeFloat(std::numeric_limits<float>::max()), 9), "340282347"));
+  CHECK(digitsEq(digitsOfFloat(decomposeFloat(std::numeric_limits<float>::max()), 9), "340282347"));
   CHECK(digitsEq(digitsOf(decomposeDouble(std::numeric_limits<double>::max()), 17), "17976931348623157"));
   CHECK(digitsEq(digitsOf(decomposeDouble(std::numeric_limits<double>::min()), 17), "22250738585072014"));
 
-  const auto denf = digitsOf(decomposeFloat(std::numeric_limits<float>::denorm_min()), 9);
+  const auto denf = digitsOfFloat(decomposeFloat(std::numeric_limits<float>::denorm_min()), 9);
   CHECK(digitsEq(denf, "140129846"));
   CHECK(denf.exp10 == -45);
 
