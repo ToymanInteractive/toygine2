@@ -624,7 +624,7 @@ template <size_t Limbs>
     if (biCompare(rem, sDen) >= 0) {
       biSub(rem, sDen);
       const size_t limb  = static_cast<size_t>(i) / 32;
-      q.limbs[limb]     |= 1U << (static_cast<size_t>(i) % 32);
+      q.limbs[limb]     |= uint32_t{1} << (static_cast<size_t>(i) % 32);
       if (q.count <= limb)
         q.count = limb + 1;
     }
