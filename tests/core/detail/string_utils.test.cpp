@@ -1390,4 +1390,116 @@ TEST_CASE("detail/string_utils/utoa_hex/truncates_a_window_shorter_than_the_widt
                 "a one-byte window must hold the lowest nibble and leave the next byte alone");
 }
 
+namespace {
+
+// Compares FtoaFloatParts fields.
+constexpr bool partsEqual(const FtoaFloatParts & p, bool neg, bool isInf, bool isNaN, bool isZero, uint64_t mant,
+                          int binExp) noexcept {
+  return p.neg == neg && p.isInf == isInf && p.isNaN == isNaN && p.isZero == isZero && p.mant == mant
+         && p.binExp == binExp;
+}
+
+} // namespace
+
+// decompose* reduce a finite IEEE-754 value to mant * 2^binExp; classify +/-0, +/-INF, NaN incl. payload + sign bit.
+TEST_CASE("detail/string_utils/ftoa_float_parts/decompose_float") {
+  CHECK(partsEqual(decomposeFloat(0.0F), false, false, false, true, 0, 0));
+  CHECK(partsEqual(decomposeFloat(-0.0F), true, false, false, true, 0, 0));
+  CHECK(partsEqual(decomposeFloat(1.0F), false, false, false, false, 1, 0));
+  CHECK(partsEqual(decomposeFloat(-1.0F), true, false, false, false, 1, 0));
+  CHECK(partsEqual(decomposeFloat(0.5F), false, false, false, false, 1, -1));
+  CHECK(partsEqual(decomposeFloat(1.5F), false, false, false, false, 3, -1));
+
+  CHECK(partsEqual(decomposeFloat(std::numeric_limits<float>::infinity()), false, true, false, false, 0, 0));
+  CHECK(partsEqual(decomposeFloat(-std::numeric_limits<float>::infinity()), true, true, false, false, 0, 0));
+  CHECK(partsEqual(decomposeFloat(std::numeric_limits<float>::quiet_NaN()), false, false, true, false, 0, 0));
+  CHECK(partsEqual(decomposeFloat(-std::numeric_limits<float>::quiet_NaN()), true, false, true, false, 0, 0));
+  // NaN payload still classifies as NaN.
+  CHECK(decomposeFloat(bit_cast<float>(uint32_t{0x7FC00001U})).isNaN);
+  CHECK(decomposeFloat(bit_cast<float>(uint32_t{0xFFC00001U})).isNaN);
+
+  // Subnormal: no hidden bit; binExp = -149.
+  CHECK(partsEqual(decomposeFloat(std::numeric_limits<float>::denorm_min()), false, false, false, false, 1, -149));
+  // Max finite.
+  constexpr auto maxF = decomposeFloat(std::numeric_limits<float>::max());
+  CHECK(!maxF.isInf);
+  CHECK(!maxF.isNaN);
+  CHECK(!maxF.isZero);
+  CHECK(maxF.binExp == 104);
+
+  static_assert(partsEqual(decomposeFloat(1.0F), false, false, false, false, 1, 0), "1.0f");
+  static_assert(decomposeFloat(-0.0F).neg && decomposeFloat(-0.0F).isZero, "negative zero");
+  static_assert(decomposeFloat(std::numeric_limits<float>::infinity()).isInf, "inf");
+  static_assert(decomposeFloat(std::numeric_limits<float>::denorm_min()).mant == 1
+                  && decomposeFloat(std::numeric_limits<float>::denorm_min()).binExp == -149,
+                "subnormal");
+}
+
+// decomposeDouble for double: hidden bit, binExp = exp - 1075; subnormal -1074; NaN/Inf on 0x7FF.
+TEST_CASE("detail/string_utils/ftoa_float_parts/decompose_double") {
+  CHECK(partsEqual(decomposeDouble(0.0), false, false, false, true, 0, 0));
+  CHECK(partsEqual(decomposeDouble(-0.0), true, false, false, true, 0, 0));
+  CHECK(partsEqual(decomposeDouble(1.0), false, false, false, false, 1, 0));
+  CHECK(partsEqual(decomposeDouble(-1.0), true, false, false, false, 1, 0));
+  CHECK(partsEqual(decomposeDouble(0.5), false, false, false, false, 1, -1));
+
+  CHECK(partsEqual(decomposeDouble(std::numeric_limits<double>::infinity()), false, true, false, false, 0, 0));
+  CHECK(partsEqual(decomposeDouble(-std::numeric_limits<double>::infinity()), true, true, false, false, 0, 0));
+  CHECK(partsEqual(decomposeDouble(std::numeric_limits<double>::quiet_NaN()), false, false, true, false, 0, 0));
+  CHECK(partsEqual(decomposeDouble(-std::numeric_limits<double>::quiet_NaN()), true, false, true, false, 0, 0));
+  CHECK(decomposeDouble(bit_cast<double>(uint64_t{0x7FF8000000000001ULL})).isNaN);
+
+  CHECK(partsEqual(decomposeDouble(std::numeric_limits<double>::denorm_min()), false, false, false, false, 1, -1074));
+  constexpr auto maxD = decomposeDouble(std::numeric_limits<double>::max());
+  CHECK(!maxD.isInf);
+  CHECK(!maxD.isNaN);
+  CHECK(!maxD.isZero);
+  CHECK(maxD.binExp == 971);
+
+  static_assert(partsEqual(decomposeDouble(1.0), false, false, false, false, 1, 0), "1.0");
+  static_assert(decomposeDouble(-0.0).neg && decomposeDouble(-0.0).isZero, "negative zero");
+  static_assert(decomposeDouble(std::numeric_limits<double>::denorm_min()).binExp == -1074, "subnormal");
+}
+
+// reducePow2 strips common factor 2 from mant, adding it to binExp; zero unaffected.
+TEST_CASE("detail/string_utils/ftoa_float_parts/reduce_pow2") {
+  constexpr auto reduced = [] {
+    uint64_t mant   = 12;
+    int      binExp = -5;
+    reducePow2(mant, binExp);
+    return std::pair{mant, binExp};
+  }();
+
+  CHECK(reduced.first == 3);
+  CHECK(reduced.second == -3); // 12*2^-5 == 3*2^-3
+
+  constexpr auto odd = [] {
+    uint64_t mant   = 7;
+    int      binExp = 4;
+    reducePow2(mant, binExp);
+    return std::pair{mant, binExp};
+  }();
+  CHECK(odd.first == 7);
+  CHECK(odd.second == 4);
+
+  constexpr auto zero = [] {
+    uint64_t mant   = 0;
+    int      binExp = 9;
+    reducePow2(mant, binExp);
+    return std::pair{mant, binExp};
+  }();
+  CHECK(zero.first == 0);
+  CHECK(zero.second == 9);
+
+  static_assert(
+    [] {
+      uint64_t mant   = 8;
+      int      binExp = 1;
+      reducePow2(mant, binExp);
+      return mant == 1 && binExp == 4;
+    }(),
+    "reduce powers of two in constant evaluation"
+  );
+}
+
 } // namespace toy::detail

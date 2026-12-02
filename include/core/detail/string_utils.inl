@@ -19,13 +19,133 @@
 //
 /*!
   \file   string_utils.inl
-  \brief  Inline implementations for the \ref toy::detail search and integer formatting functions.
+  \brief  Inline implementations for \ref toy::detail search, integer formatting, and IEEE-754 decomposition.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_STRING_UTILS_INL_
 #define INCLUDE_CORE_DETAIL_STRING_UTILS_INL_
 
 namespace toy::detail {
+
+namespace {
+
+/*!
+  \struct FtoaFloatParts
+  \brief  Sign, special-value flags, and exact magnitude of one IEEE-754 value.
+
+  A finite nonzero value has the magnitude \c mant times two raised to \c binExp. Common factors of two are removed, so
+  \c mant is odd. Zero, infinity, and NaN leave both fields at zero; a NaN payload is classified but not kept.
+*/
+struct FtoaFloatParts {
+  bool     neg    = false; ///< Sign bit; set for negative values, including negative zero and NaN.
+  bool     isInf  = false; ///< Set for either infinity.
+  bool     isNaN  = false; ///< Set for any NaN, regardless of payload.
+  bool     isZero = false; ///< Set for positive or negative zero.
+  uint64_t mant   = 0;     ///< Odd mantissa of a finite nonzero value; \c 0 for zero and special values.
+  int      binExp = 0;     ///< Binary exponent; magnitude is \c mant times two raised to \c binExp.
+};
+
+/*!
+  \brief Removes common factors of two from a mantissa without changing the represented value.
+
+  Shifts \a mant right and increments \a binExp until \a mant is odd or zero.
+
+  \param mant   Mantissa to reduce in place.
+  \param binExp Binary exponent, increased to preserve the value.
+
+  \post \a mant is odd or \c 0, and the represented value is unchanged.
+
+  \note Usable in a constant expression; allocates nothing.
+*/
+constexpr void reducePow2(uint64_t & mant, int & binExp) noexcept {
+  while (mant != 0 && (mant & 1U) == 0) {
+    mant >>= 1;
+    ++binExp;
+  }
+}
+
+/*!
+  \brief Splits a \c float into sign, classification flags, and a canonical binary magnitude.
+
+  A finite nonzero value has the magnitude \c mant times two raised to \c binExp, with \c mant odd. Subnormals use the
+  same form without a hidden bit. Zero, infinity, and NaN carry no magnitude, and NaN payload bits are discarded.
+
+  \param value Value to decompose.
+
+  \return Classification plus the reduced \c mant and \c binExp.
+
+  \note Usable in a constant expression; allocates nothing.
+
+  \sa decomposeDouble(), reducePow2()
+*/
+[[nodiscard]] constexpr FtoaFloatParts decomposeFloat(float value) noexcept {
+  const auto     u    = bit_cast<uint32_t>(value);
+  const bool     neg  = (u >> 31) != 0;
+  const uint32_t exp  = (u >> 23) & 0xFFU;
+  const uint32_t frac = u & 0x007FFFFFU;
+
+  if (exp == 0xFFU)
+    return FtoaFloatParts{.neg = neg, .isInf = frac == 0, .isNaN = frac != 0};
+
+  FtoaFloatParts p{};
+  p.neg = neg;
+  if (exp == 0) {
+    p.mant   = frac;
+    p.binExp = -149; // 2^-126 * 2^-23
+  } else {
+    p.mant   = frac | 0x00800000U;
+    p.binExp = static_cast<int>(exp) - 150; // 2^(exp-127) * 2^-23
+  }
+  p.isZero = p.mant == 0;
+  if (p.isZero)
+    p.binExp = 0;
+  else
+    reducePow2(p.mant, p.binExp);
+
+  return p;
+}
+
+/*!
+  \brief  Splits a \c double into sign, classification flags, and a canonical binary magnitude.
+
+  Same contract as decomposeFloat() for \c double.
+
+  \param value Value to decompose.
+
+  \return Classification plus the reduced \c mant and \c binExp.
+
+  \note Usable in a constant expression; allocates nothing.
+
+  \sa decomposeFloat(), reducePow2()
+*/
+[[nodiscard]] constexpr FtoaFloatParts decomposeDouble(double value) noexcept {
+  const auto     u    = bit_cast<uint64_t>(value);
+  const bool     neg  = (u >> 63) != 0;
+  const uint64_t exp  = (u >> 52) & 0x7FFU;
+  const uint64_t frac = u & 0x000FFFFFFFFFFFFFULL;
+
+  if (exp == 0x7FFU)
+    return FtoaFloatParts{.neg = neg, .isInf = frac == 0, .isNaN = frac != 0};
+
+  FtoaFloatParts p{};
+  p.neg = neg;
+  if (exp == 0) {
+    p.mant   = frac;
+    p.binExp = -1074; // 2^-1022 * 2^-52
+  } else {
+    p.mant   = frac | 0x0010000000000000ULL;
+    p.binExp = static_cast<int>(exp) - 1075; // 2^(exp-1023) * 2^-52
+  }
+  p.isZero = p.mant == 0;
+  if (p.isZero)
+    p.binExp = 0;
+  else
+    reducePow2(p.mant, p.binExp);
+
+  return p;
+}
+
+} // namespace
 
 /*!
   \brief Builds the membership table of \a set.
