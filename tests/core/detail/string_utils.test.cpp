@@ -1392,6 +1392,376 @@ TEST_CASE("detail/string_utils/utoa_hex/truncates_a_window_shorter_than_the_widt
 
 namespace {
 
+// Builds a big integer of the requested width from a small value.
+template <size_t Limbs = ftoaDoubleLimbs>
+constexpr FtoaBigInt<Limbs> bigFrom(uint64_t value) noexcept {
+  FtoaBigInt<Limbs> out{};
+  biSet(out, value);
+  return out;
+}
+
+// Reads back a big value as limbs for ordering checks; compares via biCompare instead where possible.
+constexpr bool bigEquals(const FtoaBigInt<ftoaDoubleLimbs> & a, const FtoaBigInt<ftoaDoubleLimbs> & b) noexcept {
+  return biCompare(a, b) == 0;
+}
+
+} // namespace
+
+// FtoaBigInt is a fixed-capacity unsigned integer over 32-bit limbs; constexpr; no allocation.
+TEST_CASE("detail/string_utils/ftoa_big_int/set_and_compare") {
+  constexpr FtoaBigInt<ftoaDoubleLimbs> zero = bigFrom(0);
+  constexpr FtoaBigInt<ftoaDoubleLimbs> one  = bigFrom(1);
+  constexpr FtoaBigInt<ftoaDoubleLimbs> big  = bigFrom(0xFFFFFFFFFFFFFFFFULL);
+
+  CHECK(zero.count == 0);
+  CHECK(biIsZero(zero));
+  CHECK(!biIsZero(one));
+  CHECK(big.count == 2);
+  CHECK(bigEquals(one, bigFrom(1)));
+  CHECK(biCompare(zero, one) < 0);
+  CHECK(biCompare(one, zero) > 0);
+  CHECK(biCompare(big, one) > 0);
+  CHECK(biCompare(one, one) == 0);
+
+  static_assert(bigFrom(0).count == 0, "zero has no limbs");
+  static_assert(bigFrom(0xFFFFFFFFFFFFFFFFULL).count == 2, "a 64-bit value occupies two limbs");
+  static_assert(biCompare(bigFrom(1), bigFrom(2)) < 0, "compare orders values");
+}
+
+// biAdd propagates carry, accepts operands of different lengths, and leaves the value unchanged for a zero addend.
+TEST_CASE("detail/string_utils/ftoa_big_int/add_with_carry") {
+  constexpr FtoaBigInt<ftoaDoubleLimbs> carried = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a   = bigFrom(0xFFFFFFFFFFFFFFFFULL);
+    FtoaBigInt<ftoaDoubleLimbs> one = bigFrom(1);
+    biAdd(a, one);
+    return a;
+  }();
+
+  CHECK(carried.count == 3);
+  CHECK(carried.limbs[0] == 0);
+  CHECK(carried.limbs[1] == 0);
+  CHECK(carried.limbs[2] == 1);
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> unequal = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0x1'0000'0000ULL);
+    FtoaBigInt<ftoaDoubleLimbs> b = bigFrom(1);
+    biAdd(a, b);
+    return a;
+  }();
+
+  CHECK(bigEquals(unequal, bigFrom(0x1'0000'0001ULL)));
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> plusZero = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(42);
+    biAdd(a, bigFrom(0));
+    return a;
+  }();
+
+  CHECK(bigEquals(plusZero, bigFrom(42)));
+
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a   = bigFrom(0xFFFFFFFFFFFFFFFFULL);
+      FtoaBigInt<ftoaDoubleLimbs> one = bigFrom(1);
+      biAdd(a, one);
+      return a.limbs[0] == 0 && a.limbs[1] == 0 && a.limbs[2] == 1 && a.count == 3;
+    }(),
+    "carry propagates across limbs in constant evaluation"
+  );
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0x1'0000'0000ULL);
+      FtoaBigInt<ftoaDoubleLimbs> b = bigFrom(1);
+      biAdd(a, b);
+      return biCompare(a, bigFrom(0x1'0000'0001ULL)) == 0;
+    }(),
+    "operands of different lengths add in constant evaluation"
+  );
+}
+
+// biAdd writes its final carry into the last limb when the result reaches capacity.
+TEST_CASE("detail/string_utils/ftoa_big_int/add_reaches_capacity") {
+  constexpr FtoaBigInt<ftoaDoubleLimbs> result = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a{};
+    a.count = FtoaBigInt<ftoaDoubleLimbs>::capacity - 1;
+    for (size_t i = 0; i < a.count; ++i)
+      a.limbs[i] = 0xFFFFFFFFU;
+
+    biAdd(a, bigFrom(1));
+    return a;
+  }();
+
+  CHECK(result.count == FtoaBigInt<ftoaDoubleLimbs>::capacity);
+  CHECK(result.limbs[0] == 0);
+  CHECK(result.limbs[FtoaBigInt<ftoaDoubleLimbs>::capacity - 2] == 0);
+  CHECK(result.limbs[FtoaBigInt<ftoaDoubleLimbs>::capacity - 1] == 1);
+
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a{};
+      a.count = FtoaBigInt<ftoaDoubleLimbs>::capacity - 1;
+      for (size_t i = 0; i < a.count; ++i)
+        a.limbs[i] = 0xFFFFFFFFU;
+      biAdd(a, bigFrom(1));
+      return a.count == FtoaBigInt<ftoaDoubleLimbs>::capacity && a.limbs[a.count - 1] == 1;
+    }(),
+    "a carry into the last limb stays within capacity"
+  );
+}
+
+// biSub propagates borrow, returns zero for equal operands, and leaves the value unchanged for a zero subtrahend.
+TEST_CASE("detail/string_utils/ftoa_big_int/subtract") {
+  constexpr FtoaBigInt<ftoaDoubleLimbs> borrowed = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0x1'0000'0000ULL);
+    FtoaBigInt<ftoaDoubleLimbs> b = bigFrom(1);
+    biSub(a, b);
+    return a;
+  }();
+
+  CHECK(borrowed.count == 1);
+  CHECK(borrowed.limbs[0] == 0xFFFFFFFFU);
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> equal = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0x1'0000'0001ULL);
+    biSub(a, a);
+    return a;
+  }();
+
+  CHECK(biIsZero(equal));
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> minusZero = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(7);
+    biSub(a, bigFrom(0));
+    return a;
+  }();
+
+  CHECK(bigEquals(minusZero, bigFrom(7)));
+
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0x1'0000'0000ULL);
+      FtoaBigInt<ftoaDoubleLimbs> b = bigFrom(1);
+      biSub(a, b);
+      return a.count == 1 && a.limbs[0] == 0xFFFFFFFFU;
+    }(),
+    "borrow propagates in constant evaluation"
+  );
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(9);
+      biSub(a, a);
+      return biIsZero(a);
+    }(),
+    "subtracting a value from itself gives zero in constant evaluation"
+  );
+}
+
+// biShlBits shifts left across limbs and by whole words.
+TEST_CASE("detail/string_utils/ftoa_big_int/shift_left") {
+  constexpr FtoaBigInt<ftoaDoubleLimbs> result = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(1);
+    biShlBits(a, 33);
+    return a;
+  }();
+
+  CHECK(result.count == 2);
+  CHECK(result.limbs[0] == 0);
+  CHECK(result.limbs[1] == 2);
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> byWord = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(1);
+    biShlBits(a, 32);
+    return a;
+  }();
+
+  CHECK(byWord.count == 2);
+  CHECK(byWord.limbs[1] == 1);
+
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(1);
+      biShlBits(a, 33);
+      return a.limbs[0] == 0 && a.limbs[1] == 2 && a.count == 2;
+    }(),
+    "shift across a limb boundary in constant evaluation"
+  );
+}
+
+// biMulSmall multiplies by a small factor with carry.
+TEST_CASE("detail/string_utils/ftoa_big_int/multiply_small") {
+  constexpr FtoaBigInt<ftoaDoubleLimbs> result = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0xFFFFFFFFU);
+    biMulSmall(a, 10);
+    return a;
+  }();
+
+  CHECK(bigEquals(result, bigFrom(0x9'FFFFFFF6ULL)));
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> byZero = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(12345);
+    biMulSmall(a, 0);
+    return a;
+  }();
+
+  CHECK(biIsZero(byZero));
+
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(0xFFFFFFFFU);
+      biMulSmall(a, 10);
+      return biCompare(a, bigFrom(0x9'FFFFFFF6ULL)) == 0;
+    }(),
+    "small multiply with carry in constant evaluation"
+  );
+}
+
+// biPow10 returns 10^p.
+TEST_CASE("detail/string_utils/ftoa_big_int/power_of_ten") {
+  constexpr FtoaBigInt<ftoaDoubleLimbs> p0 = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a{};
+    biPow10(a, 0);
+    return a;
+  }();
+  constexpr FtoaBigInt<ftoaDoubleLimbs> p1 = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a{};
+    biPow10(a, 1);
+    return a;
+  }();
+  constexpr FtoaBigInt<ftoaDoubleLimbs> p20 = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a{};
+    biPow10(a, 20);
+    return a;
+  }();
+
+  CHECK(bigEquals(p0, bigFrom(1)));
+  CHECK(bigEquals(p1, bigFrom(10)));
+  // 10^20 = 0x56BC75E2D63100000 (needs three limbs)
+  CHECK(p20.count == 3);
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> p9 = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a{};
+    biPow10(a, 9);
+    return a;
+  }();
+  CHECK(bigEquals(p9, bigFrom(1000000000ULL)));
+
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a{};
+      biPow10(a, 9);
+      return biCompare(a, bigFrom(1000000000ULL)) == 0;
+    }(),
+    "power of ten in constant evaluation"
+  );
+}
+
+// biDigits10 returns number of decimal digits; 0 -> 1.
+TEST_CASE("detail/string_utils/ftoa_big_int/decimal_digit_count") {
+  constexpr FtoaBigInt<ftoaDoubleLimbs> zero = bigFrom(0);
+  constexpr FtoaBigInt<ftoaDoubleLimbs> nine = bigFrom(9);
+  constexpr FtoaBigInt<ftoaDoubleLimbs> ten  = bigFrom(10);
+
+  CHECK(biDigits10(zero) == 1);
+  CHECK(biDigits10(nine) == 1);
+  CHECK(biDigits10(ten) == 2);
+  CHECK(biDigits10(bigFrom(999)) == 3);
+  CHECK(biDigits10(bigFrom(1000)) == 4);
+  CHECK(biDigits10(bigFrom(0xFFFFFFFFU)) == 10);
+
+  static_assert(biDigits10(bigFrom(10)) == 2, "digit count in constant evaluation");
+}
+
+// biDivMod10 removes last decimal digit, returning it.
+TEST_CASE("detail/string_utils/ftoa_big_int/divide_mod_ten") {
+  constexpr FtoaBigInt<ftoaDoubleLimbs> result = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(12345);
+    (void)biDivMod10(a);
+    return a;
+  }();
+
+  CHECK(bigEquals(result, bigFrom(1234)));
+
+  constexpr uint32_t rem = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(12345);
+    return biDivMod10(a);
+  }();
+  CHECK(rem == 5);
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> tenResult = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(10);
+    (void)biDivMod10(a);
+    return a;
+  }();
+  CHECK(bigEquals(tenResult, bigFrom(1)));
+
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(12345);
+      return biDivMod10(a) == 5 && biCompare(a, bigFrom(1234)) == 0;
+    }(),
+    "divmod10 in constant evaluation"
+  );
+}
+
+// capacity * 32 bits; boundary 2^(capacity * 32) minus one representable; no overflow API needed for engine sizes.
+// The float path keeps exact arithmetic in eight limbs; the double path keeps forty-eight.
+TEST_CASE("detail/string_utils/ftoa_big_int/capacity_per_precision") {
+  CHECK(ftoaFloatLimbs == 8);
+  CHECK(ftoaDoubleLimbs == 48);
+
+  static_assert(ftoaFloatLimbs == 8, "float conversion uses eight limbs");
+  static_assert(ftoaDoubleLimbs == 48, "double conversion uses forty-eight limbs");
+  static_assert(FtoaBigInt<ftoaFloatLimbs>::capacity == 8, "float big integer capacity");
+  static_assert(FtoaBigInt<ftoaDoubleLimbs>::capacity == 48, "double big integer capacity");
+  static_assert(sizeof(FtoaBigInt<ftoaFloatLimbs>) < sizeof(FtoaBigInt<ftoaDoubleLimbs>),
+                "the float big integer is smaller than the double one");
+}
+
+// A shift onto the top bit of the last limb lands in the last limb for either width.
+TEST_CASE("detail/string_utils/ftoa_big_int/capacity_boundary") {
+  constexpr FtoaBigInt<ftoaFloatLimbs> floatTop = [] {
+    FtoaBigInt<ftoaFloatLimbs> a = bigFrom<ftoaFloatLimbs>(1);
+    biShlBits(a, int(FtoaBigInt<ftoaFloatLimbs>::capacity * 32 - 1));
+    return a;
+  }();
+
+  CHECK(floatTop.count == FtoaBigInt<ftoaFloatLimbs>::capacity);
+  CHECK(floatTop.limbs[FtoaBigInt<ftoaFloatLimbs>::capacity - 1] == 0x80000000U);
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> doubleTop = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a = bigFrom<ftoaDoubleLimbs>(1);
+    biShlBits(a, int(FtoaBigInt<ftoaDoubleLimbs>::capacity * 32 - 1));
+    return a;
+  }();
+
+  CHECK(doubleTop.count == FtoaBigInt<ftoaDoubleLimbs>::capacity);
+  CHECK(doubleTop.limbs[FtoaBigInt<ftoaDoubleLimbs>::capacity - 1] == 0x80000000U);
+
+  static_assert(FtoaBigInt<ftoaFloatLimbs>::capacity * 32 == 256, "the float width holds 256 bits");
+  static_assert(FtoaBigInt<ftoaDoubleLimbs>::capacity * 32 == 1536, "the double width holds 1536 bits");
+}
+
+// Trivially copyable, noexcept, no allocation.
+TEST_CASE("detail/string_utils/ftoa_big_int/trivially_copyable_noexcept") {
+  CHECK(std::is_trivially_copyable_v<FtoaBigInt<ftoaFloatLimbs>>);
+  CHECK(std::is_trivially_copyable_v<FtoaBigInt<ftoaDoubleLimbs>>);
+  CHECK(std::is_nothrow_copy_constructible_v<FtoaBigInt<ftoaDoubleLimbs>>);
+
+  constexpr FtoaBigInt<ftoaDoubleLimbs> a = bigFrom(5);
+  static_assert(std::is_trivially_copyable_v<FtoaBigInt<ftoaFloatLimbs>>, "trivially copyable");
+  static_assert(std::is_trivially_copyable_v<FtoaBigInt<ftoaDoubleLimbs>>, "trivially copyable");
+  static_assert(noexcept(biIsZero(a)), "noexcept");
+  static_assert(noexcept(biCompare(a, a)), "noexcept");
+  static_assert(noexcept(biDigits10(a)), "noexcept");
+
+  FtoaBigInt<ftoaDoubleLimbs> b = a;
+  b.limbs[0]                    = 9;
+  CHECK(bigEquals(a, bigFrom(5))); // copy independent
+  CHECK(b.limbs[0] == 9);
+}
+
+namespace {
+
 // Compares FtoaFloatParts fields.
 constexpr bool partsEqual(const FtoaFloatParts & p, bool neg, bool isInf, bool isNaN, bool isZero, uint64_t mant,
                           int binExp) noexcept {
@@ -1500,6 +1870,131 @@ TEST_CASE("detail/string_utils/ftoa_float_parts/reduce_pow2") {
     }(),
     "reduce powers of two in constant evaluation"
   );
+}
+
+namespace {
+
+// Result of exactDigits as buffer + exponent for readable assertions.
+struct DigitResult {
+  array<char, 32> buffer{};
+  int             exp10;
+  size_t          count;
+};
+
+// Runs exactDigits on a decomposed finite nonzero value.
+constexpr DigitResult digitsOf(FtoaFloatParts p, size_t k) noexcept {
+  DigitResult r{};
+  const auto  res = exactDigits<ftoaDoubleLimbs>(p.mant, p.binExp, k, span<char>(r.buffer));
+  r.exp10         = res.exp10;
+  r.count         = res.count;
+  return r;
+}
+
+// Compares extracted digits against a null-terminated literal.
+constexpr bool digitsEq(const DigitResult & got, const char * expected) noexcept {
+  size_t i = 0;
+  while (expected[i] != '\0') {
+    if (i >= got.count || got.buffer[i] != expected[i])
+      return false;
+    ++i;
+  }
+  return i == got.count;
+}
+
+} // namespace
+
+// exactDigits produces K significant digits correctly rounded (half-up), trailing-zero-stripped, + post-rounding exp10.
+TEST_CASE("detail/string_utils/ftoa_digit_result/pi_k") {
+  const auto pi7 = digitsOf(decomposeDouble(3.14159265358979323846), 7);
+  CHECK(digitsEq(pi7, "3141593"));
+  CHECK(pi7.exp10 == 0);
+  CHECK(pi7.count == 7);
+
+  const auto pi17 = digitsOf(decomposeDouble(3.14159265358979323846), 17);
+  CHECK(digitsEq(pi17, "31415926535897931"));
+  CHECK(pi17.exp10 == 0);
+
+  const auto pif7 = digitsOf(decomposeFloat(3.14159265358979323846F), 7);
+  CHECK(digitsEq(pif7, "3141593"));
+
+  static_assert(digitsEq(digitsOf(decomposeDouble(3.14159265358979323846), 7), "3141593"),
+                "pi K=7 in constant evaluation");
+}
+
+// round-half-up on exact value; exact tie detected integer-only; sign handled by caller.
+TEST_CASE("detail/string_utils/ftoa_digit_result/rounding") {
+  CHECK(digitsEq(digitsOf(decomposeDouble(1.25), 2), "13")); // exact tie up
+  CHECK(digitsEq(digitsOf(decomposeDouble(1.35), 2), "14")); // 1.3500...088 up
+  CHECK(digitsEq(digitsOf(decomposeDouble(1.005), 2), "1")); // actual 1.004999...99 down
+  CHECK(digitsEq(digitsOf(decomposeDouble(1.2499999), 2), "12"));
+  CHECK(digitsEq(digitsOf(decomposeDouble(0.5), 1), "5"));   // one significant digit
+  CHECK(digitsEq(digitsOf(decomposeDouble(1.5), 1), "2"));   // half-up
+  CHECK(digitsEq(digitsOf(decomposeDouble(2.5), 1), "3"));   // half-up (not half-even)
+  CHECK(digitsEq(digitsOf(decomposeDouble(0.05), 1), "5"));  // one significant digit
+
+  static_assert(digitsEq(digitsOf(decomposeDouble(1.25), 2), "13"), "tie half-up in constant evaluation");
+}
+
+// post-rounding carry q == 10^K drops zero, bumps exp10.
+TEST_CASE("detail/string_utils/ftoa_digit_result/carry_propagation") {
+  const auto nine = digitsOf(decomposeDouble(9.999), 2);
+  CHECK(digitsEq(nine, "1"));
+  CHECK(nine.exp10 == 1);
+
+  const auto nnine = digitsOf(decomposeDouble(99.99), 2);
+  CHECK(digitsEq(nnine, "1"));
+  CHECK(nnine.exp10 == 2);
+
+  const auto pt = digitsOf(decomposeDouble(0.9999), 3);
+  CHECK(digitsEq(pt, "1"));
+  CHECK(pt.exp10 == 0);
+
+  static_assert(digitsOf(decomposeDouble(9.999), 2).exp10 == 1, "carry bumps exp10");
+}
+
+// decimal exponent + notation inputs.
+TEST_CASE("detail/string_utils/ftoa_digit_result/exponent") {
+  CHECK(digitsOf(decomposeDouble(1e7), 7).exp10 == 7);
+  CHECK(digitsOf(decomposeDouble(1e6), 7).exp10 == 6);
+  CHECK(digitsOf(decomposeDouble(1e-7), 7).exp10 == -7);
+  CHECK(digitsOf(decomposeDouble(1e-5), 7).exp10 == -5);
+  CHECK(digitsOf(decomposeDouble(1234.5678), 4).exp10 == 3);
+  CHECK(digitsEq(digitsOf(decomposeDouble(1234.5678), 4), "1235"));
+  CHECK(digitsEq(digitsOf(decomposeDouble(0.0012345678), 6), "123457"));
+  CHECK(digitsOf(decomposeDouble(0.0012345678), 6).exp10 == -3);
+
+  static_assert(digitsOf(decomposeDouble(1234.5678), 4).exp10 == 3, "exp10 in constant evaluation");
+}
+
+// strip trailing zeros; count >= 1.
+TEST_CASE("detail/string_utils/ftoa_digit_result/strip_trailing_zeros") {
+  const auto r = digitsOf(decomposeDouble(1.0), 5);
+  CHECK(digitsEq(r, "1"));
+  CHECK(r.count == 1);
+  CHECK(r.exp10 == 0);
+
+  CHECK(digitsEq(digitsOf(decomposeDouble(100.0), 3), "1"));
+  CHECK(digitsOf(decomposeDouble(100.0), 3).exp10 == 2);
+  CHECK(digitsEq(digitsOf(decomposeDouble(1.2), 4), "12"));
+  static_assert(digitsEq(digitsOf(decomposeDouble(100.0), 3), "1"), "strip trailing zeros in constant evaluation");
+}
+
+// extreme finite + subnormal exactly rounded.
+TEST_CASE("detail/string_utils/ftoa_digit_result/extremes_subnormal") {
+  CHECK(digitsEq(digitsOf(decomposeFloat(std::numeric_limits<float>::max()), 9), "340282347"));
+  CHECK(digitsEq(digitsOf(decomposeDouble(std::numeric_limits<double>::max()), 17), "17976931348623157"));
+  CHECK(digitsEq(digitsOf(decomposeDouble(std::numeric_limits<double>::min()), 17), "22250738585072014"));
+
+  const auto denf = digitsOf(decomposeFloat(std::numeric_limits<float>::denorm_min()), 9);
+  CHECK(digitsEq(denf, "140129846"));
+  CHECK(denf.exp10 == -45);
+
+  const auto dend = digitsOf(decomposeDouble(std::numeric_limits<double>::denorm_min()), 17);
+  CHECK(digitsEq(dend, "49406564584124654"));
+  CHECK(dend.exp10 == -324);
+
+  static_assert(digitsOf(decomposeDouble(std::numeric_limits<double>::denorm_min()), 17).exp10 == -324,
+                "denorm_min exponent in constant evaluation");
 }
 
 } // namespace toy::detail

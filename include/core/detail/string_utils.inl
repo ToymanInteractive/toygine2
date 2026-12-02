@@ -19,7 +19,7 @@
 //
 /*!
   \file   string_utils.inl
-  \brief  Inline implementations for \ref toy::detail search, integer formatting, and IEEE-754 decomposition.
+  \brief  Inline implementations for the \ref toy::detail search, integer formatting, and `ftoa` arithmetic.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_STRING_UTILS_INL_
@@ -28,6 +28,369 @@
 namespace toy::detail {
 
 namespace {
+
+/// Limbs the float path needs: 17-digit scaling of the smallest subnormal peaks below 208 bits.
+inline constexpr size_t ftoaFloatLimbs = 8;
+
+/// Limbs the double path needs: the 1500-bit bound covers the widest scaling of a subnormal.
+inline constexpr size_t ftoaDoubleLimbs = 48;
+
+/*!
+  \struct FtoaBigInt
+  \brief Fixed-capacity unsigned integer over 32-bit limbs for exact digit extraction.
+
+  Holds a non-negative value as little-endian limbs; only the first \c count limbs are significant, and zero has
+  \c count equal to \c 0. Operations that can grow the value require the result to fit \c capacity, checked by
+  assert_message in debug builds.
+
+  \tparam Limbs Number of 32-bit limbs; the float path uses eight and the double path forty-eight.
+
+  \note Usable in a constant expression; allocates nothing.
+*/
+template <size_t Limbs>
+struct FtoaBigInt {
+  static constexpr size_t capacity = Limbs; ///< Limb count of the fixed-capacity storage.
+
+  array<uint32_t, capacity> limbs{};        ///< Little-endian limbs; only the first \c count are significant.
+  size_t                    count = 0;      ///< Number of significant limbs.
+};
+
+// Exact scaling peaks at 10^61 for the smallest subnormal float and 10^340 for the smallest subnormal double.
+static_assert(FtoaBigInt<ftoaFloatLimbs>::capacity * 32 >= 224,
+              "the float FtoaBigInt capacity must cover worst-case scaling");
+static_assert(FtoaBigInt<ftoaDoubleLimbs>::capacity * 32 >= 1500,
+              "the double FtoaBigInt capacity must cover worst-case scaling");
+
+/*!
+  \brief Removes trailing zero limbs.
+
+  \tparam Limbs Limb count of \a b.
+
+  \param b Big integer to trim in place.
+
+  \post trailing zero limbs removed; value unchanged.
+*/
+template <size_t Limbs>
+constexpr void biTrim(FtoaBigInt<Limbs> & b) noexcept {
+  while (b.count > 0 && b.limbs[b.count - 1] == 0)
+    --b.count;
+}
+
+/*!
+  \brief Sets \a b to \a value.
+
+  \tparam Limbs Limb count of \a b.
+
+  \param b     Big integer to overwrite.
+  \param value New value.
+
+  \pre \a value fits \c Limbs limbs, checked by assert_message in debug builds.
+
+  \post \a b equals \a value; all other limbs zero.
+*/
+template <size_t Limbs>
+constexpr void biSet(FtoaBigInt<Limbs> & b, uint64_t value) noexcept {
+  b.limbs.fill(0);
+  b.count = 0;
+
+  while (value != 0) {
+    assert_message(b.count < Limbs, "the value exceeds FtoaBigInt capacity");
+    b.limbs[b.count++]   = static_cast<uint32_t>(value);
+    value              >>= 32;
+  }
+}
+
+/*!
+  \brief Returns \c true when \a b is zero.
+
+  \tparam Limbs Limb count of \a b.
+
+  \param b Big integer to test.
+
+  \return \c true when \a b has no significant limbs.
+*/
+template <size_t Limbs>
+[[nodiscard]] constexpr bool biIsZero(const FtoaBigInt<Limbs> & b) noexcept {
+  return b.count == 0;
+}
+
+/*!
+  \brief Three-way compare.
+
+  \tparam Limbs Limb count of both operands.
+
+  \param a Left operand.
+  \param b Right operand.
+
+  \return Negative when \a a < \a b, zero when equal, positive when \a a > \a b.
+*/
+template <size_t Limbs>
+[[nodiscard]] constexpr int biCompare(const FtoaBigInt<Limbs> & a, const FtoaBigInt<Limbs> & b) noexcept {
+  if (a.count != b.count)
+    return a.count < b.count ? -1 : 1;
+
+  for (size_t i = a.count; i-- > 0;)
+    if (a.limbs[i] != b.limbs[i])
+      return a.limbs[i] < b.limbs[i] ? -1 : 1;
+
+  return 0;
+}
+
+/*!
+  \brief Adds \a a to \a b in place.
+
+  \tparam Limbs Limb count of both operands.
+
+  \param b Augend, modified in place.
+  \param a Addend.
+
+  \pre The result fits the \c capacity limbs of \c FtoaBigInt<Limbs>, checked by assert_message in debug builds.
+
+  \post \a b increased by \a a.
+*/
+template <size_t Limbs>
+constexpr void biAdd(FtoaBigInt<Limbs> & b, const FtoaBigInt<Limbs> & a) noexcept {
+  const auto n = b.count > a.count ? b.count : a.count;
+
+  uint64_t carry = 0;
+  size_t   i     = 0;
+
+  for (; i < n; ++i) {
+    const uint64_t sum = carry + (i < b.count ? b.limbs[i] : 0U) + (i < a.count ? a.limbs[i] : 0U);
+    b.limbs[i]         = static_cast<uint32_t>(sum);
+    carry              = sum >> 32;
+  }
+
+  if (carry != 0) {
+    assert_message(i < Limbs, "the sum exceeds FtoaBigInt capacity");
+    b.limbs[i++] = static_cast<uint32_t>(carry);
+  }
+
+  b.count = i;
+  biTrim(b);
+}
+
+/*!
+  \brief Subtracts \a a from \a b in place.
+
+  \tparam Limbs Limb count of both operands.
+
+  \param b Minuend, modified in place.
+  \param a Subtrahend.
+
+  \pre \a b is greater than or equal to \a a, checked by assert_message in debug builds.
+
+  \post \a b reduced by \a a.
+*/
+template <size_t Limbs>
+constexpr void biSub(FtoaBigInt<Limbs> & b, const FtoaBigInt<Limbs> & a) noexcept {
+  assert_message(biCompare(b, a) >= 0, "the subtrahend must not exceed the minuend");
+
+  int64_t borrow = 0;
+
+  for (size_t i = 0; i < b.count; ++i) {
+    const int64_t sub = static_cast<int64_t>(i < a.count ? a.limbs[i] : 0U) + borrow;
+    int64_t       cur = b.limbs[i];
+    if (cur < sub) {
+      cur    += int64_t{1} << 32;
+      borrow  = 1;
+    } else {
+      borrow = 0;
+    }
+
+    b.limbs[i] = static_cast<uint32_t>(cur - sub);
+  }
+
+  biTrim(b);
+}
+
+/*!
+  \brief Shifts \a b left by \a bits.
+
+  A no-op when \a b is zero or \a bits is not positive.
+
+  \tparam Limbs Limb count of \a b.
+
+  \param b    Big integer, modified in place.
+  \param bits Number of bits to shift.
+
+  \pre The result fits \c Limbs limbs, checked by assert_message in debug builds.
+
+  \post \a b multiplied by `2^bits`.
+*/
+template <size_t Limbs>
+constexpr void biShlBits(FtoaBigInt<Limbs> & b, int bits) noexcept {
+  if (b.count == 0 || bits <= 0)
+    return;
+
+  const size_t words = static_cast<size_t>(bits) / 32;
+  const int    rem   = bits % 32;
+  const size_t old   = b.count;
+
+  assert_message(old + words <= Limbs, "the shift exceeds FtoaBigInt capacity");
+
+  for (size_t i = old; i-- > 0;)
+    b.limbs[i + words] = b.limbs[i];
+
+  for (size_t i = 0; i < words; ++i)
+    b.limbs[i] = 0;
+
+  size_t newcount = old + words;
+  if (rem != 0) {
+    uint32_t carry = 0;
+    for (size_t i = 0; i < newcount; ++i) {
+      const uint32_t v = b.limbs[i];
+      b.limbs[i]       = (v << rem) | carry;
+      carry            = v >> (32 - rem);
+    }
+
+    if (carry != 0) {
+      assert_message(newcount < Limbs, "the shift exceeds FtoaBigInt capacity");
+      b.limbs[newcount++] = carry;
+    }
+  }
+
+  b.count = newcount;
+  biTrim(b);
+}
+
+/*!
+  \brief Multiplies \a b by \a m in place.
+
+  \tparam Limbs Limb count of \a b.
+
+  \param b Big integer, modified in place.
+  \param m Small factor.
+
+  \pre The result fits \c Limbs limbs, checked by assert_message in debug builds.
+
+  \post \a b multiplied by \a m.
+*/
+template <size_t Limbs>
+constexpr void biMulSmall(FtoaBigInt<Limbs> & b, uint32_t m) noexcept {
+  if (m == 0 || b.count == 0) {
+    biSet(b, 0);
+
+    return;
+  }
+
+  uint64_t carry = 0;
+  for (size_t i = 0; i < b.count; ++i) {
+    const uint64_t cur = carry + static_cast<uint64_t>(b.limbs[i]) * m;
+    b.limbs[i]         = static_cast<uint32_t>(cur);
+    carry              = cur >> 32;
+  }
+
+  size_t n = b.count;
+  while (carry != 0) {
+    assert_message(n < Limbs, "the product exceeds FtoaBigInt capacity");
+    b.limbs[n++]   = static_cast<uint32_t>(carry);
+    carry        >>= 32;
+  }
+
+  b.count = n;
+  biTrim(b);
+}
+
+/*!
+  \brief Sets \a out to `10^p`.
+
+  \tparam Limbs Limb count of \a out.
+
+  \param out Result.
+  \param p   Non-negative exponent. Capacity must hold the result.
+
+  \pre \a p >= 0.
+
+  \post \a out equals `10^p`.
+*/
+template <size_t Limbs>
+constexpr void biPow10(FtoaBigInt<Limbs> & out, int p) noexcept {
+  biSet(out, 1);
+  for (int i = 0; i < p; ++i)
+    biMulSmall(out, 10);
+}
+
+/*!
+  \brief Number of significant bits; zero counts as zero.
+
+  \tparam Limbs Limb count of \a b.
+
+  \param b Big integer to measure.
+
+  \return Position of the highest set bit plus one; \c 0 for zero.
+*/
+template <size_t Limbs>
+[[nodiscard]] constexpr int biBitLength(const FtoaBigInt<Limbs> & b) noexcept {
+  if (b.count == 0)
+    return 0;
+
+  return static_cast<int>(b.count - 1) * 32 + static_cast<int>(std::bit_width(b.limbs[b.count - 1]));
+}
+
+/*!
+  \brief Number of decimal digits; zero counts as one.
+
+  \tparam Limbs Limb count of \a b.
+
+  \param b Big integer to measure.
+
+  \return `floor(log10(b)) + 1`, or `1` for zero.
+*/
+template <size_t Limbs>
+[[nodiscard]] constexpr int biDigits10(const FtoaBigInt<Limbs> & b) noexcept {
+  if (b.count == 0)
+    return 1;
+
+  int digits = static_cast<int>((static_cast<int64_t>(biBitLength(b)) * 1233) >> 12); // floor(log10(2) * bits)
+
+  FtoaBigInt<Limbs> p10{};
+  for (;;) {
+    biPow10(p10, digits);
+    if (biCompare(b, p10) < 0) {
+      --digits;
+      if (digits < 0)
+        return 1;
+    } else {
+      break;
+    }
+  }
+
+  for (;;) {
+    biPow10(p10, digits + 1);
+    if (biCompare(b, p10) >= 0)
+      ++digits;
+    else
+      break;
+  }
+
+  return digits + 1;
+}
+
+/*!
+  \brief Divides \a b by ten in place.
+
+  \tparam Limbs Limb count of \a b.
+
+  \param b Big integer, modified in place.
+
+  \return Least significant decimal digit removed, `[0, 9]`.
+
+  \post \a b divided by ten.
+*/
+template <size_t Limbs>
+constexpr uint32_t biDivMod10(FtoaBigInt<Limbs> & b) noexcept {
+  uint64_t rem = 0;
+  for (size_t i = b.count; i-- > 0;) {
+    const uint64_t cur = (rem << 32) | b.limbs[i];
+    b.limbs[i]         = static_cast<uint32_t>(cur / 10);
+    rem                = cur % 10;
+  }
+
+  biTrim(b);
+
+  return static_cast<uint32_t>(rem);
+}
 
 /*!
   \struct FtoaFloatParts
@@ -143,6 +506,168 @@ constexpr void reducePow2(uint64_t & mant, int & binExp) noexcept {
     reducePow2(p.mant, p.binExp);
 
   return p;
+}
+
+/*!
+  \struct FtoaDigitResult
+  \brief Output of exactDigits: post-rounding decimal exponent and significant digit count.
+*/
+struct FtoaDigitResult {
+  int    exp10 = 0; ///< `value == 0.d1..dn * 10^(exp10 + 1)`.
+  size_t count = 0; ///< Number of digits written to `outDigits`.
+};
+
+/*!
+  \brief Compares `num1/den1` (positive) with `10^e`, integer-only.
+
+  \tparam Limbs Limb count of both operands and the scratch value.
+
+  \param num1 Positive numerator.
+  \param den1 Positive denominator.
+  \param e    Power of ten.
+
+  \return Negative when `num1/den1 < 10^e`, zero when equal, positive when greater.
+*/
+template <size_t Limbs>
+[[nodiscard]] constexpr int compareValuePow10(const FtoaBigInt<Limbs> & num1, const FtoaBigInt<Limbs> & den1,
+                                              int e) noexcept {
+  FtoaBigInt<Limbs> rhs{};
+  if (e >= 0) {
+    biSet(rhs, 0);
+
+    // rhs = den1 * 10^e
+    for (size_t i = 0; i < den1.count; ++i)
+      rhs.limbs[i] = den1.limbs[i];
+
+    rhs.count = den1.count;
+
+    for (int i = 0; i < e; ++i)
+      biMulSmall(rhs, 10);
+
+    return biCompare(num1, rhs);
+  }
+
+  // value >= 10^e  <=>  num1 * 10^(-e) >= den1
+  for (size_t i = 0; i < num1.count; ++i)
+    rhs.limbs[i] = num1.limbs[i];
+
+  rhs.count = num1.count;
+
+  for (int i = 0; i < -e; ++i)
+    biMulSmall(rhs, 10);
+
+  return biCompare(rhs, den1);
+}
+
+/*!
+  \brief Produces \a k significant decimal digits of `mant * 2^binExp`, correctly rounded (round-half-up).
+
+  Integer-only exact conversion; no `std::string`, no libc. \a outDigits receives `count` ASCII digits (`'0'..'9'`),
+  `count >= 1`, `count <= k`, no leading zero, trailing zeros stripped. `exp10` is post-rounding: value =
+  `0.d1..dn * 10^(exp10+1)`.
+
+  \tparam Limbs Limb count of every big integer the conversion works on; the float path fits eight limbs, the double
+          path needs forty-eight.
+
+  \param mant     Reduced mantissa; value magnitude `mant * 2^binExp`.
+  \param binExp   Binary exponent.
+  \param k        Significant digit count.
+  \param outDigits Buffer receiving `count` ASCII digits.
+
+  \return `FtoaDigitResult` with `exp10` and `count`.
+
+  \pre \a mant != 0.
+  \pre \a k >= 1.
+  \pre \a outDigits capacity >= \a k.
+  \pre Every intermediate value fits \c Limbs limbs, checked by assert_message in debug builds.
+*/
+template <size_t Limbs>
+[[nodiscard]] constexpr FtoaDigitResult exactDigits(uint64_t mant, int binExp, size_t k,
+                                                    span<char> outDigits) noexcept {
+  FtoaBigInt<Limbs> num1{};
+  FtoaBigInt<Limbs> den1{};
+  biSet(num1, mant);
+  biSet(den1, 1);
+  if (binExp >= 0)
+    biShlBits(num1, binExp);
+  else
+    biShlBits(den1, -binExp);
+
+  // exact x = floor(log10(num1/den1))
+  int x = biDigits10(num1) - biDigits10(den1);
+  while (compareValuePow10(num1, den1, x) < 0)
+    --x;
+  while (compareValuePow10(num1, den1, x + 1) >= 0)
+    ++x;
+
+  const int         p    = static_cast<int>(k) - 1 - x; // scale so integer part has k digits
+  FtoaBigInt<Limbs> sNum = num1;
+  FtoaBigInt<Limbs> sDen = den1;
+  if (p >= 0)
+    for (int i = 0; i < p; ++i)
+      biMulSmall(sNum, 10);
+  else
+    for (int i = 0; i < -p; ++i)
+      biMulSmall(sDen, 10);
+
+  // bitwise long division: q = sNum / sDen, rem = sNum % sDen
+  FtoaBigInt<Limbs> q{};
+  FtoaBigInt<Limbs> rem{};
+  const int         totalBits = biBitLength(sNum);
+  for (int i = totalBits - 1; i >= 0; --i) {
+    biShlBits(rem, 1);
+    if (((sNum.limbs[static_cast<size_t>(i) / 32] >> (static_cast<size_t>(i) % 32)) & 1U) != 0) {
+      FtoaBigInt<Limbs> one{};
+      biSet(one, 1);
+      biAdd(rem, one);
+    }
+    if (biCompare(rem, sDen) >= 0) {
+      biSub(rem, sDen);
+      const size_t limb  = static_cast<size_t>(i) / 32;
+      q.limbs[limb]     |= 1U << (static_cast<size_t>(i) % 32);
+      if (q.count <= limb)
+        q.count = limb + 1;
+    }
+  }
+
+  // round half up: 2*rem >= sDen
+  FtoaBigInt<Limbs> rem2 = rem;
+  biShlBits(rem2, 1);
+  if (biCompare(rem2, sDen) >= 0) {
+    FtoaBigInt<Limbs> one{};
+    biSet(one, 1);
+    biAdd(q, one);
+  }
+
+  // extract decimal digits, reversed
+  array<char, 64> rev{};
+  size_t          revLen = 0;
+  {
+    FtoaBigInt<Limbs> tmp = q;
+    while (!biIsZero(tmp))
+      rev[revLen++] = static_cast<char>('0' + biDivMod10(tmp));
+  }
+
+  // reverse into digits
+  array<char, 64> digits{};
+  size_t          len = revLen;
+  for (size_t i = 0; i < len; ++i)
+    digits[i] = rev[len - 1 - i];
+
+  // carry produced k+1 digits forming 1000...0: drop zero, bump X, trim to k
+  if (len > k) {
+    ++x;
+    len = k;
+  }
+
+  // strip trailing zeros
+  while (len > 1 && digits[len - 1] == '0')
+    --len;
+
+  for (size_t i = 0; i < len; ++i)
+    outDigits[i] = digits[i];
+
+  return FtoaDigitResult{x, len};
 }
 
 } // namespace
