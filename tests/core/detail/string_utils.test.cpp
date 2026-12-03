@@ -2232,11 +2232,11 @@ TEST_CASE("detail/string_utils/format_float_parts/post_rounding_carry") {
 
 // Writes no byte past the span, NUL-terminates when non-empty, and truncates silently; an empty span is a no-op.
 TEST_CASE("detail/string_utils/format_float_parts/bounded_output") {
-  array<char, 4> small{};
-  small.fill('x');
-  formatFloatParts<ftoaDoubleLimbs>(span<char>(small), decomposeDouble(1.2345678), 15);
-  CHECK(small[3] == '\0');
-  CHECK(small[0] == '1');
+  array<char, 4> tiny{};
+  tiny.fill('x');
+  formatFloatParts<ftoaDoubleLimbs>(span<char>(tiny), decomposeDouble(1.2345678), 15);
+  CHECK(tiny[3] == '\0');
+  CHECK(tiny[0] == '1');
   // No write past the end is verified under sanitizers.
 
   array<char, 1> one{};
@@ -2342,21 +2342,21 @@ TEST_CASE("detail/string_utils/ftoa/format_contract") {
 
 // Covers bounded output, an empty destination, NUL termination, and truncation.
 TEST_CASE("detail/string_utils/ftoa/bounded_output") {
-  array<char, 4> small{};
-  small.fill('x');
-  (void)ftoa(span<char>(small), 1.2345678, 15);
-  CHECK(small[3] == '\0');
-  CHECK(small[0] == '1');
+  array<char, 4> tiny{};
+  tiny.fill('x');
+  (void)ftoa(span<char>(tiny), 1.2345678, 15);
+  CHECK(tiny[3] == '\0');
+  CHECK(tiny[0] == '1');
 
   array<char, 1> one{};
   one[0] = 'x';
   (void)ftoa(span<char>(one), 1.5, 15);
   CHECK(one[0] == '\0');
 
-  char sentinel = 'x';
+  char canary = 'x';
   (void)ftoa(span<char>(), 1.5, 15);
-  (void)ftoa(span<char>(&sentinel, 0), 1.5, 15);
-  CHECK(sentinel == 'x');
+  (void)ftoa(span<char>(&canary, 0), 1.5, 15);
+  CHECK(canary == 'x');
 
   static_assert(
     [] {
