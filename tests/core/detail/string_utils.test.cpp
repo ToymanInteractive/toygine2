@@ -2229,20 +2229,12 @@ TEST_CASE("detail/string_utils/format_float_parts/notation") {
   CHECK(e5[1] == '.');
 
   // The positional form below one also runs at runtime.
-  const auto subUnit = [] {
-    array<char, 16> b{};
-    formatFloatParts<ftoaDoubleLimbs>(span<char>(b), decomposeDouble(1e-5), 7);
-    return b;
-  }();
-
+  array<char, 16> subUnit{};
+  formatFloatParts<ftoaDoubleLimbs>(span<char>(subUnit), decomposeDouble(1e-5), 7);
   CHECK(matchesText(subUnit.data(), "0.00001"));
 
-  const auto thousandths = [] {
-    array<char, 16> b{};
-    formatFloatParts<ftoaDoubleLimbs>(span<char>(b), decomposeDouble(0.0012345678), 6);
-    return b;
-  }();
-
+  array<char, 16> thousandths{};
+  formatFloatParts<ftoaDoubleLimbs>(span<char>(thousandths), decomposeDouble(0.0012345678), 6);
   CHECK(matchesText(thousandths.data(), "0.00123457"));
 
   // 1234.5678 at precision 4 rounds to 1235.
