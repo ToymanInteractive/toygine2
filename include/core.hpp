@@ -107,6 +107,8 @@ using std::bit_cast;
 /// Container that encapsulates a fixed-size array: https://cppreference.com/cpp/container/array
 using std::array;
 
+using std::clamp;
+
 /// Returns the larger of two values or the greatest of an initializer list: https://cppreference.com/cpp/algorithm/max
 using std::max;
 
