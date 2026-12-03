@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Install bencher CLI
-        uses: bencherdev/bencher@v0.6.18
+        uses: bencherdev/bencher@v0.6.19
 
       - name: Bencher archive PR branch
         env:
