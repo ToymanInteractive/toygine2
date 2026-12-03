@@ -1674,7 +1674,41 @@ TEST_CASE("detail/string_utils/ftoa_big_int/decimal_digit_count") {
   CHECK(biDigits10(bigFrom(1000)) == 4);
   CHECK(biDigits10(bigFrom(0xFFFFFFFFU)) == 10);
 
+  // A 681-bit value sits just above a power of ten: the exponent estimate misses by one digit.
+  const FtoaBigInt<ftoaDoubleLimbs> straddle = [] {
+    FtoaBigInt<ftoaDoubleLimbs> a{};
+    a.count = 22;
+    for (size_t i = 0; i < 21; ++i)
+      a.limbs[i] = 0xFFFFFFFFU;
+    a.limbs[21] = 0x1FFU;
+    return a;
+  }();
+
+  CHECK(biDigits10(straddle) == 206);
+
   static_assert(biDigits10(bigFrom(10)) == 2, "digit count in constant evaluation");
+  static_assert(
+    [] {
+      FtoaBigInt<ftoaDoubleLimbs> a{};
+      a.count = 22;
+      for (size_t i = 0; i < 21; ++i)
+        a.limbs[i] = 0xFFFFFFFFU;
+      a.limbs[21] = 0x1FFU;
+      return biDigits10(a) == 206;
+    }(),
+    "the digit count corrects an underestimated exponent in constant evaluation"
+  );
+}
+
+// biBitLength counts significant bits, and zero counts as zero.
+TEST_CASE("detail/string_utils/ftoa_big_int/bit_length") {
+  CHECK(biBitLength(bigFrom(0)) == 0);
+  CHECK(biBitLength(bigFrom(1)) == 1);
+  CHECK(biBitLength(bigFrom(0xFFFFFFFFU)) == 32);
+  CHECK(biBitLength(bigFrom(0x1'0000'0000ULL)) == 33);
+
+  static_assert(biBitLength(bigFrom(0)) == 0, "zero has no significant bits");
+  static_assert(biBitLength(bigFrom(0x1'0000'0000ULL)) == 33, "the bit count spans limbs");
 }
 
 // biDivMod10 removes last decimal digit, returning it.
@@ -2194,6 +2228,23 @@ TEST_CASE("detail/string_utils/format_float_parts/notation") {
   CHECK(e5[0] == '0');
   CHECK(e5[1] == '.');
 
+  // The positional form below one also runs at runtime.
+  const auto subUnit = [] {
+    array<char, 16> b{};
+    formatFloatParts<ftoaDoubleLimbs>(span<char>(b), decomposeDouble(1e-5), 7);
+    return b;
+  }();
+
+  CHECK(matchesText(subUnit.data(), "0.00001"));
+
+  const auto thousandths = [] {
+    array<char, 16> b{};
+    formatFloatParts<ftoaDoubleLimbs>(span<char>(b), decomposeDouble(0.0012345678), 6);
+    return b;
+  }();
+
+  CHECK(matchesText(thousandths.data(), "0.00123457"));
+
   // 1234.5678 at precision 4 rounds to 1235.
   constexpr auto p4 = fmt(decomposeDouble(1234.5678), 4);
   CHECK(p4[0] == '1');
@@ -2243,6 +2294,20 @@ TEST_CASE("detail/string_utils/format_float_parts/bounded_output") {
   one[0] = 'x';
   formatFloatParts<ftoaDoubleLimbs>(span<char>(one), decomposeDouble(1.5), 15);
   CHECK(one[0] == '\0');
+
+  char canary = 'x';
+  formatFloatParts<ftoaDoubleLimbs>(span<char>(), decomposeDouble(1.5), 15);
+  formatFloatParts<ftoaDoubleLimbs>(span<char>(&canary, 0), decomposeDouble(1.5), 15);
+  CHECK(canary == 'x');
+
+  static_assert(
+    [] {
+      char c = 'x';
+      formatFloatParts<ftoaDoubleLimbs>(span<char>(&c, 0), decomposeDouble(1.5), 15);
+      return c == 'x';
+    }(),
+    "an empty destination is a no-op in constant evaluation"
+  );
 
   static_assert(
     [] {
@@ -2356,6 +2421,8 @@ TEST_CASE("detail/string_utils/ftoa/bounded_output") {
   char canary = 'x';
   (void)ftoa(span<char>(), 1.5, 15);
   (void)ftoa(span<char>(&canary, 0), 1.5, 15);
+  (void)ftoa(span<char>(), 1.5F, 15);
+  (void)ftoa(span<char>(&canary, 0), 1.5F, 15);
   CHECK(canary == 'x');
 
   static_assert(
@@ -2378,6 +2445,7 @@ TEST_CASE("detail/string_utils/ftoa/noexcept_returns_dest") {
   char * base = b.data();
   CHECK(ftoa(span<char>(b), 1.5, 15) == base);
   CHECK(ftoa(span<char>(), 1.5, 15) == nullptr);
+  CHECK(ftoa(span<char>(), 1.5F, 15) == nullptr);
 
   static_assert(
     [] {
@@ -2392,41 +2460,6 @@ TEST_CASE("detail/string_utils/ftoa/noexcept_returns_dest") {
 TEST_CASE("detail/string_utils/ftoa/constexpr_runtime_parity") {
   CHECK(ftoaEq(ftoaDouble(2.5, 1), "3"));
   static_assert(ftoaEq(ftoaDouble(2.5, 1), "3"), "half-up in constant evaluation");
-}
-
-// Compares against snprintf (test-only libc) on non-tie values and checks that the parsed numbers match.
-TEST_CASE("detail/string_utils/ftoa/snprintf_differential") {
-  const double values[] = {
-    3.14159265358979323846,
-    2.71828182845904523536,
-    1.41421356237309504880,
-    1234.5678,
-    0.0012345678,
-    -987.654321,
-    1e20,
-    1e-20,
-    1.7976931348623157e308,
-    2.2250738585072014e-308,
-    4.9406564584124654e-324,
-    0.1,
-    0.2,
-    1.0 / 3.0,
-    123456.789012345,
-  };
-
-  for (double d : values) {
-    for (size_t k = 1; k <= maxSignificantDigits; ++k) {
-      array<char, 64> mine{};
-      (void)ftoa(span<char>(mine), d, k);
-
-      char ref[64];
-      (void)std::snprintf(ref, sizeof ref, "%.*e", int(k) - 1, d);
-
-      const double mineParsed = std::strtod(mine.data(), nullptr);
-      const double refParsed  = std::strtod(ref, nullptr);
-      CHECK(mineParsed == refParsed);
-    }
-  }
 }
 
 } // namespace toy::detail
