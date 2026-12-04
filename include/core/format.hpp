@@ -45,6 +45,10 @@ namespace toy {
 
   An object pointer renders as \c 0x followed by \c 2 * sizeof(void *) uppercase hexadecimal digits. A zero object
   pointer keeps every leading zero. \c nullptr renders as \c nullptr, and a \c const \c char pointer renders its text.
+  A \c float renders in decimal rounded to seven significant digits, a \c double to fifteen. E-notation appears when
+  the decimal exponent magnitude reaches the precision; infinities render as \c +INF or \c -INF, NaNs as \c +NAN or
+  \c -NAN from the sign bit, and either zero as \c 0. The rendering is integer-only and deterministic across runs and
+  targets.
 
   \tparam BufferSize Storage size of the returned FixedString; its capacity() is the output budget.
   \tparam Args       Argument types; each one packs through toy::detail::packArg().
