@@ -103,6 +103,14 @@ constexpr FormatArg packArg(unsigned long long value) noexcept {
   return FormatArg{.uint64 = value, .type = FormatArgType::uint64Value};
 }
 
+constexpr FormatArg packArg(float value) noexcept {
+  return FormatArg{.floatValue = value, .type = FormatArgType::floatValue};
+}
+
+constexpr FormatArg packArg(double value) noexcept {
+  return FormatArg{.doubleValue = value, .type = FormatArgType::doubleValue};
+}
+
 constexpr FormatArg packArg(const char * value) noexcept {
   return FormatArg{.string = StringView{value}, .type = FormatArgType::stringValue};
 }

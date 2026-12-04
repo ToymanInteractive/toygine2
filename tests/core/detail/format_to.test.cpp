@@ -160,6 +160,19 @@ TEST_CASE("format_to/dispatch/char") {
   static_assert(written("{}", detail::packArg('x')) == 1, "a character renders itself");
 }
 
+// Floating-point arguments render in the ftoa form at the default precision of their own type.
+TEST_CASE("format_to/dispatch/floating_point") {
+  CHECK(recorded("{}", detail::packArg(1.5F)) == "1.5");
+  CHECK(recorded("{}", detail::packArg(-2.5F)) == "-2.5");
+  CHECK(recorded("{}", detail::packArg(0.25)) == "0.25");
+  CHECK(recorded("{}", detail::packArg(-7.5)) == "-7.5");
+  CHECK(written("{}", detail::packArg(1.5F)) == 3);
+  CHECK(written("{}", detail::packArg(0.25)) == 4);
+
+  static_assert(written("{}", detail::packArg(1.5F)) == 3, "a float renders through the walk");
+  static_assert(written("{}", detail::packArg(0.25)) == 4, "a double renders through the walk");
+}
+
 // Integer formatters render the minimum signed and maximum unsigned values at every width.
 TEST_CASE("format_to/dispatch/integer_boundaries") {
   CHECK(recorded("{}", detail::packArg(std::numeric_limits<int8_t>::min())) == "-128");

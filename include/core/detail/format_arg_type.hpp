@@ -55,6 +55,8 @@ enum class FormatArgType : uint8_t {
   stringValue,  ///< The \c string member holds a borrowed character range.
   pointerValue, ///< The \c address member holds an object pointer address; zero for a null pointer.
   nullptrValue, ///< The argument holds \c nullptr; no union member is read.
+  floatValue,   ///< The \c floatValue member holds a \c float.
+  doubleValue,  ///< The \c doubleValue member holds a \c double.
 };
 
 } // namespace toy::detail
