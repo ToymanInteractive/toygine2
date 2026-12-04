@@ -56,6 +56,10 @@ namespace toy {
   validated or converted to UTC. \ref toy::chrono::CalendarTime::dayOfWeek does not render. A four-digit year gives
   twenty-nine bytes.
 
+  A \ref toy::chrono::Timestamp renders the elapsed time as \c HH:MM:SS.mmm once an hour has passed, as \c MM:SS.mmm
+  under an hour, and as \c SS.mmm under a minute; the seconds and milliseconds always render. A zero part inside the
+  output stays, and hours do not wrap at a day.
+
   \tparam BufferSize Storage size of the returned FixedString; its capacity() is the output budget.
   \tparam Args       Argument types; each one packs through toy::detail::packArg().
 

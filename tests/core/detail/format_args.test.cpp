@@ -339,6 +339,10 @@ TEST_CASE("detail/format_arg/packing/negative_probes") {
   static_assert(!CanPackArg<int Unpackable::*>, "a pointer to member data must not pack as its implicit bool");
   static_assert(!CanPackArg<void (Unpackable::*)()>, "a pointer to member function must not pack as its implicit bool");
   static_assert(!CanPackArg<Truthy>, "a class converting to bool must not pack");
+  // The chrono neighbors of the two packed types stay out: they are no format arguments.
+  static_assert(!CanPackArg<chrono::Duration<int64_t, std::milli>>, "a duration must not pack");
+  static_assert(!CanPackArg<chrono::SteadyClock::time_point>, "a time point must not pack");
+  static_assert(!CanPackArg<chrono::Stopwatch>, "a stopwatch must not pack");
 }
 
 // A calendar reading packs every field into its own union slot under a dedicated tag; constexpr and runtime agree.
@@ -360,6 +364,17 @@ TEST_CASE("detail/format_arg/packing/calendar_time_slot") {
                   && detail::packArg(calendar).calendarTime == calendar,
                 "a calendar reading packs every field into its own slot");
   static_assert(CanPackArg<chrono::CalendarTime>, "a calendar reading packs");
+}
+
+// A stamp packs its millisecond count into the signed 64-bit slot under its own tag; constexpr and runtime agree.
+TEST_CASE("detail/format_arg/packing/timestamp_slot") {
+  CHECK(detail::packArg(chrono::Timestamp{}).type == detail::FormatArgType::timestampValue);
+  CHECK(detail::packArg(chrono::Timestamp{}).int64 == 0);
+
+  static_assert(detail::packArg(chrono::Timestamp{}).type == detail::FormatArgType::timestampValue
+                  && detail::packArg(chrono::Timestamp{}).int64 == 0,
+                "a stamp packs its millisecond count into the signed 64-bit slot");
+  static_assert(CanPackArg<chrono::Timestamp>, "a stamp packs");
 }
 
 } // namespace toy

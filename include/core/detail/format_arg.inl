@@ -115,6 +115,10 @@ constexpr FormatArg packArg(const chrono::CalendarTime & value) noexcept {
   return FormatArg{.calendarTime = value, .type = FormatArgType::calendarTimeValue};
 }
 
+constexpr FormatArg packArg(const chrono::Timestamp & value) noexcept {
+  return FormatArg{.int64 = value.milliseconds(), .type = FormatArgType::timestampValue};
+}
+
 constexpr FormatArg packArg(const char * value) noexcept {
   return FormatArg{.string = StringView{value}, .type = FormatArgType::stringValue};
 }

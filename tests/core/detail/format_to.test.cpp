@@ -95,6 +95,11 @@ FixedString<64> pointerText(uintptr_t address) noexcept {
   return text;
 }
 
+// Builds the argument a Timestamp packs to, so a case can name a nonzero count the public type keeps private.
+constexpr detail::FormatArg stampArg(int64_t milliseconds) noexcept {
+  return detail::FormatArg{.int64 = milliseconds, .type = detail::FormatArgType::timestampValue};
+}
+
 } // namespace
 
 // Literal text passes through unchanged, and an empty pattern writes nothing.
@@ -411,6 +416,45 @@ TEST_CASE("format_to/dispatch/calendar_time_wide_fields") {
 
   CHECK(recorded("{}", detail::packArg(wide)) == "32767-255-255T255:255:255.65535+546:07");
   CHECK(written("{}", detail::packArg(wide)) == StringView{"32767-255-255T255:255:255.65535+546:07"}.size());
+}
+
+// A stamp renders elapsed time in one of three forms, dropping leading zero hours and minutes.
+TEST_CASE("format_to/dispatch/timestamp_forms") {
+  CHECK(recorded("{}", stampArg(3'723'004)) == "01:02:03.004");
+  CHECK(recorded("{}", stampArg(123'004)) == "02:03.004");
+  CHECK(recorded("{}", stampArg(3'004)) == "03.004");
+  CHECK(recorded("{}", stampArg(4)) == "00.004");
+  CHECK(recorded("{}", stampArg(0)) == "00.000");
+  CHECK(recorded("{}", stampArg(90'000'000)) == "25:00:00.000");
+  CHECK(recorded("{}", stampArg(360'000'000)) == "100:00:00.000");
+  // The same count under the integer tag renders as the integer, so the stamp keeps its own tag.
+  CHECK(recorded("{}", detail::packArg(int64_t{3'723'004})) == "3723004");
+
+  static_assert(written("{}", stampArg(3'723'004)) == StringView{"01:02:03.004"}.size(),
+                "a stamp renders through the walk");
+}
+
+// The first nonzero part of hours and minutes selects the form; seconds continue past a minute and hours past a day.
+TEST_CASE("format_to/dispatch/timestamp_boundaries") {
+  CHECK(recorded("{}", stampArg(999)) == "00.999");
+  CHECK(recorded("{}", stampArg(1'000)) == "01.000");
+  CHECK(recorded("{}", stampArg(59'999)) == "59.999");
+  CHECK(recorded("{}", stampArg(60'000)) == "01:00.000");
+  CHECK(recorded("{}", stampArg(3'599'999)) == "59:59.999");
+  CHECK(recorded("{}", stampArg(3'600'000)) == "01:00:00.000");
+  // Zero parts inside the output stay.
+  CHECK(recorded("{}", stampArg(3'605'123)) == "01:00:05.123");
+}
+
+// The largest count keeps every hour digit.
+TEST_CASE("format_to/dispatch/timestamp_wide_hours") {
+  constexpr int64_t maximum = std::numeric_limits<int64_t>::max();
+
+  CHECK(recorded("{}", stampArg(maximum)) == "2562047788015:12:55.807");
+  CHECK(written("{}", stampArg(maximum)) == StringView{"2562047788015:12:55.807"}.size());
+
+  static_assert(written("{}", stampArg(maximum)) == StringView{"2562047788015:12:55.807"}.size(),
+                "the largest stamp renders every hour digit");
 }
 
 } // namespace toy

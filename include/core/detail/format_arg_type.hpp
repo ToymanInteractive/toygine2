@@ -37,7 +37,8 @@ namespace toy::detail {
   The packer selects the tag from the argument kind; every other member stays inactive. Integer arguments pack to the
   slot matching their sign and width, so distinct types can share a tag. An object pointer packs to its address, and
   \ref toy::detail::FormatArgType::nullptrValue reads no union member. A calendar reading carries a tag of its own
-  because it holds several fields.
+  because it holds several fields. A millisecond stamp shares the \c int64 slot with a signed 64-bit integer under its
+  own tag, because the two render differently.
 
   \sa \ref toy::detail::FormatArg
 */
@@ -59,6 +60,7 @@ enum class FormatArgType : uint8_t {
   floatValue,        ///< The \c floatValue member holds a \c float.
   doubleValue,       ///< The \c doubleValue member holds a \c double.
   calendarTimeValue, ///< The \c calendarTime member holds a broken-down calendar reading.
+  timestampValue,    ///< The \c int64 member holds a millisecond stamp.
 };
 
 } // namespace toy::detail

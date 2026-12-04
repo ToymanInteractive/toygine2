@@ -149,7 +149,7 @@ template <typename SinkT>
     sink.put('-');
     ++written;
   }
-  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(abs(year)), 4);
+  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(year < 0 ? -year : year), 4);
   sink.put('-');
   ++written;
   written += formatPaddedUIntTo(sink, value.month, 2);
@@ -170,13 +170,41 @@ template <typename SinkT>
   written += formatPaddedUIntTo(sink, value.millisecond, 3);
 
   const auto offset    = static_cast<int32_t>(value.tzOffsetMinutes);
-  const auto magnitude = static_cast<uint16_t>(abs(offset));
+  const auto magnitude = static_cast<uint16_t>(offset < 0 ? -offset : offset);
   sink.put(offset < 0 ? '-' : '+');
   ++written;
   written += formatPaddedUIntTo(sink, static_cast<uint16_t>(magnitude / 60), 2);
   sink.put(':');
   ++written;
   written += formatPaddedUIntTo(sink, static_cast<uint16_t>(magnitude % 60), 2);
+
+  return written;
+}
+
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatTimestampTo(SinkT & sink, int64_t milliseconds) noexcept {
+  assert_message(milliseconds >= 0, "a timestamp must not be negative");
+
+  const auto count        = static_cast<uint64_t>(milliseconds);
+  const auto totalSeconds = count / 1000;
+  const auto hours        = totalSeconds / 3600;
+  const auto withinHour   = static_cast<uint32_t>(totalSeconds - hours * 3600);
+
+  size_t written = 0;
+  if (hours > 0) {
+    written += formatPaddedUIntTo(sink, hours, 2);
+    sink.put(':');
+    ++written;
+  }
+  if (hours > 0 || withinHour >= 60) {
+    written += formatPaddedUIntTo(sink, static_cast<uint16_t>(withinHour / 60), 2);
+    sink.put(':');
+    ++written;
+  }
+  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(withinHour % 60), 2);
+  sink.put('.');
+  ++written;
+  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(count - totalSeconds * 1000), 3);
 
   return written;
 }
@@ -214,6 +242,8 @@ template <typename SinkT>
       return formatDoubleTo(sink, arg.doubleValue);
     case FormatArgType::calendarTimeValue:
       return formatCalendarTimeTo(sink, arg.calendarTime);
+    case FormatArgType::timestampValue:
+      return formatTimestampTo(sink, arg.int64);
     case FormatArgType::nullptrValue:
       return formatStringTo(sink, StringView{"nullptr"});
     case FormatArgType::none:
