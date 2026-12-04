@@ -2000,6 +2000,13 @@ constexpr bool digitsEq(const DigitResult & got, const char * expected) noexcept
   return i == got.count;
 }
 
+// Formats the parts into a zero-filled buffer and returns it.
+constexpr array<char, 64> formatParts(FtoaFloatParts p, int precision) noexcept {
+  array<char, 64> b{};
+  formatFloatParts<ftoaDoubleLimbs>(span<char>(b), p, precision);
+  return b;
+}
+
 } // namespace
 
 // exactDigits produces K significant digits, rounded half up and stripped of trailing zeros, with a post-rounding
@@ -2104,6 +2111,7 @@ TEST_CASE("detail/string_utils/ftoa_digit_result/extremes_subnormal") {
   CHECK(digitsEq(dend, "49406564584124654"));
   CHECK(dend.exp10 == -324);
 
+  // The denorm_min mirror spends most of clang's default constexpr step budget; keep additions to it small.
   constexpr auto denormDigits = digitsOf(decomposeDouble(std::numeric_limits<double>::denorm_min()), 17);
   static_assert(digitsEq(denormDigits, "49406564584124654") && denormDigits.exp10 == -324,
                 "denorm_min digits and exponent in constant evaluation");
@@ -2122,19 +2130,13 @@ TEST_CASE("detail/string_utils/format_float_parts/precision_above_max_clamps") {
 
 // formatFloatParts produces bounded, NUL-terminated output and handles the sign, notation, and trailing zeros.
 TEST_CASE("detail/string_utils/format_float_parts/formats") {
-  constexpr auto fmt = [](FtoaFloatParts p, int precision) {
-    array<char, 64> b{};
-    formatFloatParts<ftoaDoubleLimbs>(span<char>(b), p, precision);
-    return b;
-  };
-
-  constexpr auto pos = fmt(decomposeDouble(1.5), 15);
+  constexpr auto pos = formatParts(decomposeDouble(1.5), 15);
   CHECK(pos[0] == '1');
   CHECK(pos[1] == '.');
   CHECK(pos[2] == '5');
   CHECK(pos[3] == '\0');
 
-  constexpr auto neg = fmt(decomposeDouble(-1.5), 15);
+  constexpr auto neg = formatParts(decomposeDouble(-1.5), 15);
   CHECK(neg[0] == '-');
   CHECK(neg[1] == '1');
   CHECK(neg[2] == '.');
@@ -2142,68 +2144,56 @@ TEST_CASE("detail/string_utils/format_float_parts/formats") {
   CHECK(neg[4] == '\0');
 
   // Pi at 15 significant digits.
-  constexpr auto pi = fmt(decomposeDouble(3.14159265358979323846), 15);
+  constexpr auto pi = formatParts(decomposeDouble(3.14159265358979323846), 15);
   CHECK(pi[0] == '3');
   CHECK(pi[1] == '.');
   CHECK(pi[2] == '1');
   CHECK(pi[3] == '4');
   CHECK(pi[15] == '9');
 
-  static_assert(fmt(decomposeDouble(1.5), 15)[0] == '1', "constexpr");
+  static_assert(formatParts(decomposeDouble(1.5), 15)[0] == '1', "constexpr");
 }
 
 // Special values print as +INF, -INF, +NAN, -NAN, or 0 for either zero.
 TEST_CASE("detail/string_utils/format_float_parts/specials") {
-  constexpr auto fmt = [](FtoaFloatParts p, int precision) {
-    array<char, 64> b{};
-    formatFloatParts<ftoaDoubleLimbs>(span<char>(b), p, precision);
-    return b;
-  };
-
-  CHECK(fmt(decomposeDouble(std::numeric_limits<double>::infinity()), 15)[0] == '+');
-  constexpr auto inf = fmt(decomposeDouble(std::numeric_limits<double>::infinity()), 15);
+  CHECK(formatParts(decomposeDouble(std::numeric_limits<double>::infinity()), 15)[0] == '+');
+  constexpr auto inf = formatParts(decomposeDouble(std::numeric_limits<double>::infinity()), 15);
   CHECK(inf[0] == '+');
   CHECK(inf[1] == 'I');
   CHECK(inf[2] == 'N');
   CHECK(inf[3] == 'F');
   CHECK(inf[4] == '\0');
 
-  constexpr auto ninf = fmt(decomposeDouble(-std::numeric_limits<double>::infinity()), 15);
+  constexpr auto ninf = formatParts(decomposeDouble(-std::numeric_limits<double>::infinity()), 15);
   CHECK(ninf[0] == '-');
   CHECK(ninf[1] == 'I');
   CHECK(ninf[2] == 'N');
   CHECK(ninf[3] == 'F');
 
-  constexpr auto nan = fmt(decomposeDouble(std::numeric_limits<double>::quiet_NaN()), 15);
+  constexpr auto nan = formatParts(decomposeDouble(std::numeric_limits<double>::quiet_NaN()), 15);
   CHECK(nan[0] == '+');
   CHECK(nan[1] == 'N');
   CHECK(nan[2] == 'A');
   CHECK(nan[3] == 'N');
 
-  constexpr auto nnan = fmt(decomposeDouble(-std::numeric_limits<double>::quiet_NaN()), 15);
+  constexpr auto nnan = formatParts(decomposeDouble(-std::numeric_limits<double>::quiet_NaN()), 15);
   CHECK(nnan[0] == '-');
   CHECK(nnan[1] == 'N');
 
-  constexpr auto z = fmt(decomposeDouble(0.0), 15);
+  constexpr auto z = formatParts(decomposeDouble(0.0), 15);
   CHECK(z[0] == '0');
   CHECK(z[1] == '\0');
-  constexpr auto nz = fmt(decomposeDouble(-0.0), 15);
+  constexpr auto nz = formatParts(decomposeDouble(-0.0), 15);
   CHECK(nz[0] == '0');
   CHECK(nz[1] == '\0');
 
-  static_assert(fmt(decomposeDouble(std::numeric_limits<double>::infinity()), 15)[1] == 'I', "+INF constexpr");
+  static_assert(formatParts(decomposeDouble(std::numeric_limits<double>::infinity()), 15)[1] == 'I', "+INF constexpr");
 }
 
 // Uses e-notation when abs(exp10) reaches precision, prints exponents without padding, and strips trailing zeros.
 TEST_CASE("detail/string_utils/format_float_parts/notation") {
-  constexpr auto fmt = [](FtoaFloatParts p, int precision) {
-    array<char, 64> b{};
-    formatFloatParts<ftoaDoubleLimbs>(span<char>(b), p, precision);
-    return b;
-  };
-
   // 1e7 at precision 7: abs(7) >= 7, so e-notation.
-  constexpr auto e7 = fmt(decomposeDouble(1e7), 7);
+  constexpr auto e7 = formatParts(decomposeDouble(1e7), 7);
   CHECK(e7[0] == '1');
   CHECK(e7[1] == 'e');
   CHECK(e7[2] == '+');
@@ -2211,20 +2201,20 @@ TEST_CASE("detail/string_utils/format_float_parts/notation") {
   CHECK(e7[4] == '\0');
 
   // 1e6 at precision 7 stays positional: 1000000.
-  constexpr auto e6 = fmt(decomposeDouble(1e6), 7);
+  constexpr auto e6 = formatParts(decomposeDouble(1e6), 7);
   CHECK(e6[0] == '1');
   CHECK(e6[6] == '0');
   CHECK(e6[7] == '\0');
 
   // 1e-7 at precision 7 prints as 1e-7.
-  constexpr auto en = fmt(decomposeDouble(1e-7), 7);
+  constexpr auto en = formatParts(decomposeDouble(1e-7), 7);
   CHECK(en[0] == '1');
   CHECK(en[1] == 'e');
   CHECK(en[2] == '-');
   CHECK(en[3] == '7');
 
   // 1e-5 at precision 7 stays positional: 0.00001.
-  constexpr auto e5 = fmt(decomposeDouble(1e-5), 7);
+  constexpr auto e5 = formatParts(decomposeDouble(1e-5), 7);
   CHECK(e5[0] == '0');
   CHECK(e5[1] == '.');
 
@@ -2238,37 +2228,31 @@ TEST_CASE("detail/string_utils/format_float_parts/notation") {
   CHECK(matchesText(thousandths.data(), "0.00123457"));
 
   // 1234.5678 at precision 4 rounds to 1235.
-  constexpr auto p4 = fmt(decomposeDouble(1234.5678), 4);
+  constexpr auto p4 = formatParts(decomposeDouble(1234.5678), 4);
   CHECK(p4[0] == '1');
   CHECK(p4[1] == '2');
   CHECK(p4[2] == '3');
   CHECK(p4[3] == '5');
 
   // Trailing zeros are removed: 1.20 becomes 1.2, and 100 stays 100.
-  constexpr auto t = fmt(decomposeDouble(1.2), 4);
+  constexpr auto t = formatParts(decomposeDouble(1.2), 4);
   CHECK(t[0] == '1');
   CHECK(t[1] == '.');
   CHECK(t[2] == '2');
   CHECK(t[3] == '\0');
 
-  static_assert(fmt(decomposeDouble(1e7), 7)[1] == 'e', "e-notation constexpr");
+  static_assert(formatParts(decomposeDouble(1e7), 7)[1] == 'e', "e-notation constexpr");
 }
 
 // A post-rounding carry changes notation: 99.99 at precision 2 prints as 1e+2.
 TEST_CASE("detail/string_utils/format_float_parts/post_rounding_carry") {
-  constexpr auto fmt = [](FtoaFloatParts p, int precision) {
-    array<char, 64> b{};
-    formatFloatParts<ftoaDoubleLimbs>(span<char>(b), p, precision);
-    return b;
-  };
-
-  constexpr auto r = fmt(decomposeDouble(99.99), 2);
+  constexpr auto r = formatParts(decomposeDouble(99.99), 2);
   CHECK(r[0] == '1');
   CHECK(r[1] == 'e');
   CHECK(r[2] == '+');
   CHECK(r[3] == '2');
 
-  constexpr auto n9 = fmt(decomposeDouble(9.999), 2);
+  constexpr auto n9 = formatParts(decomposeDouble(9.999), 2);
   CHECK(n9[0] == '1');
   CHECK(n9[1] == '0');
 }
@@ -2350,20 +2334,34 @@ constexpr bool ftoaEq(const array<char, 64> & got, const char * expected) noexce
   return got[i] == '\0';
 }
 
+// Hands a formatted buffer through a call that cannot fold, so the CHECK_FTOA_EQ copy runs ftoa at runtime.
+array<char, 64> runtimeBuffer(array<char, 64> value) noexcept {
+  return value;
+}
+
 } // namespace
+
+// CHECK_FTOA_EQ copies the produced text, so a failure prints what ftoa wrote beside the expected literal.
+// The info entry stores a pointer, and a temporary dies before the failure prints.
+#define CHECK_FTOA_EQ(got, expected)                                                                                   \
+  do {                                                                                                                 \
+    array<char, 64> ftoaEqGot = runtimeBuffer((got));                                                                  \
+    INFO(ftoaEqGot.data());                                                                                            \
+    CHECK(ftoaEq(ftoaEqGot, expected));                                                                                \
+  } while (false)
 
 // Covers the public ftoa contract on the float and double overloads.
 TEST_CASE("detail/string_utils/ftoa/float_and_double") {
-  CHECK(ftoaEq(ftoaFloatDefault(3.14159265358979323846F), "3.141593"));         // correctly rounded at 7 digits
-  CHECK(ftoaEq(ftoaDoubleDefault(3.14159265358979323846), "3.14159265358979")); // 15 digits, not float-narrowed
-  CHECK(ftoaEq(ftoaFloat(1.5F, 7), "1.5"));
-  CHECK(ftoaEq(ftoaDouble(1.5, 15), "1.5"));
-  CHECK(ftoaEq(ftoaFloat(-1.5F, 7), "-1.5"));
-  CHECK(ftoaEq(ftoaDouble(-3.14159265358979323846, 15), "-3.14159265358979"));
+  CHECK_FTOA_EQ(ftoaFloatDefault(3.14159265358979323846F), "3.141593");         // correctly rounded at 7 digits
+  CHECK_FTOA_EQ(ftoaDoubleDefault(3.14159265358979323846), "3.14159265358979"); // 15 digits, not float-narrowed
+  CHECK_FTOA_EQ(ftoaFloat(1.5F, 7), "1.5");
+  CHECK_FTOA_EQ(ftoaDouble(1.5, 15), "1.5");
+  CHECK_FTOA_EQ(ftoaFloat(-1.5F, 7), "-1.5");
+  CHECK_FTOA_EQ(ftoaDouble(-3.14159265358979323846, 15), "-3.14159265358979");
 
   CHECK(maxSignificantDigits == 17);
-  CHECK(ftoaEq(ftoaDouble(3.14159265358979323846, maxSignificantDigits), "3.1415926535897931"));
-  CHECK(ftoaEq(ftoaDouble(3.14159265358979323846, 1), "3"));
+  CHECK_FTOA_EQ(ftoaDouble(3.14159265358979323846, maxSignificantDigits), "3.1415926535897931");
+  CHECK_FTOA_EQ(ftoaDouble(3.14159265358979323846, 1), "3");
 
   static_assert(ftoaEq(ftoaDoubleDefault(1.5), "1.5"), "constexpr double");
   static_assert(ftoaEq(ftoaFloatDefault(1.5F), "1.5"), "constexpr float");
@@ -2372,27 +2370,29 @@ TEST_CASE("detail/string_utils/ftoa/float_and_double") {
 
 // Covers the format contract: zeros, signed specials, notation, trailing zeros, and no double-to-float narrowing.
 TEST_CASE("detail/string_utils/ftoa/format_contract") {
-  CHECK(ftoaEq(ftoaDouble(0.0, 15), "0"));
-  CHECK(ftoaEq(ftoaDouble(-0.0, 15), "0"));
-  CHECK(ftoaEq(ftoaFloat(-0.0F, 7), "0"));
-  CHECK(ftoaEq(ftoaDouble(std::numeric_limits<double>::infinity(), 15), "+INF"));
-  CHECK(ftoaEq(ftoaDouble(-std::numeric_limits<double>::infinity(), 15), "-INF"));
-  CHECK(ftoaEq(ftoaFloat(std::numeric_limits<float>::infinity(), 7), "+INF"));
-  CHECK(ftoaEq(ftoaDouble(std::numeric_limits<double>::quiet_NaN(), 15), "+NAN"));
-  CHECK(ftoaEq(ftoaDouble(-std::numeric_limits<double>::quiet_NaN(), 15), "-NAN"));
-  CHECK(ftoaEq(ftoaDouble(1e7, 7), "1e+7"));
-  CHECK(ftoaEq(ftoaDouble(1e-7, 7), "1e-7"));
-  CHECK(ftoaEq(ftoaDouble(1e6, 7), "1000000"));
+  CHECK_FTOA_EQ(ftoaDouble(0.0, 15), "0");
+  CHECK_FTOA_EQ(ftoaDouble(-0.0, 15), "0");
+  CHECK_FTOA_EQ(ftoaFloat(-0.0F, 7), "0");
+  CHECK_FTOA_EQ(ftoaDouble(std::numeric_limits<double>::infinity(), 15), "+INF");
+  CHECK_FTOA_EQ(ftoaDouble(-std::numeric_limits<double>::infinity(), 15), "-INF");
+  CHECK_FTOA_EQ(ftoaFloat(std::numeric_limits<float>::infinity(), 7), "+INF");
+  CHECK_FTOA_EQ(ftoaDouble(std::numeric_limits<double>::quiet_NaN(), 15), "+NAN");
+  CHECK_FTOA_EQ(ftoaDouble(-std::numeric_limits<double>::quiet_NaN(), 15), "-NAN");
+  CHECK_FTOA_EQ(ftoaDouble(1e7, 7), "1e+7");
+  CHECK_FTOA_EQ(ftoaDouble(1e-7, 7), "1e-7");
+  CHECK_FTOA_EQ(ftoaDouble(1e6, 7), "1000000");
   // A double must not narrow to float:
-  CHECK(ftoaEq(ftoaDouble(3.14159265358979323846, 15), "3.14159265358979"));
-  CHECK(!ftoaEq(ftoaDouble(3.14159265358979323846, 15), "3.14159244298935")); // would be float-narrowed
+  CHECK_FTOA_EQ(ftoaDouble(3.14159265358979323846, 15), "3.14159265358979");
+  const auto narrowed = ftoaDouble(3.14159265358979323846, 15);
+  INFO(narrowed.data());
+  CHECK(!ftoaEq(narrowed, "3.14159244298935")); // would be float-narrowed
 
   // Subnormals.
-  CHECK(ftoaEq(ftoaDouble(std::numeric_limits<double>::denorm_min(), 15), "4.94065645841247e-324"));
-  CHECK(ftoaEq(ftoaFloat(std::numeric_limits<float>::denorm_min(), 7), "1.401298e-45"));
+  CHECK_FTOA_EQ(ftoaDouble(std::numeric_limits<double>::denorm_min(), 15), "4.94065645841247e-324");
+  CHECK_FTOA_EQ(ftoaFloat(std::numeric_limits<float>::denorm_min(), 7), "1.401298e-45");
   // Largest finite values.
-  CHECK(ftoaEq(ftoaDouble(std::numeric_limits<double>::max(), 15), "1.79769313486232e+308"));
-  CHECK(ftoaEq(ftoaFloat(std::numeric_limits<float>::max(), 7), "3.402823e+38"));
+  CHECK_FTOA_EQ(ftoaDouble(std::numeric_limits<double>::max(), 15), "1.79769313486232e+308");
+  CHECK_FTOA_EQ(ftoaFloat(std::numeric_limits<float>::max(), 7), "3.402823e+38");
 
   static_assert(ftoaEq(ftoaDouble(1e7, 7), "1e+7"), "constexpr e-notation");
 }
@@ -2450,7 +2450,7 @@ TEST_CASE("detail/string_utils/ftoa/noexcept_returns_dest") {
 
 // constexpr and runtime output agree on a half-up tie.
 TEST_CASE("detail/string_utils/ftoa/constexpr_runtime_parity") {
-  CHECK(ftoaEq(ftoaDouble(2.5, 1), "3"));
+  CHECK_FTOA_EQ(ftoaDouble(2.5, 1), "3");
   static_assert(ftoaEq(ftoaDouble(2.5, 1), "3"), "half-up in constant evaluation");
 }
 

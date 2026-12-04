@@ -99,8 +99,9 @@ void runDigitLadderCase(benchmark::Bench & bench, size_t digitCount) {
 // Measures detail::ftoa() against std::to_chars at the same significant-digit count. The notation switches differ
 // below exponent -4.
 template <std::floating_point T>
-void runFtoaCase(benchmark::Bench & bench, T value, size_t precision) {
-  const T input = opaqueValue(value);
+void runFtoaCase(benchmark::Bench & bench, T value, size_t requestedPrecision) {
+  const T      input     = opaqueValue(value);
+  const size_t precision = opaqueValue(requestedPrecision);
 
   // A sign, seventeen significant digits, a separator, a four-digit exponent, and the terminator fit the window.
   array<char, 32> buffer{};
