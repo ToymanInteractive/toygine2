@@ -2166,14 +2166,26 @@ constexpr array<char, 64> ftoaDoubleDefault(double value) noexcept {
   return b;
 }
 
-// Compares a formatted buffer to the literal occupying its last bytes, right-aligned without a terminator.
+// Returns a pointer to the first byte of the right-aligned text, past the zero-filled head of the buffer.
+constexpr const char * textStart(const array<char, 64> & buffer) noexcept {
+  size_t first = 0;
+  while (first + 1 < buffer.size() && buffer[first] == '\0')
+    ++first;
+  return buffer.data() + first;
+}
+
+// Compares the full formatted text to the literal, not only its right-aligned suffix.
 constexpr bool ftoaEq(const array<char, 64> & got, const char * expected) noexcept {
   size_t length = 0;
   while (expected[length] != '\0')
     ++length;
 
+  const char * first = textStart(got);
+  if (static_cast<size_t>(got.data() + got.size() - first) != length)
+    return false;
+
   for (size_t i = 0; i < length; ++i)
-    if (got[got.size() - length + i] != expected[i])
+    if (first[i] != expected[i])
       return false;
 
   return true;
@@ -2182,14 +2194,6 @@ constexpr bool ftoaEq(const array<char, 64> & got, const char * expected) noexce
 // Hands a formatted buffer through a call that cannot fold, so the CHECK_FTOA_EQ copy runs ftoa at runtime.
 array<char, 64> runtimeBuffer(array<char, 64> value) noexcept {
   return value;
-}
-
-// Returns a pointer to the first byte of the right-aligned text, past the zero-filled head of the buffer.
-const char * textStart(const array<char, 64> & buffer) noexcept {
-  size_t first = 0;
-  while (first + 1 < buffer.size() && buffer[first] == '\0')
-    ++first;
-  return buffer.data() + first;
 }
 
 // Copies the right-aligned text into a terminated string that outlives the info entry.
@@ -2218,6 +2222,10 @@ TEST_CASE("detail/string_utils/ftoa/float_and_double") {
   CHECK_FTOA_EQ(ftoaDouble(1.5, 15), "1.5");
   CHECK_FTOA_EQ(ftoaFloat(-1.5F, 7), "-1.5");
   CHECK_FTOA_EQ(ftoaDouble(-3.14159265358979323846, 15), "-3.14159265358979");
+
+  // A literal without the minus must not match the negative value on its suffix alone.
+  CHECK(!ftoaEq(ftoaDouble(-1.5, 15), "1.5"));
+  static_assert(!ftoaEq(ftoaDouble(-1.5, 15), "1.5"), "a leading minus belongs to the output");
 
   CHECK(maxSignificantDigits == 17);
   CHECK_FTOA_EQ(ftoaDouble(3.14159265358979323846, maxSignificantDigits), "3.1415926535897931");
