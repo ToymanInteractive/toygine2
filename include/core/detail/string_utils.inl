@@ -702,9 +702,9 @@ constexpr void emitUIntBackward(char *& out, char * first, unsigned value) noexc
 
   The form uses e-notation when the decimal exponent magnitude reaches the clamped significant-digit count. A
   leading minus appears when the sign bit is set. Infinities and NaNs print as \c +INF, \c -INF, \c +NAN, or \c
-  -NAN, and both zeros print \c "0". Trailing zeros are stripped, and the conversion calls no libc. Writes no
-  terminator; the result closes the buffer. A window narrower than the form keeps its right-most characters, and
-  an empty \a dest is a no-op. The requested precision is clamped to
+  -NAN, and both zeros print \c "0". Trailing zeros are stripped, and the conversion calls no libc. No terminator
+  is written: the text ends at the buffer's last byte. A window narrower than the form keeps its right-most
+  characters, and an empty \a dest is a no-op. The requested precision is clamped to
   [1, \ref toy::detail::maxSignificantDigits].
 
   \tparam Limbs Limb count of the big integers behind exactDigits(); the float path passes eight limbs, and the
@@ -714,8 +714,8 @@ constexpr void emitUIntBackward(char *& out, char * first, unsigned value) noexc
   \param p         Decomposed value.
   \param precision Requested significant-digit count; clamped as above.
 
-  \return Pointer to the first character of the form, a position in \a dest at or after its data, or
-          \a dest.data(), with nothing written, when \a dest is empty or names no data.
+  \return Pointer to the form's first character, a position in \a dest at or after its data; \a dest.data() when
+          \a dest is empty or names no data. The form ends at dest.data() + dest.size().
 
   \note The result is a suffix of the full form: a narrow window drops leading characters, never trailing ones.
 

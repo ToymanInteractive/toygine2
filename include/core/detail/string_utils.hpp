@@ -560,7 +560,7 @@ inline constexpr size_t maxSignificantDigits = 17;
 
   Integer-only conversion that works in a constant expression. It allocates nothing, calls neither libc nor
   std::to_chars, and never narrows a \c double to \c float. Output is deterministic across runs and targets.
-  Writes no terminator; the result closes the buffer.
+  No terminator is written: the text ends at the buffer's last byte.
 
   A minus sign appears only for negative values, and positive finite values carry no sign. A plus sign appears in
   \c +INF, \c +NAN, and a positive exponent. Both zeros print \c "0", infinities print \c +INF or \c -INF, and NaNs
@@ -572,9 +572,9 @@ inline constexpr size_t maxSignificantDigits = 17;
   \param value     Value to convert.
   \param precision Significant digits to round to; default \c 7.
 
-  \return Pointer to the first character of the string, a position in \a dest at or after its data, or
-          \a dest.data(), with nothing written, when \a dest holds no bytes. The string's length is
-          dest.data() + dest.size() minus the returned pointer.
+  \return Pointer to the string's first character, a position in \a dest at or after its data; \a dest.data()
+          when \a dest holds no bytes. The string ends at dest.data() + dest.size(), so its length is that address
+          minus the returned pointer.
 
   \pre \a dest has non-null data or is empty, checked by assert_message in debug builds.
   \pre \a precision is in [1, \ref toy::detail::maxSignificantDigits], checked by assert_message in debug builds;
@@ -602,9 +602,9 @@ inline constexpr size_t maxSignificantDigits = 17;
   \param value     Value to convert.
   \param precision Significant digits to round to; default \c 15.
 
-  \return Pointer to the first character of the string, a position in \a dest at or after its data, or
-          \a dest.data(), with nothing written, when \a dest holds no bytes. The string's length is
-          dest.data() + dest.size() minus the returned pointer.
+  \return Pointer to the string's first character, a position in \a dest at or after its data; \a dest.data()
+          when \a dest holds no bytes. The string ends at dest.data() + dest.size(), so its length is that address
+          minus the returned pointer.
 
   \pre \a dest has non-null data or is empty, checked by assert_message in debug builds.
   \pre \a precision is in [1, \ref toy::detail::maxSignificantDigits], checked by assert_message in debug builds;

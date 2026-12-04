@@ -2174,7 +2174,7 @@ constexpr const char * textStart(const array<char, 64> & buffer) noexcept {
   return buffer.data() + first;
 }
 
-// Compares the full formatted text to the literal, not only its right-aligned suffix.
+// Compares the whole formatted text to the literal, so an extra leading character fails the check.
 constexpr bool ftoaEq(const array<char, 64> & got, const char * expected) noexcept {
   size_t length = 0;
   while (expected[length] != '\0')
@@ -2223,7 +2223,7 @@ TEST_CASE("detail/string_utils/ftoa/float_and_double") {
   CHECK_FTOA_EQ(ftoaFloat(-1.5F, 7), "-1.5");
   CHECK_FTOA_EQ(ftoaDouble(-3.14159265358979323846, 15), "-3.14159265358979");
 
-  // A literal without the minus must not match the negative value on its suffix alone.
+  // A literal without the minus must not match a negative value that ends with the same digits.
   CHECK(!ftoaEq(ftoaDouble(-1.5, 15), "1.5"));
   static_assert(!ftoaEq(ftoaDouble(-1.5, 15), "1.5"), "a leading minus belongs to the output");
 
