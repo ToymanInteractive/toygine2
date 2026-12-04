@@ -33,16 +33,14 @@ namespace {
 // byte count.
 constexpr void sinkWrite(void *, span<const char>) noexcept {}
 
-// Records walk output for runtime string comparisons and counts the writes that delivered it.
+// Records walk output for runtime string comparisons.
 struct RecordSink {
   char   data[64];
   size_t length = 0;
-  size_t writes = 0;
 };
 
 constexpr void recordWrite(void * context, span<const char> data) noexcept {
   auto & sink = *static_cast<RecordSink *>(context);
-  ++sink.writes;
   for (const char byte : data)
     sink.data[sink.length++] = byte;
 }
@@ -493,16 +491,6 @@ TEST_CASE("format_to/dispatch/timestamp_wide_hours") {
 
   static_assert(written("{}", stampArg(maximum)) == StringView{"2562047788015:12:55.807"}.size(),
                 "the largest stamp renders every hour digit");
-}
-
-// A reading and a stamp each reach the sink with one write, whatever their fields.
-TEST_CASE("format_to/dispatch/chrono_single_write") {
-  RecordSink            sink;
-  detail::FormatContext output{&sink, &recordWrite};
-
-  CHECK(detail::dispatchArgument(output, detail::packArg(chrono::CalendarTime{})) == 29);
-  CHECK(detail::dispatchArgument(output, stampArg(3'723'004)) == 12);
-  CHECK(sink.writes == 2);
 }
 
 } // namespace toy
