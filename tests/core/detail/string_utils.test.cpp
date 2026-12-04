@@ -2116,9 +2116,10 @@ TEST_CASE("detail/string_utils/format_float_parts/precision_above_max_clamps") {
   buffer.fill('x');
   formatFloatParts<ftoaDoubleLimbs>(span<char>(buffer), decomposeDouble(3.14159265358979323846), 50);
 
-  CHECK(matchesText(buffer.data(), "3.1415926535897931"));
-  CHECK(buffer[18] == '\0');
-  CHECK(buffer[19] == 'x');
+  // The clamp gives 17 significant digits, right-aligned against the buffer's last byte. The canaries survive.
+  CHECK(matchesText(buffer.data() + buffer.size() - 18, "3.1415926535897931"));
+  CHECK(buffer[buffer.size() - 19] == 'x');
+  CHECK(buffer[0] == 'x');
 }
 
 // An empty destination is a no-op: nothing is written, whether the span is null or merely zero-length.
@@ -2165,15 +2166,17 @@ constexpr array<char, 64> ftoaDoubleDefault(double value) noexcept {
   return b;
 }
 
-// Compares a null-terminated formatted buffer to a literal.
+// Compares a formatted buffer to the literal occupying its last bytes, right-aligned without a terminator.
 constexpr bool ftoaEq(const array<char, 64> & got, const char * expected) noexcept {
-  size_t i = 0;
-  while (expected[i] != '\0') {
-    if (got[i] != expected[i])
+  size_t length = 0;
+  while (expected[length] != '\0')
+    ++length;
+
+  for (size_t i = 0; i < length; ++i)
+    if (got[got.size() - length + i] != expected[i])
       return false;
-    ++i;
-  }
-  return got[i] == '\0';
+
+  return true;
 }
 
 // Hands a formatted buffer through a call that cannot fold, so the CHECK_FTOA_EQ copy runs ftoa at runtime.
@@ -2254,18 +2257,20 @@ TEST_CASE("detail/string_utils/ftoa/format_contract") {
   static_assert(ftoaEq(ftoaDouble(1e-5, 7), "0.00001"), "positional below one in constant evaluation");
 }
 
-// Covers bounded output, an empty destination, NUL termination, and truncation.
+// Covers bounded output: a narrow window keeps the right-most characters, and an empty destination writes nothing.
 TEST_CASE("detail/string_utils/ftoa/bounded_output") {
   array<char, 4> tiny{};
   tiny.fill('x');
-  (void)ftoa(span<char>(tiny), 1.2345678, 15);
-  CHECK(tiny[3] == '\0');
-  CHECK(tiny[0] == '1');
+  const char * const tinyFirst = ftoa(span<char>(tiny), 1.5, 15);
+  CHECK(tinyFirst == tiny.data() + 1);
+  CHECK(tiny[1] == '1');
+  CHECK(tiny[2] == '.');
+  CHECK(tiny[3] == '5');
 
   array<char, 1> one{};
   one[0] = 'x';
   (void)ftoa(span<char>(one), 1.5, 15);
-  CHECK(one[0] == '\0');
+  CHECK(one[0] == '5');
 
   char canary = 'x';
   (void)ftoa(span<char>(), 1.5, 15);
@@ -2274,15 +2279,30 @@ TEST_CASE("detail/string_utils/ftoa/bounded_output") {
   (void)ftoa(span<char>(&canary, 0), 1.5F, 15);
   CHECK(canary == 'x');
 
-  static_assert(
-    [] {
-      array<char, 4> b{};
-      b.fill('x');
-      (void)ftoa(span<char>(b), 1.2345678, 15);
-      return b[3] == '\0';
-    }(),
-    "bounded output in constant evaluation"
-  );
+  // Every window holds a suffix of the full form, flush to the buffer end, and the bytes before it are untouched.
+  constexpr auto suffixSweep = [] {
+    array<char, 64>    full{};
+    const char * const fullFirst = ftoa(span<char>(full), 1.2345678, 15);
+    const size_t       fullLen   = static_cast<size_t>(full.data() + full.size() - fullFirst);
+
+    for (size_t capacity = 1; capacity <= 40; ++capacity) {
+      array<char, 64> window{};
+      window.fill('x');
+      const char * const first   = ftoa(span<char>(window.data() + window.size() - capacity, capacity), 1.2345678, 15);
+      const size_t       written = static_cast<size_t>(window.data() + window.size() - first);
+      if (written != (capacity < fullLen ? capacity : fullLen))
+        return false;
+      for (size_t i = 0; i < written; ++i)
+        if (window[window.size() - 1 - i] != full[full.size() - 1 - i])
+          return false;
+      for (size_t i = 0; i + capacity < window.size(); ++i)
+        if (window[i] != 'x')
+          return false;
+    }
+    return true;
+  };
+  static_assert(suffixSweep(), "suffix truncation in constant evaluation");
+  CHECK(suffixSweep());
 }
 
 // Covers noexcept, the returned pointer, and constant evaluation.
@@ -2291,17 +2311,20 @@ TEST_CASE("detail/string_utils/ftoa/noexcept_returns_dest") {
   static_assert(noexcept(ftoa(span<char>(b), 1.0, 15)), "noexcept double");
   static_assert(noexcept(ftoa(span<char>(b), 1.0F, 7)), "noexcept float");
 
-  char * base = b.data();
-  CHECK(ftoa(span<char>(b), 1.5, 15) == base);
+  // "1.5" occupies the last three bytes, so the first character sits at base + 29.
+  char * const base  = b.data();
+  char * const first = ftoa(span<char>(b), 1.5, 15);
+  CHECK(first == base + b.size() - 3);
+  CHECK(first[0] == '1');
   CHECK(ftoa(span<char>(), 1.5, 15) == nullptr);
   CHECK(ftoa(span<char>(), 1.5F, 15) == nullptr);
 
   static_assert(
     [] {
       array<char, 32> a{};
-      return ftoa(span<char>(a), 1.5, 15) == a.data();
+      return ftoa(span<char>(a), 1.5, 15) == a.data() + a.size() - 3;
     }(),
-    "returns dest in constant evaluation"
+    "returns the first character of a right-aligned result in constant evaluation"
   );
 }
 

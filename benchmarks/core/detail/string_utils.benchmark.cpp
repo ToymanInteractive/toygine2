@@ -103,7 +103,7 @@ void runFtoaCase(benchmark::Bench & bench, T value, size_t requestedPrecision) {
   const T      input     = opaqueValue(value);
   const size_t precision = opaqueValue(requestedPrecision);
 
-  // A sign, seventeen significant digits, a separator, a four-digit exponent, and the terminator fit the window.
+  // A sign, seventeen significant digits, a separator, and a four-digit exponent fit the window.
   array<char, 32> buffer{};
 
   bench.unit("conversion");

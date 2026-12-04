@@ -678,34 +678,33 @@ template <size_t Limbs>
 }
 
 /*!
-  \brief Emits an unsigned decimal integer without padding.
+  \brief Emits the digits of an unsigned decimal integer leftward from \a out.
 
-  \param tmp   Output buffer.
-  \param len   Current length, advanced.
+  Writes the lowest digit first and moves \a out left, so the digits land in reading order. The window drops digits
+  that do not fit before \a first.
+
+  \param out   Write cursor, moved left past every digit written.
+  \param first Left bound of the window.
   \param value Value to emit.
 
-  \post \a len is advanced by the number of digits emitted.
+  \post \a out is at or after \a first.
 */
-constexpr void emitUInt(array<char, 80> & tmp, size_t & len, unsigned value) noexcept {
-  array<char, 12> rev{};
-  size_t          m = 0;
-
+constexpr void emitUIntBackward(char *& out, char * first, unsigned value) noexcept {
   do {
-    rev[m++]  = static_cast<char>('0' + (value % 10U));
-    value    /= 10U;
+    if (out != first)
+      *--out = static_cast<char>('0' + (value % 10U));
+    value /= 10U;
   } while (value != 0);
-
-  while (m > 0 && len < tmp.size())
-    tmp[len++] = rev[--m];
 }
 
 /*!
-  \brief Writes the ftoa form of \a p into \a dest without exceeding its size.
+  \brief Writes the ftoa form of \a p right-aligned against the last byte of \a dest.
 
-  E-notation is used when the decimal exponent magnitude reaches the clamped significant-digit count. A leading minus
-  appears when the sign bit is set. Infinities and NaNs print as \c +INF, \c -INF, \c +NAN, or \c -NAN, and both
-  zeros print \c "0". Trailing zeros are stripped, and the conversion calls no libc. When \a dest is non-empty it is
-  always NUL-terminated, and truncation is silent; an empty \a dest is a no-op. The requested precision is clamped to
+  The form uses e-notation when the decimal exponent magnitude reaches the clamped significant-digit count. A
+  leading minus appears when the sign bit is set. Infinities and NaNs print as \c +INF, \c -INF, \c +NAN, or \c
+  -NAN, and both zeros print \c "0". Trailing zeros are stripped, and the conversion calls no libc. Writes no
+  terminator; the result closes the buffer. A window narrower than the form keeps its right-most characters, and
+  an empty \a dest is a no-op. The requested precision is clamped to
   [1, \ref toy::detail::maxSignificantDigits].
 
   \tparam Limbs Limb count of the big integers behind exactDigits(); the float path passes eight limbs, and the
@@ -715,85 +714,89 @@ constexpr void emitUInt(array<char, 80> & tmp, size_t & len, unsigned value) noe
   \param p         Decomposed value.
   \param precision Requested significant-digit count; clamped as above.
 
-  \post When \a dest is non-empty it holds a NUL-terminated string; nothing is written to an empty \a dest.
+  \return Pointer to the first character of the form, a position in \a dest at or after its data, or
+          \a dest.data(), with nothing written, when \a dest is empty or names no data.
+
+  \note The result is a suffix of the full form: a narrow window drops leading characters, never trailing ones.
+
+  \sa toy::detail::ftoa(toy::span<char>, float, size_t), toy::detail::ftoa(toy::span<char>, double, size_t)
 */
 template <size_t Limbs>
-constexpr void formatFloatParts(span<char> dest, FtoaFloatParts p, int precision) noexcept {
+constexpr char * formatFloatParts(span<char> dest, FtoaFloatParts p, int precision) noexcept {
   if (dest.data() == nullptr || dest.empty())
-    return;
+    return dest.data();
 
   const int k = clamp(precision, 1, static_cast<int>(maxSignificantDigits));
 
-  array<char, 80> tmp{};
-  size_t          len = 0;
-  auto            put = [&](char c) {
-    if (len < tmp.size())
-      tmp[len++] = c;
+  char * const first = dest.data();
+  char * const last  = first + dest.size();
+  char *       out   = last;
+  const auto   put   = [&](char c) noexcept {
+    if (out != first)
+      *--out = c;
   };
-  auto putStr = [&](const char * s) {
-    while (*s != '\0')
-      put(*s++);
+  const auto putStr = [&](const char * s) noexcept {
+    size_t length = 0;
+    while (s[length] != '\0')
+      ++length;
+    while (length > 0)
+      put(s[--length]);
   };
 
   if (p.isNaN) {
-    put(p.neg ? '-' : '+');
     putStr("NAN");
-  } else if (p.isInf) {
     put(p.neg ? '-' : '+');
+  } else if (p.isInf) {
     putStr("INF");
+    put(p.neg ? '-' : '+');
   } else if (p.isZero) {
     put('0');
   } else {
-    if (p.neg)
-      put('-');
-
-    array<char, 32>       digitBuf{};
+    array<char, 32>       digitBuf;
     const FtoaDigitResult r     = exactDigits<Limbs>(p.mant, p.binExp, static_cast<size_t>(k), span<char>(digitBuf));
     const size_t          count = r.count;
     const int             exp10 = r.exp10;
 
+    // Every branch emits the tokens of the final form from its last character to its first.
     const bool eNotation = exp10 >= k || exp10 <= -k;
     if (!eNotation) {
       if (exp10 >= 0) {
         if (static_cast<size_t>(exp10) + 1 >= count) {
-          for (size_t i = 0; i < count; ++i)
-            put(digitBuf[i]);
           for (size_t i = count; i < static_cast<size_t>(exp10) + 1; ++i)
             put('0');
+          for (size_t i = count; i > 0; --i)
+            put(digitBuf[i - 1]);
         } else {
-          for (size_t i = 0; i < static_cast<size_t>(exp10) + 1; ++i)
-            put(digitBuf[i]);
+          for (size_t i = count; i > static_cast<size_t>(exp10) + 1; --i)
+            put(digitBuf[i - 1]);
           put('.');
-          for (size_t i = static_cast<size_t>(exp10) + 1; i < count; ++i)
-            put(digitBuf[i]);
+          for (size_t i = static_cast<size_t>(exp10) + 1; i > 0; --i)
+            put(digitBuf[i - 1]);
         }
       } else {
-        put('0');
-        put('.');
+        for (size_t i = count; i > 0; --i)
+          put(digitBuf[i - 1]);
         for (int i = 0; i < -exp10 - 1; ++i)
           put('0');
-        for (size_t i = 0; i < count; ++i)
-          put(digitBuf[i]);
+        put('.');
+        put('0');
       }
     } else {
-      put(digitBuf[0]);
-      if (count > 1) {
-        put('.');
-        for (size_t i = 1; i < count; ++i)
-          put(digitBuf[i]);
-      }
-      put('e');
+      emitUIntBackward(out, first, static_cast<unsigned>(exp10 >= 0 ? exp10 : -exp10));
       put(exp10 >= 0 ? '+' : '-');
-      emitUInt(tmp, len, static_cast<unsigned>(exp10 >= 0 ? exp10 : -exp10));
+      put('e');
+      for (size_t i = count; i > 1; --i)
+        put(digitBuf[i - 1]);
+      if (count > 1)
+        put('.');
+      put(digitBuf[0]);
     }
+
+    if (p.neg)
+      put('-');
   }
 
-  const size_t capacity = dest.size();
-  const size_t written  = min(len, capacity - 1);
-  for (size_t i = 0; i < written; ++i)
-    dest.data()[i] = tmp[i];
-
-  dest.data()[written] = '\0';
+  return out;
 }
 
 } // namespace
@@ -1135,8 +1138,8 @@ constexpr char * ftoa(span<char> dest, float value, size_t precision) noexcept {
 
   assert_message(precision >= 1 && precision <= maxSignificantDigits, "precision must be in [1, maxSignificantDigits]");
   const size_t k = precision < 1 ? 1 : (precision > maxSignificantDigits ? maxSignificantDigits : precision);
-  formatFloatParts<ftoaFloatLimbs>(dest, decomposeFloat(value), static_cast<int>(k));
-  return dest.data();
+
+  return formatFloatParts<ftoaFloatLimbs>(dest, decomposeFloat(value), static_cast<int>(k));
 }
 
 constexpr char * ftoa(span<char> dest, double value, size_t precision) noexcept {
@@ -1146,8 +1149,8 @@ constexpr char * ftoa(span<char> dest, double value, size_t precision) noexcept 
 
   assert_message(precision >= 1 && precision <= maxSignificantDigits, "precision must be in [1, maxSignificantDigits]");
   const size_t k = precision < 1 ? 1 : (precision > maxSignificantDigits ? maxSignificantDigits : precision);
-  formatFloatParts<ftoaDoubleLimbs>(dest, decomposeDouble(value), static_cast<int>(k));
-  return dest.data();
+
+  return formatFloatParts<ftoaDoubleLimbs>(dest, decomposeDouble(value), static_cast<int>(k));
 }
 
 } // namespace toy::detail
