@@ -2192,16 +2192,21 @@ const char * textStart(const array<char, 64> & buffer) noexcept {
   return buffer.data() + first;
 }
 
+// Copies the right-aligned text into a terminated string that outlives the info entry.
+FixedString<65> textCopy(const array<char, 64> & buffer) noexcept {
+  const char * first = textStart(buffer);
+  return FixedString<65>{first, static_cast<size_t>(buffer.data() + buffer.size() - first)};
+}
+
 } // namespace
 
 // CHECK_FTOA_EQ copies the produced text, so a failure prints what ftoa wrote beside the expected literal.
 // The info entry stores a pointer, and a temporary dies before the failure prints, so the copy lives beside the check.
 #define CHECK_FTOA_EQ(got, expected)                                                                                   \
   do {                                                                                                                 \
-    array<char, 64>   ftoaEqGot   = runtimeBuffer((got));                                                              \
-    const char *      ftoaEqFirst = textStart(ftoaEqGot);                                                              \
-    const std::string ftoaEqText(ftoaEqFirst, static_cast<size_t>(ftoaEqGot.data() + ftoaEqGot.size() - ftoaEqFirst)); \
-    INFO(ftoaEqText);                                                                                                  \
+    array<char, 64>       ftoaEqGot  = runtimeBuffer((got));                                                           \
+    const FixedString<65> ftoaEqText = textCopy(ftoaEqGot);                                                            \
+    INFO(ftoaEqText.c_str());                                                                                          \
     CHECK(ftoaEq(ftoaEqGot, expected));                                                                                \
   } while (false)
 
@@ -2249,10 +2254,9 @@ TEST_CASE("detail/string_utils/ftoa/format_contract") {
 
   // A double must not narrow to float:
   CHECK_FTOA_EQ(ftoaDouble(3.14159265358979323846, 15), "3.14159265358979");
-  const auto        narrowed = ftoaDouble(3.14159265358979323846, 15);
-  const std::string narrowedText(textStart(narrowed),
-                                 static_cast<size_t>(narrowed.data() + narrowed.size() - textStart(narrowed)));
-  INFO(narrowedText);
+  const auto            narrowed     = ftoaDouble(3.14159265358979323846, 15);
+  const FixedString<65> narrowedText = textCopy(narrowed);
+  INFO(narrowedText.c_str());
   CHECK(!ftoaEq(narrowed, "3.14159244298935")); // would be float-narrowed
 
   // Subnormals.
