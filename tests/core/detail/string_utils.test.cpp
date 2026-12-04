@@ -2000,13 +2000,6 @@ constexpr bool digitsEq(const DigitResult & got, const char * expected) noexcept
   return i == got.count;
 }
 
-// Formats the parts into a zero-filled buffer and returns it.
-constexpr array<char, 64> formatParts(FtoaFloatParts p, int precision) noexcept {
-  array<char, 64> b{};
-  formatFloatParts<ftoaDoubleLimbs>(span<char>(b), p, precision);
-  return b;
-}
-
 } // namespace
 
 // exactDigits produces K significant digits, rounded half up and stripped of trailing zeros, with a post-rounding
@@ -2128,149 +2121,8 @@ TEST_CASE("detail/string_utils/format_float_parts/precision_above_max_clamps") {
   CHECK(buffer[19] == 'x');
 }
 
-// formatFloatParts produces bounded, NUL-terminated output and handles the sign, notation, and trailing zeros.
-TEST_CASE("detail/string_utils/format_float_parts/formats") {
-  constexpr auto pos = formatParts(decomposeDouble(1.5), 15);
-  CHECK(pos[0] == '1');
-  CHECK(pos[1] == '.');
-  CHECK(pos[2] == '5');
-  CHECK(pos[3] == '\0');
-
-  constexpr auto neg = formatParts(decomposeDouble(-1.5), 15);
-  CHECK(neg[0] == '-');
-  CHECK(neg[1] == '1');
-  CHECK(neg[2] == '.');
-  CHECK(neg[3] == '5');
-  CHECK(neg[4] == '\0');
-
-  // Pi at 15 significant digits.
-  constexpr auto pi = formatParts(decomposeDouble(3.14159265358979323846), 15);
-  CHECK(pi[0] == '3');
-  CHECK(pi[1] == '.');
-  CHECK(pi[2] == '1');
-  CHECK(pi[3] == '4');
-  CHECK(pi[15] == '9');
-
-  static_assert(formatParts(decomposeDouble(1.5), 15)[0] == '1', "constexpr");
-}
-
-// Special values print as +INF, -INF, +NAN, -NAN, or 0 for either zero.
-TEST_CASE("detail/string_utils/format_float_parts/specials") {
-  CHECK(formatParts(decomposeDouble(std::numeric_limits<double>::infinity()), 15)[0] == '+');
-  constexpr auto inf = formatParts(decomposeDouble(std::numeric_limits<double>::infinity()), 15);
-  CHECK(inf[0] == '+');
-  CHECK(inf[1] == 'I');
-  CHECK(inf[2] == 'N');
-  CHECK(inf[3] == 'F');
-  CHECK(inf[4] == '\0');
-
-  constexpr auto ninf = formatParts(decomposeDouble(-std::numeric_limits<double>::infinity()), 15);
-  CHECK(ninf[0] == '-');
-  CHECK(ninf[1] == 'I');
-  CHECK(ninf[2] == 'N');
-  CHECK(ninf[3] == 'F');
-
-  constexpr auto nan = formatParts(decomposeDouble(std::numeric_limits<double>::quiet_NaN()), 15);
-  CHECK(nan[0] == '+');
-  CHECK(nan[1] == 'N');
-  CHECK(nan[2] == 'A');
-  CHECK(nan[3] == 'N');
-
-  constexpr auto nnan = formatParts(decomposeDouble(-std::numeric_limits<double>::quiet_NaN()), 15);
-  CHECK(nnan[0] == '-');
-  CHECK(nnan[1] == 'N');
-
-  constexpr auto z = formatParts(decomposeDouble(0.0), 15);
-  CHECK(z[0] == '0');
-  CHECK(z[1] == '\0');
-  constexpr auto nz = formatParts(decomposeDouble(-0.0), 15);
-  CHECK(nz[0] == '0');
-  CHECK(nz[1] == '\0');
-
-  static_assert(formatParts(decomposeDouble(std::numeric_limits<double>::infinity()), 15)[1] == 'I', "+INF constexpr");
-}
-
-// Uses e-notation when abs(exp10) reaches precision, prints exponents without padding, and strips trailing zeros.
-TEST_CASE("detail/string_utils/format_float_parts/notation") {
-  // 1e7 at precision 7: abs(7) >= 7, so e-notation.
-  constexpr auto e7 = formatParts(decomposeDouble(1e7), 7);
-  CHECK(e7[0] == '1');
-  CHECK(e7[1] == 'e');
-  CHECK(e7[2] == '+');
-  CHECK(e7[3] == '7');
-  CHECK(e7[4] == '\0');
-
-  // 1e6 at precision 7 stays positional: 1000000.
-  constexpr auto e6 = formatParts(decomposeDouble(1e6), 7);
-  CHECK(e6[0] == '1');
-  CHECK(e6[6] == '0');
-  CHECK(e6[7] == '\0');
-
-  // 1e-7 at precision 7 prints as 1e-7.
-  constexpr auto en = formatParts(decomposeDouble(1e-7), 7);
-  CHECK(en[0] == '1');
-  CHECK(en[1] == 'e');
-  CHECK(en[2] == '-');
-  CHECK(en[3] == '7');
-
-  // 1e-5 at precision 7 stays positional: 0.00001.
-  constexpr auto e5 = formatParts(decomposeDouble(1e-5), 7);
-  CHECK(e5[0] == '0');
-  CHECK(e5[1] == '.');
-
-  // The positional form below one also runs at runtime.
-  array<char, 16> subUnit{};
-  formatFloatParts<ftoaDoubleLimbs>(span<char>(subUnit), decomposeDouble(1e-5), 7);
-  CHECK(matchesText(subUnit.data(), "0.00001"));
-
-  array<char, 16> thousandths{};
-  formatFloatParts<ftoaDoubleLimbs>(span<char>(thousandths), decomposeDouble(0.0012345678), 6);
-  CHECK(matchesText(thousandths.data(), "0.00123457"));
-
-  // 1234.5678 at precision 4 rounds to 1235.
-  constexpr auto p4 = formatParts(decomposeDouble(1234.5678), 4);
-  CHECK(p4[0] == '1');
-  CHECK(p4[1] == '2');
-  CHECK(p4[2] == '3');
-  CHECK(p4[3] == '5');
-
-  // Trailing zeros are removed: 1.20 becomes 1.2, and 100 stays 100.
-  constexpr auto t = formatParts(decomposeDouble(1.2), 4);
-  CHECK(t[0] == '1');
-  CHECK(t[1] == '.');
-  CHECK(t[2] == '2');
-  CHECK(t[3] == '\0');
-
-  static_assert(formatParts(decomposeDouble(1e7), 7)[1] == 'e', "e-notation constexpr");
-}
-
-// A post-rounding carry changes notation: 99.99 at precision 2 prints as 1e+2.
-TEST_CASE("detail/string_utils/format_float_parts/post_rounding_carry") {
-  constexpr auto r = formatParts(decomposeDouble(99.99), 2);
-  CHECK(r[0] == '1');
-  CHECK(r[1] == 'e');
-  CHECK(r[2] == '+');
-  CHECK(r[3] == '2');
-
-  constexpr auto n9 = formatParts(decomposeDouble(9.999), 2);
-  CHECK(n9[0] == '1');
-  CHECK(n9[1] == '0');
-}
-
-// Writes no byte past the span, NUL-terminates when non-empty, and truncates silently; an empty span is a no-op.
-TEST_CASE("detail/string_utils/format_float_parts/bounded_output") {
-  array<char, 4> tiny{};
-  tiny.fill('x');
-  formatFloatParts<ftoaDoubleLimbs>(span<char>(tiny), decomposeDouble(1.2345678), 15);
-  CHECK(tiny[3] == '\0');
-  CHECK(tiny[0] == '1');
-  // No write past the end is verified under sanitizers.
-
-  array<char, 1> one{};
-  one[0] = 'x';
-  formatFloatParts<ftoaDoubleLimbs>(span<char>(one), decomposeDouble(1.5), 15);
-  CHECK(one[0] == '\0');
-
+// An empty destination is a no-op: nothing is written, whether the span is null or merely zero-length.
+TEST_CASE("detail/string_utils/format_float_parts/empty_destination") {
   char canary = 'x';
   formatFloatParts<ftoaDoubleLimbs>(span<char>(), decomposeDouble(1.5), 15);
   formatFloatParts<ftoaDoubleLimbs>(span<char>(&canary, 0), decomposeDouble(1.5), 15);
@@ -2283,16 +2135,6 @@ TEST_CASE("detail/string_utils/format_float_parts/bounded_output") {
       return c == 'x';
     }(),
     "an empty destination is a no-op in constant evaluation"
-  );
-
-  static_assert(
-    [] {
-      array<char, 4> b{};
-      b.fill('x');
-      formatFloatParts<ftoaDoubleLimbs>(span<char>(b), decomposeDouble(1.2345678), 15);
-      return b[3] == '\0';
-    }(),
-    "bounded and NUL-terminated in constant evaluation"
   );
 }
 
@@ -2368,7 +2210,7 @@ TEST_CASE("detail/string_utils/ftoa/float_and_double") {
   static_assert(maxSignificantDigits == 17, "maxSignificantDigits");
 }
 
-// Covers the format contract: zeros, signed specials, notation, trailing zeros, and no double-to-float narrowing.
+// Covers the format contract: zeros, signed specials, rounding, notation, carries, and no float narrowing.
 TEST_CASE("detail/string_utils/ftoa/format_contract") {
   CHECK_FTOA_EQ(ftoaDouble(0.0, 15), "0");
   CHECK_FTOA_EQ(ftoaDouble(-0.0, 15), "0");
@@ -2381,6 +2223,17 @@ TEST_CASE("detail/string_utils/ftoa/format_contract") {
   CHECK_FTOA_EQ(ftoaDouble(1e7, 7), "1e+7");
   CHECK_FTOA_EQ(ftoaDouble(1e-7, 7), "1e-7");
   CHECK_FTOA_EQ(ftoaDouble(1e6, 7), "1000000");
+
+  // 1234.5678 at precision 4 rounds to 1235, and trailing zeros are removed: 1.20 becomes 1.2.
+  CHECK_FTOA_EQ(ftoaDouble(1234.5678, 4), "1235");
+  CHECK_FTOA_EQ(ftoaDouble(1.2, 4), "1.2");
+  // The positional form below one.
+  CHECK_FTOA_EQ(ftoaDouble(1e-5, 7), "0.00001");
+  CHECK_FTOA_EQ(ftoaDouble(0.0012345678, 6), "0.00123457");
+  // A post-rounding carry changes notation: 99.99 at precision 2 prints as 1e+2.
+  CHECK_FTOA_EQ(ftoaDouble(99.99, 2), "1e+2");
+  CHECK_FTOA_EQ(ftoaDouble(9.999, 2), "10");
+
   // A double must not narrow to float:
   CHECK_FTOA_EQ(ftoaDouble(3.14159265358979323846, 15), "3.14159265358979");
   const auto narrowed = ftoaDouble(3.14159265358979323846, 15);
@@ -2395,6 +2248,10 @@ TEST_CASE("detail/string_utils/ftoa/format_contract") {
   CHECK_FTOA_EQ(ftoaFloat(std::numeric_limits<float>::max(), 7), "3.402823e+38");
 
   static_assert(ftoaEq(ftoaDouble(1e7, 7), "1e+7"), "constexpr e-notation");
+  static_assert(ftoaEq(ftoaDouble(std::numeric_limits<double>::infinity(), 15), "+INF"),
+                "special values in constant evaluation");
+  static_assert(ftoaEq(ftoaDouble(99.99, 2), "1e+2"), "carry to e-notation in constant evaluation");
+  static_assert(ftoaEq(ftoaDouble(1e-5, 7), "0.00001"), "positional below one in constant evaluation");
 }
 
 // Covers bounded output, an empty destination, NUL termination, and truncation.
