@@ -23,7 +23,8 @@
 
   Defines the \ref toy::detail functions: character search and comparison over a toy::span, behind the matching members
   of \ref toy::StringView and \ref toy::String, UTF-8 and UTF-16 conversion, counting, and validation over a span or a
-  null-terminated string, and decimal and hexadecimal formatting of integers into caller-supplied buffers.
+  null-terminated string, decimal and hexadecimal formatting of integers into caller-supplied buffers, and ftoa
+  correctly rounded float and double formatting into caller-supplied buffers.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_STRING_UTILS_HPP_
@@ -549,6 +550,66 @@ template <std::unsigned_integral T>
 */
 template <std::unsigned_integral T>
 [[nodiscard]] constexpr char * utoaHex(span<char> dest, T value) noexcept;
+
+/// Largest precision honored by toy::detail::ftoa. Larger values clamp to it in shipping builds.
+inline constexpr size_t maxSignificantDigits = 17;
+
+/*!
+  \brief Converts \a value to a correctly rounded, null-terminated decimal C string in \a dest.
+
+  Integer-only conversion that works in a constant expression. It allocates nothing, calls neither libc nor
+  std::to_chars, and never narrows a \c double to \c float. Output is deterministic across runs and targets.
+
+  A minus sign appears only for negative values, and positive finite values carry no sign. A plus sign appears in
+  \c +INF, \c +NAN, and a positive exponent. Both zeros print \c "0", infinities print \c +INF or \c -INF, and NaNs
+  print \c +NAN or \c -NAN from the sign bit. Exponents print as \c e+N or \c e-N without padding, and e-notation is
+  used when the decimal exponent magnitude reaches \a precision. Trailing zeros are stripped. The value is rounded
+  to \a precision significant digits, half up on the magnitude, including exact ties. Subnormals are converted.
+
+  \param dest      Buffer receiving the output; the write is bounded and truncates silently, and an empty buffer is
+                   a no-op.
+  \param value     Value to convert.
+  \param precision Significant digits to round to; default \c 7.
+
+  \return Pointer to \a dest's data; nothing is written when \a dest is empty or null.
+
+  \pre \a dest has non-null data or is empty, checked by assert_message in debug builds.
+  \pre \a precision is in [1, \ref toy::detail::maxSignificantDigits], checked by assert_message in debug builds;
+       a shipping build clamps it to that range.
+
+  \post \a dest holds a NUL-terminated string when non-empty, and truncation is silent. An empty \a dest is
+        untouched.
+
+  \note Left-aligned and NUL-terminated, unlike the no-terminator right-aligned output of toy::detail::itoa and
+  toy::detail::utoa.
+
+  \sa toy::detail::maxSignificantDigits, toy::detail::itoa(toy::span<char>, T)
+*/
+[[nodiscard]] constexpr char * ftoa(span<char> dest, float value, size_t precision = 7) noexcept;
+
+/*!
+  \brief Converts \a value to a correctly rounded, null-terminated decimal C string in \a dest.
+
+  Exact integer-only conversion of a \c double with no narrowing to \c float. In every other respect it matches
+  toy::detail::ftoa(span<char>, float, size_t).
+
+  \param dest      Buffer receiving the output; the write is bounded and truncates silently, and an empty buffer is
+                   a no-op.
+  \param value     Value to convert.
+  \param precision Significant digits to round to; default \c 15.
+
+  \return Pointer to \a dest's data; nothing is written when \a dest is empty or null.
+
+  \pre \a dest has non-null data or is empty, checked by assert_message in debug builds.
+  \pre \a precision is in [1, \ref toy::detail::maxSignificantDigits], checked by assert_message in debug builds;
+       a shipping build clamps it to that range.
+
+  \post \a dest holds a NUL-terminated string when non-empty, and truncation is silent. An empty \a dest is
+        untouched.
+
+  \sa toy::detail::maxSignificantDigits
+*/
+[[nodiscard]] constexpr char * ftoa(span<char> dest, double value, size_t precision = 15) noexcept;
 
 } // namespace toy::detail
 

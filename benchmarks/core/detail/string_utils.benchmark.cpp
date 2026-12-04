@@ -96,6 +96,37 @@ void runDigitLadderCase(benchmark::Bench & bench, size_t digitCount) {
 #endif // TOYGINE_BENCHMARKS_STD_REFERENCE
 }
 
+// Measures detail::ftoa() against std::to_chars at the same significant-digit count. The notation switches differ
+// below exponent -4.
+template <std::floating_point T>
+void runFtoaCase(benchmark::Bench & bench, T value, size_t requestedPrecision) {
+  const T      input     = opaqueValue(value);
+  const size_t precision = opaqueValue(requestedPrecision);
+
+  // A sign, seventeen significant digits, a separator, a four-digit exponent, and the terminator fit the window.
+  array<char, 32> buffer{};
+
+  bench.unit("conversion");
+
+  const span out{buffer};
+
+  bench.run("toy::detail::ftoa", [&] {
+    benchmark::doNotOptimizeAway(detail::ftoa(out, input, precision));
+  });
+
+#if defined(TOYGINE_BENCHMARKS_STD_REFERENCE)
+  // The floating-point overloads need macOS 13.3, and libc++ publishes no feature macro for them.
+#if !defined(__APPLE__) || __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ >= 130300
+  const int digits = static_cast<int>(precision);
+
+  bench.run("std::to_chars", [&] {
+    benchmark::doNotOptimizeAway(std::to_chars(buffer.data(), buffer.data() + buffer.size(), input,
+                                               std::chars_format::general, digits));
+  });
+#endif // !__APPLE__ || macOS >= 13.3
+#endif // TOYGINE_BENCHMARKS_STD_REFERENCE
+}
+
 } // namespace
 
 BENCHMARK_CASE("core/detail/string_utils/utf16_to_utf8") {
@@ -361,7 +392,7 @@ BENCHMARK_CASE("core/detail/string_utils/utoa_uint64") {
 }
 
 // Fixed-width hexadecimal: eight uppercase digits, zero-padded and without a prefix.
-// std::to_chars prints the same digits unpadded and lowercase, so its time is the floor for the engine row.
+// std::to_chars prints the same digits unpadded and lowercase, so its time is a lower bound for the engine row.
 BENCHMARK_CASE("core/detail/string_utils/utoa_hex") {
   const uint32_t value = opaqueValue(uint32_t(0xDEADBEEF));
 
@@ -400,6 +431,36 @@ BENCHMARK_CASE("core/detail/string_utils/utoa_hex_uint64") {
     benchmark::doNotOptimizeAway(std::to_chars(buffer.data(), buffer.data() + buffer.size(), value, 16));
   });
 #endif // TOYGINE_BENCHMARKS_STD_REFERENCE
+}
+
+// The default precision on a value that rounds at the seventh digit. std::to_chars is the reference row.
+BENCHMARK_CASE("core/detail/string_utils/ftoa") {
+  runFtoaCase(bench, 3.1415927F, 7);
+}
+
+// Nine significant digits: the shortest precision that reproduces every float.
+BENCHMARK_CASE("core/detail/string_utils/ftoa_9_digits") {
+  runFtoaCase(bench, 3.1415927F, 9);
+}
+
+// The largest precision ftoa accepts, where each extra digit adds big-integer division work.
+BENCHMARK_CASE("core/detail/string_utils/ftoa_17_digits") {
+  runFtoaCase(bench, 3.1415927F, 17);
+}
+
+// The smallest positive float, which scales the widest and has the largest power-of-two denominator.
+BENCHMARK_CASE("core/detail/string_utils/ftoa_denormal") {
+  runFtoaCase(bench, std::numeric_limits<float>::denorm_min(), 17);
+}
+
+// The largest finite float: a long digit string behind a three-digit exponent.
+BENCHMARK_CASE("core/detail/string_utils/ftoa_max") {
+  runFtoaCase(bench, std::numeric_limits<float>::max(), 7);
+}
+
+// The double path at its default precision.
+BENCHMARK_CASE("core/detail/string_utils/ftoa_double") {
+  runFtoaCase(bench, 3.141592653589793, 15);
 }
 
 } // namespace toy

@@ -19,7 +19,8 @@
 //
 /*!
   \file   string_utils.inl
-  \brief  Inline implementations for the \ref toy::detail search, integer formatting, and `ftoa` arithmetic.
+  \brief  Inline implementations for the \ref toy::detail search, integer formatting, and ftoa float-to-string
+  functions.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_STRING_UTILS_INL_
@@ -29,14 +30,11 @@ namespace toy::detail {
 
 namespace {
 
-/// Limbs the float path needs: 17-digit scaling of the smallest subnormal peaks below 208 bits.
+/// Limb count for the float path: 17-digit scaling of the smallest subnormal stays below 206 bits.
 inline constexpr size_t ftoaFloatLimbs = 8;
 
-/// Limbs the double path needs: the 1500-bit bound covers the widest scaling of a subnormal.
+/// Limb count for the double path: the same scaling stays below 1131 bits.
 inline constexpr size_t ftoaDoubleLimbs = 48;
-
-/// Largest supported significant digit count; callers clamp the requested precision to it.
-inline constexpr size_t ftoaMaxSignificantDigits = 17;
 
 /*!
   \struct FtoaBigInt
@@ -58,7 +56,7 @@ struct FtoaBigInt {
   size_t                    count = 0;      ///< Number of significant limbs.
 };
 
-// Exact scaling peaks at 10^61 for the smallest subnormal float and 10^340 for the smallest subnormal double.
+// Each capacity exceeds the worst-case scaling (206 and 1131 bits) and leaves headroom for the long division.
 static_assert(FtoaBigInt<ftoaFloatLimbs>::capacity * 32 >= 224,
               "the float FtoaBigInt capacity must cover worst-case scaling");
 static_assert(FtoaBigInt<ftoaDoubleLimbs>::capacity * 32 >= 1500,
@@ -219,7 +217,7 @@ constexpr void biSub(FtoaBigInt<Limbs> & b, const FtoaBigInt<Limbs> & a) noexcep
 
   \pre The result fits \c Limbs limbs, checked by assert_message in debug builds.
 
-  \post \a b multiplied by `2^bits`.
+  \post \a b multiplied by \c 2^bits.
 */
 template <size_t Limbs>
 constexpr void biShlBits(FtoaBigInt<Limbs> & b, int bits) noexcept {
@@ -296,16 +294,17 @@ constexpr void biMulSmall(FtoaBigInt<Limbs> & b, uint32_t m) noexcept {
 }
 
 /*!
-  \brief Sets \a out to `10^p`.
+  \brief Sets \a out to \c 10^p.
 
   \tparam Limbs Limb count of \a out.
 
   \param out Result.
-  \param p   Non-negative exponent. Capacity must hold the result.
+  \param p   Non-negative exponent.
 
   \pre \a p >= 0.
+  \pre \a out can hold \c 10^p, checked by assert_message in debug builds.
 
-  \post \a out equals `10^p`.
+  \post \a out equals \c 10^p.
 */
 template <size_t Limbs>
 constexpr void biPow10(FtoaBigInt<Limbs> & out, int p) noexcept {
@@ -338,7 +337,7 @@ template <size_t Limbs>
 
   \param b Big integer to measure.
 
-  \return `floor(log10(b)) + 1`, or `1` for zero.
+  \return Decimal digit count: \c 1 for zero, otherwise floor(log10(b)) + 1.
 
   \pre \a b leaves at least seven bits of headroom below the \c Limbs capacity: the next-decade probe needs them,
        checked by assert_message in debug builds.
@@ -382,7 +381,7 @@ template <size_t Limbs>
 
   \param b Big integer, modified in place.
 
-  \return Least significant decimal digit removed, `[0, 9]`.
+  \return Least significant decimal digit removed, in \c [0,9].
 
   \post \a b divided by ten.
 */
@@ -518,15 +517,15 @@ constexpr void reducePow2(uint64_t & mant, int & binExp) noexcept {
 
 /*!
   \struct FtoaDigitResult
-  \brief Output of exactDigits: post-rounding decimal exponent and significant digit count.
+  \brief Significant digits and post-rounding decimal exponent returned by exactDigits().
 */
 struct FtoaDigitResult {
-  int    exp10 = 0; ///< `value == 0.d1..dn * 10^(exp10 + 1)`.
-  size_t count = 0; ///< Number of digits written to `outDigits`.
+  int    exp10 = 0; ///< Decimal exponent, where the value is \c 0.d1..dn times \c 10^(exp10+1).
+  size_t count = 0; ///< Number of digits written to the output span.
 };
 
 /*!
-  \brief Compares `num1/den1` (positive) with `10^e`, integer-only.
+  \brief Compares \a num1 / \a den1 with \c 10^e using integer arithmetic.
 
   \tparam Limbs Limb count of both operands and the scratch value.
 
@@ -534,7 +533,7 @@ struct FtoaDigitResult {
   \param den1 Positive denominator.
   \param e    Power of ten.
 
-  \return Negative when `num1/den1 < 10^e`, zero when equal, positive when greater.
+  \return Negative when \a num1 / \a den1 is less than \c 10^e, zero when equal, positive when greater.
 */
 template <size_t Limbs>
 [[nodiscard]] constexpr int compareValuePow10(const FtoaBigInt<Limbs> & num1, const FtoaBigInt<Limbs> & den1,
@@ -543,7 +542,6 @@ template <size_t Limbs>
   if (e >= 0) {
     biSet(rhs, 0);
 
-    // rhs = den1 * 10^e
     for (size_t i = 0; i < den1.count; ++i)
       rhs.limbs[i] = den1.limbs[i];
 
@@ -568,32 +566,32 @@ template <size_t Limbs>
 }
 
 /*!
-  \brief Produces \a k significant decimal digits of `mant * 2^binExp`, correctly rounded (round-half-up).
+  \brief Produces \a k significant decimal digits of \a mant times two raised to \a binExp, rounded half up.
 
-  Integer-only exact conversion; no `std::string`, no libc. \a outDigits receives `count` ASCII digits (`'0'..'9'`),
-  `count >= 1`, `count <= k`, no leading zero, trailing zeros stripped. `exp10` is post-rounding: value =
-  `0.d1..dn * 10^(exp10+1)`.
+  Integer-only exact conversion that uses no \c std::string and no libc. \a outDigits receives \c count ASCII digits
+  (\c '0'..\c '9'), with \c count >= 1, \c count <= \a k, no leading zero, and no trailing zeros. The returned
+  \c exp10 is post-rounding: the value reads as \c 0.d1..dn times \c 10^(exp10+1).
 
-  \tparam Limbs Limb count of every big integer the conversion works on; the float path fits eight limbs, the double
+  \tparam Limbs Limb count of every big integer the conversion uses; the float path fits eight limbs, and the double
           path needs forty-eight.
 
-  \param mant     Reduced mantissa; value magnitude `mant * 2^binExp`.
-  \param binExp   Binary exponent.
-  \param k        Significant digit count.
-  \param outDigits Buffer receiving `count` ASCII digits.
+  \param mant      Reduced mantissa; the magnitude is \a mant times two raised to \a binExp.
+  \param binExp    Binary exponent.
+  \param k         Significant digit count.
+  \param outDigits Buffer receiving \c count ASCII digits.
 
-  \return `FtoaDigitResult` with `exp10` and `count`.
+  \return \c FtoaDigitResult with the exponent and digit count.
 
   \pre \a mant != 0.
   \pre \a k >= 1.
-  \pre \a k <= ftoaMaxSignificantDigits, checked by assert_message in debug builds.
-  \pre \a outDigits capacity >= \a k.
+  \pre \a k <= \ref toy::detail::maxSignificantDigits, checked by assert_message in debug builds.
+  \pre \a outDigits has room for \a k digits.
   \pre Every intermediate value fits \c Limbs limbs, checked by assert_message in debug builds.
 */
 template <size_t Limbs>
 [[nodiscard]] constexpr FtoaDigitResult exactDigits(uint64_t mant, int binExp, size_t k,
                                                     span<char> outDigits) noexcept {
-  assert_message(k <= static_cast<int>(ftoaMaxSignificantDigits),
+  assert_message(k <= static_cast<int>(maxSignificantDigits),
                  "the significant digit count exceeds the supported precision");
 
   FtoaBigInt<Limbs> num1{};
@@ -605,7 +603,7 @@ template <size_t Limbs>
   else
     biShlBits(den1, -binExp);
 
-  // exact x = floor(log10(num1/den1))
+  // x estimates floor(log10(num1/den1)); the two comparisons below correct it.
   int x = biDigits10(num1) - biDigits10(den1);
   while (compareValuePow10(num1, den1, x) < 0)
     --x;
@@ -651,7 +649,6 @@ template <size_t Limbs>
     biAdd(q, one);
   }
 
-  // extract decimal digits, reversed
   array<char, 64> rev{};
   size_t          revLen = 0;
   {
@@ -660,19 +657,17 @@ template <size_t Limbs>
       rev[revLen++] = static_cast<char>('0' + biDivMod10(tmp));
   }
 
-  // reverse into digits
   array<char, 64> digits{};
   size_t          len = revLen;
   for (size_t i = 0; i < len; ++i)
     digits[i] = rev[len - 1 - i];
 
-  // carry produced k+1 digits forming 1000...0: drop zero, bump X, trim to k
+  // A carry leaves k+1 digits (10^k): drop the trailing zero and increment x.
   if (len > k) {
     ++x;
     len = k;
   }
 
-  // strip trailing zeros
   while (len > 1 && digits[len - 1] == '0')
     --len;
 
@@ -680,6 +675,125 @@ template <size_t Limbs>
     outDigits[i] = digits[i];
 
   return FtoaDigitResult{x, len};
+}
+
+/*!
+  \brief Emits an unsigned decimal integer without padding.
+
+  \param tmp   Output buffer.
+  \param len   Current length, advanced.
+  \param value Value to emit.
+
+  \post \a len is advanced by the number of digits emitted.
+*/
+constexpr void emitUInt(array<char, 80> & tmp, size_t & len, unsigned value) noexcept {
+  array<char, 12> rev{};
+  size_t          m = 0;
+
+  do {
+    rev[m++]  = static_cast<char>('0' + (value % 10U));
+    value    /= 10U;
+  } while (value != 0);
+
+  while (m > 0 && len < tmp.size())
+    tmp[len++] = rev[--m];
+}
+
+/*!
+  \brief Writes the ftoa form of \a p into \a dest without exceeding its size.
+
+  E-notation is used when the decimal exponent magnitude reaches the clamped significant-digit count. A leading minus
+  appears when the sign bit is set. Infinities and NaNs print as \c +INF, \c -INF, \c +NAN, or \c -NAN, and both
+  zeros print \c "0". Trailing zeros are stripped, and the conversion calls no libc. When \a dest is non-empty it is
+  always NUL-terminated, and truncation is silent; an empty \a dest is a no-op. The requested precision is clamped to
+  [1, \ref toy::detail::maxSignificantDigits].
+
+  \tparam Limbs Limb count of the big integers behind exactDigits(); the float path passes eight limbs, and the
+          double path passes forty-eight.
+
+  \param dest      Buffer receiving the output; empty or null is a no-op.
+  \param p         Decomposed value.
+  \param precision Requested significant-digit count; clamped as above.
+
+  \post When \a dest is non-empty it holds a NUL-terminated string; nothing is written to an empty \a dest.
+*/
+template <size_t Limbs>
+constexpr void formatFloatParts(span<char> dest, FtoaFloatParts p, int precision) noexcept {
+  if (dest.data() == nullptr || dest.empty())
+    return;
+
+  const int k = clamp(precision, 1, static_cast<int>(maxSignificantDigits));
+
+  array<char, 80> tmp{};
+  size_t          len = 0;
+  auto            put = [&](char c) {
+    if (len < tmp.size())
+      tmp[len++] = c;
+  };
+  auto putStr = [&](const char * s) {
+    while (*s != '\0')
+      put(*s++);
+  };
+
+  if (p.isNaN) {
+    put(p.neg ? '-' : '+');
+    putStr("NAN");
+  } else if (p.isInf) {
+    put(p.neg ? '-' : '+');
+    putStr("INF");
+  } else if (p.isZero) {
+    put('0');
+  } else {
+    if (p.neg)
+      put('-');
+
+    array<char, 32>       digitBuf{};
+    const FtoaDigitResult r     = exactDigits<Limbs>(p.mant, p.binExp, static_cast<size_t>(k), span<char>(digitBuf));
+    const size_t          count = r.count;
+    const int             exp10 = r.exp10;
+
+    const bool eNotation = exp10 >= k || exp10 <= -k;
+    if (!eNotation) {
+      if (exp10 >= 0) {
+        if (static_cast<size_t>(exp10) + 1 >= count) {
+          for (size_t i = 0; i < count; ++i)
+            put(digitBuf[i]);
+          for (size_t i = count; i < static_cast<size_t>(exp10) + 1; ++i)
+            put('0');
+        } else {
+          for (size_t i = 0; i < static_cast<size_t>(exp10) + 1; ++i)
+            put(digitBuf[i]);
+          put('.');
+          for (size_t i = static_cast<size_t>(exp10) + 1; i < count; ++i)
+            put(digitBuf[i]);
+        }
+      } else {
+        put('0');
+        put('.');
+        for (int i = 0; i < -exp10 - 1; ++i)
+          put('0');
+        for (size_t i = 0; i < count; ++i)
+          put(digitBuf[i]);
+      }
+    } else {
+      put(digitBuf[0]);
+      if (count > 1) {
+        put('.');
+        for (size_t i = 1; i < count; ++i)
+          put(digitBuf[i]);
+      }
+      put('e');
+      put(exp10 >= 0 ? '+' : '-');
+      emitUInt(tmp, len, static_cast<unsigned>(exp10 >= 0 ? exp10 : -exp10));
+    }
+  }
+
+  const size_t capacity = dest.size();
+  const size_t written  = min(len, capacity - 1);
+  for (size_t i = 0; i < written; ++i)
+    dest.data()[i] = tmp[i];
+
+  dest.data()[written] = '\0';
 }
 
 } // namespace
@@ -1012,6 +1126,28 @@ constexpr char * utoaHex(span<char> dest, T value) noexcept {
   }
 
   return end;
+}
+
+constexpr char * ftoa(span<char> dest, float value, size_t precision) noexcept {
+  assert_message(dest.data() != nullptr || dest.empty(), "ftoa destination must not be null with nonzero size");
+  if (dest.data() == nullptr || dest.empty())
+    return dest.data();
+
+  assert_message(precision >= 1 && precision <= maxSignificantDigits, "precision must be in [1, maxSignificantDigits]");
+  const size_t k = precision < 1 ? 1 : (precision > maxSignificantDigits ? maxSignificantDigits : precision);
+  formatFloatParts<ftoaFloatLimbs>(dest, decomposeFloat(value), static_cast<int>(k));
+  return dest.data();
+}
+
+constexpr char * ftoa(span<char> dest, double value, size_t precision) noexcept {
+  assert_message(dest.data() != nullptr || dest.empty(), "ftoa destination must not be null with nonzero size");
+  if (dest.data() == nullptr || dest.empty())
+    return dest.data();
+
+  assert_message(precision >= 1 && precision <= maxSignificantDigits, "precision must be in [1, maxSignificantDigits]");
+  const size_t k = precision < 1 ? 1 : (precision > maxSignificantDigits ? maxSignificantDigits : precision);
+  formatFloatParts<ftoaDoubleLimbs>(dest, decomposeDouble(value), static_cast<int>(k));
+  return dest.data();
 }
 
 } // namespace toy::detail
