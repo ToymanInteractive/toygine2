@@ -197,4 +197,26 @@ TEST_CASE("format/string_embedded_terminator") {
                 "a pointer argument stops at its embedded terminator");
 }
 
+// Calendar readings format through the public entry points, without manual field assembly.
+TEST_CASE("format/calendar_time_arguments") {
+  constexpr chrono::CalendarTime calendar{.year            = 2026,
+                                          .month           = 12,
+                                          .day             = 4,
+                                          .dayOfWeek       = 5,
+                                          .hour            = 13,
+                                          .minute          = 45,
+                                          .second          = 7,
+                                          .millisecond     = 123,
+                                          .tzOffsetMinutes = 180};
+
+  CHECK(format<64>("System clock: {} dow: {}", calendar, calendar.dayOfWeek)
+        == "System clock: 2026-12-04T13:45:07.123+03:00 dow: 5");
+  CHECK(vformat<64>(StringView{"{}"}, calendar) == "2026-12-04T13:45:07.123+03:00");
+
+  static_assert(format<64>("{}", calendar) == "2026-12-04T13:45:07.123+03:00",
+                "constexpr format renders a calendar reading");
+  static_assert(vformat<64>(StringView{"{}"}, calendar) == "2026-12-04T13:45:07.123+03:00",
+                "constexpr vformat renders a calendar reading");
+}
+
 } // namespace toy

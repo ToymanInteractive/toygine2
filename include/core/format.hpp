@@ -50,6 +50,12 @@ namespace toy {
   \c -NAN from the sign bit, and either zero as \c 0. The rendering is integer-only and deterministic across runs and
   targets.
 
+  A \ref toy::chrono::CalendarTime renders its fields as stored: \c YYYY-MM-DDTHH:MM:SS.mmm with the signed offset,
+  \c +00:00 for zero, at least four year digits with a minus sign for a negative year, two month, day, hour, minute,
+  and second digits, and three millisecond digits. A field wider than its minimum keeps every digit, and nothing is
+  validated or converted to UTC. \ref toy::chrono::CalendarTime::dayOfWeek does not render. A four-digit year gives
+  twenty-nine bytes.
+
   \tparam BufferSize Storage size of the returned FixedString; its capacity() is the output budget.
   \tparam Args       Argument types; each one packs through toy::detail::packArg().
 

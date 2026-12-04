@@ -151,6 +151,24 @@ template <typename SinkT>
 [[nodiscard]] constexpr size_t formatDoubleTo(SinkT & sink, double value) noexcept;
 
 /*!
+  \brief Writes a calendar reading as \c YYYY-MM-DDTHH:MM:SS.mmm with a signed offset through \a sink.
+
+  Fields render as stored: at least four year digits with a minus sign for a negative year, two month, day, hour,
+  minute, and second digits, three millisecond digits, and the offset as \c +HH:MM or \c -HH:MM, \c +00:00 for
+  zero. Nothing is validated or converted to UTC, and \ref toy::chrono::CalendarTime::dayOfWeek does not render.
+  A field wider than its minimum keeps every digit. A four-digit year gives twenty-nine bytes.
+
+  \tparam SinkT Sink type the helper writes through.
+
+  \param sink  Sink the reading goes to.
+  \param value Calendar reading to write.
+
+  \return Count of bytes handed to \a sink.
+*/
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatCalendarTimeTo(SinkT & sink, const chrono::CalendarTime & value) noexcept;
+
+/*!
   \brief Writes one packed argument through the formatter its tag selects.
 
   \tparam SinkT Sink type the rendered argument goes to.

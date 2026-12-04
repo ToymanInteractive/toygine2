@@ -341,4 +341,25 @@ TEST_CASE("detail/format_arg/packing/negative_probes") {
   static_assert(!CanPackArg<Truthy>, "a class converting to bool must not pack");
 }
 
+// A calendar reading packs every field into its own union slot under a dedicated tag; constexpr and runtime agree.
+TEST_CASE("detail/format_arg/packing/calendar_time_slot") {
+  constexpr chrono::CalendarTime calendar{.year            = 2026,
+                                          .month           = 12,
+                                          .day             = 4,
+                                          .hour            = 13,
+                                          .minute          = 45,
+                                          .second          = 7,
+                                          .millisecond     = 123,
+                                          .tzOffsetMinutes = 180};
+  const auto                     packed = detail::packArg(calendar);
+
+  CHECK(packed.type == detail::FormatArgType::calendarTimeValue);
+  CHECK(packed.calendarTime == calendar);
+
+  static_assert(detail::packArg(calendar).type == detail::FormatArgType::calendarTimeValue
+                  && detail::packArg(calendar).calendarTime == calendar,
+                "a calendar reading packs every field into its own slot");
+  static_assert(CanPackArg<chrono::CalendarTime>, "a calendar reading packs");
+}
+
 } // namespace toy

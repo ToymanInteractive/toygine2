@@ -36,27 +36,29 @@ namespace toy::detail {
 
   The packer selects the tag from the argument kind; every other member stays inactive. Integer arguments pack to the
   slot matching their sign and width, so distinct types can share a tag. An object pointer packs to its address, and
-  \ref toy::detail::FormatArgType::nullptrValue reads no union member.
+  \ref toy::detail::FormatArgType::nullptrValue reads no union member. A calendar reading carries a tag of its own
+  because it holds several fields.
 
   \sa \ref toy::detail::FormatArg
 */
 enum class FormatArgType : uint8_t {
-  none,         ///< The value carries nothing; the default state of an unpacked argument.
-  charValue,    ///< The \c character member holds a single byte.
-  boolValue,    ///< The \c boolean member holds a truth value.
-  int8Value,    ///< The \c int8 member holds an 8-bit signed integer.
-  int16Value,   ///< The \c int16 member holds a 16-bit signed integer.
-  int32Value,   ///< The \c int32 member holds a 32-bit signed integer.
-  int64Value,   ///< The \c int64 member holds a 64-bit signed integer.
-  uint8Value,   ///< The \c uint8 member holds an 8-bit unsigned integer.
-  uint16Value,  ///< The \c uint16 member holds a 16-bit unsigned integer.
-  uint32Value,  ///< The \c uint32 member holds a 32-bit unsigned integer.
-  uint64Value,  ///< The \c uint64 member holds a 64-bit unsigned integer.
-  stringValue,  ///< The \c string member holds a borrowed character range.
-  pointerValue, ///< The \c address member holds an object pointer address; zero for a null pointer.
-  nullptrValue, ///< The argument holds \c nullptr; no union member is read.
-  floatValue,   ///< The \c floatValue member holds a \c float.
-  doubleValue,  ///< The \c doubleValue member holds a \c double.
+  none,              ///< The value carries nothing; the default state of an unpacked argument.
+  charValue,         ///< The \c character member holds a single byte.
+  boolValue,         ///< The \c boolean member holds a truth value.
+  int8Value,         ///< The \c int8 member holds an 8-bit signed integer.
+  int16Value,        ///< The \c int16 member holds a 16-bit signed integer.
+  int32Value,        ///< The \c int32 member holds a 32-bit signed integer.
+  int64Value,        ///< The \c int64 member holds a 64-bit signed integer.
+  uint8Value,        ///< The \c uint8 member holds an 8-bit unsigned integer.
+  uint16Value,       ///< The \c uint16 member holds a 16-bit unsigned integer.
+  uint32Value,       ///< The \c uint32 member holds a 32-bit unsigned integer.
+  uint64Value,       ///< The \c uint64 member holds a 64-bit unsigned integer.
+  stringValue,       ///< The \c string member holds a borrowed character range.
+  pointerValue,      ///< The \c address member holds an object pointer address; zero for a null pointer.
+  nullptrValue,      ///< The argument holds \c nullptr; no union member is read.
+  floatValue,        ///< The \c floatValue member holds a \c float.
+  doubleValue,       ///< The \c doubleValue member holds a \c double.
+  calendarTimeValue, ///< The \c calendarTime member holds a broken-down calendar reading.
 };
 
 } // namespace toy::detail

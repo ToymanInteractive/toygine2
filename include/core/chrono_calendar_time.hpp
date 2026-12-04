@@ -73,8 +73,11 @@ namespace toy::chrono {
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
   \note A default-constructed value is all zeros, which is the base of the synthesis, not a valid calendar date.
+  \note toy::format() renders the fields as stored in the ISO 8601-like form \c YYYY-MM-DDTHH:MM:SS.mmm with the
+        signed offset; it neither validates the fields nor converts them to UTC.
 
   \sa \ref toy::chrono::SystemClock
+  \sa toy::format()
 */
 struct CalendarTime {
   /*!

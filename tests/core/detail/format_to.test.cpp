@@ -348,4 +348,69 @@ TEST_CASE("format_to/walk/returned_byte_count") {
   CHECK(recording.length == 6);
 }
 
+// A calendar reading renders as a local ISO 8601-like reading with a signed UTC offset.
+TEST_CASE("format_to/dispatch/calendar_time") {
+  constexpr chrono::CalendarTime calendar{.year            = 2026,
+                                          .month           = 12,
+                                          .day             = 4,
+                                          .dayOfWeek       = 5,
+                                          .hour            = 13,
+                                          .minute          = 45,
+                                          .second          = 7,
+                                          .millisecond     = 123,
+                                          .tzOffsetMinutes = 180};
+
+  CHECK(recorded("{}", detail::packArg(calendar)) == "2026-12-04T13:45:07.123+03:00");
+  CHECK(written("{}", detail::packArg(calendar)) == StringView{"2026-12-04T13:45:07.123+03:00"}.size());
+
+  static_assert(written("{}", detail::packArg(calendar)) == StringView{"2026-12-04T13:45:07.123+03:00"}.size(),
+                "a calendar reading renders through the walk");
+}
+
+// Every field pads with leading zeros to its minimum width, and a zero offset keeps its sign.
+TEST_CASE("format_to/dispatch/calendar_time_zero_padding") {
+  constexpr chrono::CalendarTime
+    narrow{.year = 7, .month = 1, .day = 2, .hour = 3, .minute = 4, .second = 5, .millisecond = 3};
+
+  CHECK(recorded("{}", detail::packArg(narrow)) == "0007-01-02T03:04:05.003+00:00");
+  CHECK(recorded("{}", detail::packArg(chrono::CalendarTime{})) == "0000-00-00T00:00:00.000+00:00");
+
+  static_assert(written("{}", detail::packArg(chrono::CalendarTime{}))
+                  == StringView{"0000-00-00T00:00:00.000+00:00"}.size(),
+                "zero fields render at their minimum widths");
+}
+
+// A negative year and a negative offset carry their sign without losing their magnitude, INT16_MIN included.
+TEST_CASE("format_to/dispatch/calendar_time_signs") {
+  constexpr chrono::CalendarTime negativeYear{.year = -1, .tzOffsetMinutes = -30};
+  constexpr chrono::CalendarTime widest{.year            = std::numeric_limits<int16_t>::min(),
+                                        .month           = 1,
+                                        .day             = 2,
+                                        .hour            = 3,
+                                        .minute          = 4,
+                                        .second          = 5,
+                                        .millisecond     = 6,
+                                        .tzOffsetMinutes = std::numeric_limits<int16_t>::min()};
+  constexpr chrono::CalendarTime negativeQuarter{.tzOffsetMinutes = -90};
+
+  CHECK(recorded("{}", detail::packArg(negativeYear)) == "-0001-00-00T00:00:00.000-00:30");
+  CHECK(recorded("{}", detail::packArg(widest)) == "-32768-01-02T03:04:05.006-546:08");
+  CHECK(recorded("{}", detail::packArg(negativeQuarter)) == "0000-00-00T00:00:00.000-01:30");
+}
+
+// A field wider than its minimum width keeps every digit.
+TEST_CASE("format_to/dispatch/calendar_time_wide_fields") {
+  constexpr chrono::CalendarTime wide{.year            = 32767,
+                                      .month           = 255,
+                                      .day             = 255,
+                                      .hour            = 255,
+                                      .minute          = 255,
+                                      .second          = 255,
+                                      .millisecond     = 65535,
+                                      .tzOffsetMinutes = 32767};
+
+  CHECK(recorded("{}", detail::packArg(wide)) == "32767-255-255T255:255:255.65535+546:07");
+  CHECK(written("{}", detail::packArg(wide)) == StringView{"32767-255-255T255:255:255.65535+546:07"}.size());
+}
+
 } // namespace toy

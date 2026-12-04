@@ -104,6 +104,8 @@ using std::bit_cast;
 
 //--------------------------------------------------------------------------------------------------------------------
 
+using std::abs;
+
 /// Container that encapsulates a fixed-size array: https://cppreference.com/cpp/container/array
 using std::array;
 
