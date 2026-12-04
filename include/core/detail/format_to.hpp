@@ -130,7 +130,7 @@ template <typename SinkT>
 
   \return Count of bytes handed to \a sink.
 
-  \sa formatDoubleTo()
+  \sa toy::detail::formatDoubleTo()
 */
 template <typename SinkT>
 [[nodiscard]] constexpr size_t formatFloatTo(SinkT & sink, float value) noexcept;
@@ -145,7 +145,7 @@ template <typename SinkT>
 
   \return Count of bytes handed to \a sink.
 
-  \sa formatFloatTo()
+  \sa toy::detail::formatFloatTo()
 */
 template <typename SinkT>
 [[nodiscard]] constexpr size_t formatDoubleTo(SinkT & sink, double value) noexcept;
