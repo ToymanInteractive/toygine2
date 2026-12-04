@@ -21,9 +21,9 @@
   \file   console_sample_app.cpp
   \brief  Console sample: hello world and a chrono demo.
 
-  The ConsoleApplication branch prints the greeting and version, reads toy::chrono::SystemClock and
-  toy::chrono::SteadyClock, and renders dynamic lines through toy::format(). The Mega Drive target keeps a raw
-  _EntryPoint.
+  The ConsoleApplication branch prints the greeting and version, reads toy::chrono::SystemClock,
+  toy::chrono::SteadyClock, and toy::chrono::Timestamp, then renders dynamic lines through toy::format(). The Mega
+  Drive target keeps a raw _EntryPoint.
 */
 
 #include "toygine.hpp"
@@ -81,17 +81,14 @@ bool ConsoleSampleApp::runInternal() noexcept {
   if (pid() != 0)
     writeOutputLine(toy::format<64>("System pid: {}", pid()));
 
-  const auto calendar        = toy::chrono::SystemClock::now();
-  const int  timezoneOffset  = calendar.tzOffsetMinutes;
-  const char timezoneSign    = timezoneOffset < 0 ? '-' : '+';
-  const int  timezoneMinutes = timezoneOffset < 0 ? -timezoneOffset : timezoneOffset;
-  writeOutputLine(toy::format<128>("System clock: {}-{}-{} {}:{}:{}.{} dow: {} tz: utc{}{} min", calendar.year,
-                                   calendar.month, calendar.day, calendar.hour, calendar.minute, calendar.second,
-                                   calendar.millisecond, calendar.dayOfWeek, timezoneSign, timezoneMinutes));
+  const auto calendar = toy::chrono::SystemClock::now();
+  writeOutputLine(toy::format<128>("System clock: {} dow: {}", calendar, calendar.dayOfWeek));
+  writeOutputLine(toy::format<64>("Timestamp: {}", toy::chrono::Timestamp::now()));
 
   writeOutputLine(toy::format<64>("Steady clock frequency: {} Hz", toy::chrono::SteadyClock::frequency()));
   writeOutputLine(toy::format<64>("Steady clock ticks: {}", toy::chrono::SteadyClock::nowTicks()));
-  writeOutputLine(toy::format<64>("Steady clock elapsed: {} ns", watch.elapsed().count()));
+  const auto elapsed = toy::chrono::duration_cast<toy::chrono::microseconds>(watch.elapsed());
+  writeOutputLine(toy::format<64>("Steady clock elapsed: {} us", elapsed.count()));
 
   writeOutputLine(toy::StringView{""});
   writeErrorLine(toy::StringView("!!!Error message demo:: this is not an error!!!"));
