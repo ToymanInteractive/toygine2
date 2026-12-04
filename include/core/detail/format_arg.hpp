@@ -106,6 +106,12 @@ struct FormatArg {
     /// A 64-bit unsigned integer.
     uint64_t uint64;
 
+    /// A single-precision floating-point value.
+    float floatValue;
+
+    /// A double-precision floating-point value.
+    double doubleValue;
+
     /// A borrowed character range.
     StringView string;
 
@@ -228,6 +234,27 @@ constexpr FormatArg packArg(unsigned long value) noexcept;
 constexpr FormatArg packArg(unsigned long long value) noexcept;
 
 /*!
+  \brief Packs a \c float to its own slot.
+
+  The value packs without widening: \c float and \c double keep separate slots, so each renders at its own default
+  precision.
+
+  \param value Value to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::floatValue.
+*/
+constexpr FormatArg packArg(float value) noexcept;
+
+/*!
+  \brief Packs a \c double to its own slot.
+
+  \param value Value to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::doubleValue.
+*/
+constexpr FormatArg packArg(double value) noexcept;
+
+/*!
   \brief Packs a C string to the string slot.
 
   The length is the scan to the terminator, so a terminator among the characters ends the range there.
@@ -285,7 +312,7 @@ constexpr FormatArg packArg(std::nullptr_t value) noexcept;
 /*!
   \brief Deleted: any argument type the packers do not serve.
 
-  A function pointer, a pointer to member, a floating-point type, or a class converting to \c bool stops at the call
+  A function pointer, a pointer to member, or a class converting to \c bool stops at the call
   site; the packed types are unaffected.
 
   \tparam T Type of the rejected argument.

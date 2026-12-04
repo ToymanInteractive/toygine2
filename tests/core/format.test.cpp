@@ -109,6 +109,33 @@ TEST_CASE("format/integer_boundaries") {
                 "INT64_MIN renders exactly");
 }
 
+// Floats and doubles render in the ftoa form at the default precision of their own type.
+TEST_CASE("format/floating_point_arguments") {
+  CHECK(format<8>("{}", 1.5F) == "1.5");
+  CHECK(format<8>("{}", 0.1F) == "0.1"); // seven significant digits plus stripping, no double tail
+  CHECK(format<8>("{}", 0.3F) == "0.3");
+  CHECK(format<32>("{}", 3.141592653589793) == "3.14159265358979"); // fifteen digits, not float-narrowed
+  CHECK(format<16>("{}-{}", 1.5F, -2.5) == "1.5--2.5");
+  CHECK(vformat<8>(StringView{"{}"}, 2.5) == "2.5");
+
+  CHECK(format<8>("{}", std::numeric_limits<float>::infinity()) == "+INF");
+  CHECK(format<8>("{}", -std::numeric_limits<float>::infinity()) == "-INF");
+  CHECK(format<8>("{}", std::numeric_limits<double>::quiet_NaN()) == "+NAN");
+  CHECK(format<8>("{}", -std::numeric_limits<double>::quiet_NaN()) == "-NAN");
+  CHECK(format<8>("{}", -0.0) == "0");
+
+  // The notation switches when the decimal exponent magnitude reaches the precision.
+  CHECK(format<16>("{}", 1e20F) == "1e+20");
+  CHECK(format<16>("{}", 1e-7F) == "1e-7");
+  CHECK(format<24>("{}", std::numeric_limits<float>::max()) == "3.402823e+38");
+  CHECK(format<24>("{}", std::numeric_limits<float>::denorm_min()) == "1.401298e-45");
+
+  static_assert(format<8>("{}", 1.5F) == "1.5", "constexpr format renders the float argument");
+  static_assert(format<32>("{}", 3.141592653589793) == "3.14159265358979", "constexpr format renders the double");
+  static_assert(format<8>("{}", -0.0) == "0", "a negative zero renders unsigned");
+  static_assert(format<16>("{}", 1e20F) == "1e+20", "e-notation switches at the precision magnitude");
+}
+
 // String arguments render their characters; the pack borrows the bytes.
 TEST_CASE("format/string_arguments") {
   CHECK(format<24>("hi {}", "there") == "hi there");

@@ -121,6 +121,36 @@ template <typename SinkT>
 [[nodiscard]] constexpr size_t formatPointerTo(SinkT & sink, uintptr_t address) noexcept;
 
 /*!
+  \brief Writes a \c float through the sink in the ftoa form at the default precision.
+
+  \tparam SinkT Sink type the helper writes through.
+
+  \param sink  Sink the digits go to.
+  \param value Value to write.
+
+  \return Count of bytes handed to \a sink.
+
+  \sa toy::detail::formatDoubleTo()
+*/
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatFloatTo(SinkT & sink, float value) noexcept;
+
+/*!
+  \brief Writes a \c double through the sink in the ftoa form at the default precision.
+
+  \tparam SinkT Sink type the helper writes through.
+
+  \param sink  Sink the digits go to.
+  \param value Value to write.
+
+  \return Count of bytes handed to \a sink.
+
+  \sa toy::detail::formatFloatTo()
+*/
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatDoubleTo(SinkT & sink, double value) noexcept;
+
+/*!
   \brief Writes one packed argument through the formatter its tag selects.
 
   \tparam SinkT Sink type the rendered argument goes to.

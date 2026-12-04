@@ -199,6 +199,27 @@ TEST_CASE("detail/format_arg/packing/integer_slots") {
   // static_assert(CanPackArg<int>, "an int packs to the slot of its own width");
 }
 
+// Floats pack to their own slots without widening: a float stays a float, a double stays a double.
+TEST_CASE("detail/format_arg/packing/floating_point_slots") {
+  CHECK(detail::packArg(1.5F).type == detail::FormatArgType::floatValue);
+  CHECK(detail::packArg(1.5F).floatValue == 1.5F);
+  CHECK(detail::packArg(-2.5F).floatValue == -2.5F);
+  CHECK(detail::packArg(0.25).type == detail::FormatArgType::doubleValue);
+  CHECK(detail::packArg(0.25).doubleValue == 0.25);
+  CHECK(detail::packArg(-7.5).doubleValue == -7.5);
+
+  static_assert(detail::packArg(1.5F).type == detail::FormatArgType::floatValue
+                  && detail::packArg(1.5F).floatValue == 1.5F,
+                "a float packs to its own slot without widening");
+  static_assert(detail::packArg(-2.5F).floatValue == -2.5F, "a negative float keeps its sign");
+  static_assert(detail::packArg(0.25).type == detail::FormatArgType::doubleValue
+                  && detail::packArg(0.25).doubleValue == 0.25,
+                "a double packs to its own slot");
+  static_assert(detail::packArg(-7.5).doubleValue == -7.5, "a negative double keeps its sign");
+  static_assert(CanPackArg<float>, "a float packs to its own slot");
+  static_assert(CanPackArg<double>, "a double packs to its own slot");
+}
+
 // Standard integer aliases pack to the slot matching their signedness and width.
 TEST_CASE("detail/format_arg/packing/standard_integer_aliases") {
   static_assert(sizeof(std::intmax_t) == sizeof(int64_t), "intmax_t must match the 64-bit slot");
@@ -312,8 +333,7 @@ TEST_CASE("detail/format_arg/packing/nullptr_slots") {
 // Every type outside the pack surface fails to pack.
 TEST_CASE("detail/format_arg/packing/negative_probes") {
   static_assert(!CanPackArg<Unpackable>, "a type no packer serves must fail the concept");
-  static_assert(!CanPackArg<float>, "floating-point values pack nowhere");
-  static_assert(!CanPackArg<double>, "floating-point values pack nowhere");
+  static_assert(!CanPackArg<long double>, "long double packs nowhere");
   static_assert(!CanPackArg<Level>, "an enumeration packs through std::to_underlying at the call site");
   static_assert(!CanPackArg<void (*)()>, "a function pointer must not pack");
   static_assert(!CanPackArg<int Unpackable::*>, "a pointer to member data must not pack as its implicit bool");

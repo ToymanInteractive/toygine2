@@ -85,6 +85,32 @@ template <typename SinkT>
 }
 
 template <typename SinkT>
+[[nodiscard]] constexpr size_t formatFloatTo(SinkT & sink, float value) noexcept {
+  // The widest form is 2k+1 bytes at k digits: a sign, a zero, a point, k-2 leading zeros, and k digits.
+  // The extra buffer byte is headroom.
+  char         buffer[2 * maxSignificantDigits + 2];
+  char * const first = ftoa(span<char>{buffer}, value);
+  const auto   count = static_cast<size_t>(buffer + sizeof(buffer) - first);
+
+  sink.write(span<const char>{first, count});
+
+  return count;
+}
+
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatDoubleTo(SinkT & sink, double value) noexcept {
+  // The widest form is 2k+1 bytes at k digits: a sign, a zero, a point, k-2 leading zeros, and k digits.
+  // The extra buffer byte is headroom.
+  char         buffer[2 * maxSignificantDigits + 2];
+  char * const first = ftoa(span<char>{buffer}, value);
+  const auto   count = static_cast<size_t>(buffer + sizeof(buffer) - first);
+
+  sink.write(span<const char>{first, count});
+
+  return count;
+}
+
+template <typename SinkT>
 [[nodiscard]] constexpr size_t dispatchArgument(SinkT & sink, const FormatArg & arg) noexcept {
   switch (arg.type) {
     case FormatArgType::charValue:
@@ -111,6 +137,10 @@ template <typename SinkT>
       return formatStringTo(sink, arg.string);
     case FormatArgType::pointerValue:
       return formatPointerTo(sink, arg.address);
+    case FormatArgType::floatValue:
+      return formatFloatTo(sink, arg.floatValue);
+    case FormatArgType::doubleValue:
+      return formatDoubleTo(sink, arg.doubleValue);
     case FormatArgType::nullptrValue:
       return formatStringTo(sink, StringView{"nullptr"});
     case FormatArgType::none:

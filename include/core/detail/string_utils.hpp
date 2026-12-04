@@ -555,10 +555,12 @@ template <std::unsigned_integral T>
 inline constexpr size_t maxSignificantDigits = 17;
 
 /*!
-  \brief Converts \a value to a correctly rounded, null-terminated decimal C string in \a dest.
+  \brief Converts \a value to a correctly rounded decimal string in \a dest, right-aligned against the buffer's
+         last byte.
 
   Integer-only conversion that works in a constant expression. It allocates nothing, calls neither libc nor
   std::to_chars, and never narrows a \c double to \c float. Output is deterministic across runs and targets.
+  No terminator is written: the text ends at the buffer's last byte.
 
   A minus sign appears only for negative values, and positive finite values carry no sign. A plus sign appears in
   \c +INF, \c +NAN, and a positive exponent. Both zeros print \c "0", infinities print \c +INF or \c -INF, and NaNs
@@ -566,46 +568,52 @@ inline constexpr size_t maxSignificantDigits = 17;
   used when the decimal exponent magnitude reaches \a precision. Trailing zeros are stripped. The value is rounded
   to \a precision significant digits, half up on the magnitude, including exact ties. Subnormals are converted.
 
-  \param dest      Buffer receiving the output; the write is bounded and truncates silently, and an empty buffer is
-                   a no-op.
+  \param dest      Buffer that receives the string; its size is the capacity, terminator not included.
   \param value     Value to convert.
   \param precision Significant digits to round to; default \c 7.
 
-  \return Pointer to \a dest's data; nothing is written when \a dest is empty or null.
+  \return Pointer to the string's first character, a position in \a dest at or after its data; \a dest.data()
+          when \a dest holds no bytes. The string ends at dest.data() + dest.size(), so its length is that address
+          minus the returned pointer.
 
   \pre \a dest has non-null data or is empty, checked by assert_message in debug builds.
   \pre \a precision is in [1, \ref toy::detail::maxSignificantDigits], checked by assert_message in debug builds;
        a shipping build clamps it to that range.
 
-  \post \a dest holds a NUL-terminated string when non-empty, and truncation is silent. An empty \a dest is
-        untouched.
+  \post The last byte of a non-empty \a dest holds the string's last character.
 
-  \note Left-aligned and NUL-terminated, unlike the no-terminator right-aligned output of toy::detail::itoa and
-  toy::detail::utoa.
+  \note Right-aligned without a terminator, like the output of toy::detail::itoa and toy::detail::utoa.
+
+  \warning A window narrower than the value keeps its right-most characters, which drops the sign or the leading
+           digits.
 
   \sa toy::detail::maxSignificantDigits, toy::detail::itoa(toy::span<char>, T)
 */
 [[nodiscard]] constexpr char * ftoa(span<char> dest, float value, size_t precision = 7) noexcept;
 
 /*!
-  \brief Converts \a value to a correctly rounded, null-terminated decimal C string in \a dest.
+  \brief Converts \a value to a correctly rounded decimal string in \a dest, right-aligned against the buffer's
+         last byte.
 
   Exact integer-only conversion of a \c double with no narrowing to \c float. In every other respect it matches
   toy::detail::ftoa(span<char>, float, size_t).
 
-  \param dest      Buffer receiving the output; the write is bounded and truncates silently, and an empty buffer is
-                   a no-op.
+  \param dest      Buffer that receives the string; its size is the capacity, terminator not included.
   \param value     Value to convert.
   \param precision Significant digits to round to; default \c 15.
 
-  \return Pointer to \a dest's data; nothing is written when \a dest is empty or null.
+  \return Pointer to the string's first character, a position in \a dest at or after its data; \a dest.data()
+          when \a dest holds no bytes. The string ends at dest.data() + dest.size(), so its length is that address
+          minus the returned pointer.
 
   \pre \a dest has non-null data or is empty, checked by assert_message in debug builds.
   \pre \a precision is in [1, \ref toy::detail::maxSignificantDigits], checked by assert_message in debug builds;
        a shipping build clamps it to that range.
 
-  \post \a dest holds a NUL-terminated string when non-empty, and truncation is silent. An empty \a dest is
-        untouched.
+  \post The last byte of a non-empty \a dest holds the string's last character.
+
+  \warning A window narrower than the value keeps its right-most characters, which drops the sign or the leading
+           digits.
 
   \sa toy::detail::maxSignificantDigits
 */
