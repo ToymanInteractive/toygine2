@@ -110,6 +110,105 @@ template <typename SinkT>
   return count;
 }
 
+/*!
+  \brief Writes \a value in decimal through \a sink, padded with leading zeros to at least \a width digits.
+
+  \tparam SinkT Sink type the helper writes through.
+  \tparam T     Unsigned integer type the value renders on.
+
+  \param sink  Sink the digits go to.
+  \param value Value to write.
+  \param width Minimum digit count.
+
+  \return Count of bytes handed to \a sink.
+
+  \note A value wider than \a width keeps every digit.
+*/
+template <typename SinkT, std::unsigned_integral T>
+[[nodiscard]] constexpr size_t formatPaddedUIntTo(SinkT & sink, T value, size_t width) noexcept {
+  char buffer[std::numeric_limits<T>::digits10 + 1];
+
+  char * const first  = utoa(span<char>{buffer}, value);
+  const auto   digits = static_cast<size_t>(buffer + sizeof(buffer) - first);
+  const size_t zeros  = width > digits ? width - digits : 0;
+
+  for (size_t index = 0; index < zeros; ++index)
+    sink.put('0');
+
+  sink.write(span<const char>{first, digits});
+
+  return zeros + digits;
+}
+
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatCalendarTimeTo(SinkT & sink, const chrono::CalendarTime & value) noexcept {
+  size_t written = 0;
+
+  const auto year = static_cast<int32_t>(value.year);
+  if (year < 0) {
+    sink.put('-');
+    ++written;
+  }
+  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(year < 0 ? -year : year), 4);
+  sink.put('-');
+  ++written;
+  written += formatPaddedUIntTo(sink, value.month, 2);
+  sink.put('-');
+  ++written;
+  written += formatPaddedUIntTo(sink, value.day, 2);
+  sink.put('T');
+  ++written;
+  written += formatPaddedUIntTo(sink, value.hour, 2);
+  sink.put(':');
+  ++written;
+  written += formatPaddedUIntTo(sink, value.minute, 2);
+  sink.put(':');
+  ++written;
+  written += formatPaddedUIntTo(sink, value.second, 2);
+  sink.put('.');
+  ++written;
+  written += formatPaddedUIntTo(sink, value.millisecond, 3);
+
+  const auto offset    = static_cast<int32_t>(value.tzOffsetMinutes);
+  const auto magnitude = static_cast<uint16_t>(offset < 0 ? -offset : offset);
+  sink.put(offset < 0 ? '-' : '+');
+  ++written;
+  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(magnitude / 60), 2);
+  sink.put(':');
+  ++written;
+  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(magnitude % 60), 2);
+
+  return written;
+}
+
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatTimestampTo(SinkT & sink, int64_t milliseconds) noexcept {
+  assert_message(milliseconds >= 0, "a timestamp must not be negative");
+
+  const auto count        = static_cast<uint64_t>(milliseconds);
+  const auto totalSeconds = count / 1000;
+  const auto hours        = totalSeconds / 3600;
+  const auto withinHour   = static_cast<uint32_t>(totalSeconds - hours * 3600);
+
+  size_t written = 0;
+  if (hours > 0) {
+    written += formatPaddedUIntTo(sink, hours, 2);
+    sink.put(':');
+    ++written;
+  }
+  if (hours > 0 || withinHour >= 60) {
+    written += formatPaddedUIntTo(sink, static_cast<uint16_t>(withinHour / 60), 2);
+    sink.put(':');
+    ++written;
+  }
+  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(withinHour % 60), 2);
+  sink.put('.');
+  ++written;
+  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(count - totalSeconds * 1000), 3);
+
+  return written;
+}
+
 template <typename SinkT>
 [[nodiscard]] constexpr size_t dispatchArgument(SinkT & sink, const FormatArg & arg) noexcept {
   switch (arg.type) {
@@ -141,6 +240,10 @@ template <typename SinkT>
       return formatFloatTo(sink, arg.floatValue);
     case FormatArgType::doubleValue:
       return formatDoubleTo(sink, arg.doubleValue);
+    case FormatArgType::calendarTimeValue:
+      return formatCalendarTimeTo(sink, arg.calendarTime);
+    case FormatArgType::timestampValue:
+      return formatTimestampTo(sink, arg.int64);
     case FormatArgType::nullptrValue:
       return formatStringTo(sink, StringView{"nullptr"});
     case FormatArgType::none:

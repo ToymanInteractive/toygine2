@@ -151,6 +151,44 @@ template <typename SinkT>
 [[nodiscard]] constexpr size_t formatDoubleTo(SinkT & sink, double value) noexcept;
 
 /*!
+  \brief Writes a calendar reading as \c YYYY-MM-DDTHH:MM:SS.mmm with a signed offset through \a sink.
+
+  Fields render as stored: at least four year digits with a minus sign for a negative year, two month, day, hour,
+  minute, and second digits, three millisecond digits, and the offset as \c +HH:MM or \c -HH:MM, \c +00:00 for
+  zero. Nothing is validated or converted to UTC, and \ref toy::chrono::CalendarTime::dayOfWeek does not render.
+  A field wider than its minimum keeps every digit. A four-digit year gives twenty-nine bytes.
+
+  \tparam SinkT Sink type the helper writes through.
+
+  \param sink  Sink the reading goes to.
+  \param value Calendar reading to write.
+
+  \return Count of bytes handed to \a sink.
+*/
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatCalendarTimeTo(SinkT & sink, const chrono::CalendarTime & value) noexcept;
+
+/*!
+  \brief Writes elapsed milliseconds as \c HH:MM:SS.mmm, \c MM:SS.mmm, or \c SS.mmm through \a sink.
+
+  The output starts with the first non-zero part among the hours and the minutes: the leading zero hours and
+  minutes drop. The seconds and milliseconds always render, a zero part inside the output stays, a part wider
+  than its minimum keeps every digit, and hours do not wrap at a day.
+
+  \tparam SinkT Sink type the helper writes through.
+
+  \param sink         Sink the elapsed time goes to.
+  \param milliseconds Milliseconds elapsed, from toy::chrono::Timestamp::milliseconds().
+
+  \return Count of bytes handed to \a sink.
+
+  \pre \a milliseconds is non-negative, checked by assert_message in debug builds; a shipping build renders the
+       count converted to \c uint64_t.
+*/
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatTimestampTo(SinkT & sink, int64_t milliseconds) noexcept;
+
+/*!
   \brief Writes one packed argument through the formatter its tag selects.
 
   \tparam SinkT Sink type the rendered argument goes to.

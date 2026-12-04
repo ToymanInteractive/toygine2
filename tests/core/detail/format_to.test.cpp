@@ -95,6 +95,11 @@ FixedString<64> pointerText(uintptr_t address) noexcept {
   return text;
 }
 
+// Builds the argument a Timestamp packs to, so a case can name a nonzero count the public type keeps private.
+constexpr detail::FormatArg stampArg(int64_t milliseconds) noexcept {
+  return detail::FormatArg{.int64 = milliseconds, .type = detail::FormatArgType::timestampValue};
+}
+
 } // namespace
 
 // Literal text passes through unchanged, and an empty pattern writes nothing.
@@ -346,6 +351,146 @@ TEST_CASE("format_to/walk/returned_byte_count") {
 
   CHECK(writtenBytes == recording.length);
   CHECK(recording.length == 6);
+}
+
+// A calendar reading renders as a local ISO 8601-like reading with a signed UTC offset.
+TEST_CASE("format_to/dispatch/calendar_time") {
+  constexpr chrono::CalendarTime calendar{.year            = 2026,
+                                          .month           = 12,
+                                          .day             = 4,
+                                          .dayOfWeek       = 5,
+                                          .hour            = 13,
+                                          .minute          = 45,
+                                          .second          = 7,
+                                          .millisecond     = 123,
+                                          .tzOffsetMinutes = 180};
+
+  CHECK(recorded("{}", detail::packArg(calendar)) == "2026-12-04T13:45:07.123+03:00");
+  CHECK(written("{}", detail::packArg(calendar)) == StringView{"2026-12-04T13:45:07.123+03:00"}.size());
+
+  static_assert(written("{}", detail::packArg(calendar)) == StringView{"2026-12-04T13:45:07.123+03:00"}.size(),
+                "a calendar reading renders through the walk");
+}
+
+// Every field pads with leading zeros to its minimum width, and a zero offset keeps its sign.
+TEST_CASE("format_to/dispatch/calendar_time_zero_padding") {
+  constexpr chrono::CalendarTime
+    narrow{.year = 7, .month = 1, .day = 2, .hour = 3, .minute = 4, .second = 5, .millisecond = 3};
+
+  CHECK(recorded("{}", detail::packArg(narrow)) == "0007-01-02T03:04:05.003+00:00");
+  CHECK(recorded("{}", detail::packArg(chrono::CalendarTime{})) == "0000-00-00T00:00:00.000+00:00");
+
+  static_assert(written("{}", detail::packArg(chrono::CalendarTime{}))
+                  == StringView{"0000-00-00T00:00:00.000+00:00"}.size(),
+                "zero fields render at their minimum widths");
+}
+
+// A negative year and a negative offset carry their sign without losing their magnitude, INT16_MIN included.
+TEST_CASE("format_to/dispatch/calendar_time_signs") {
+  constexpr chrono::CalendarTime negativeYear{.year = -1, .tzOffsetMinutes = -30};
+  constexpr chrono::CalendarTime widest{.year            = std::numeric_limits<int16_t>::min(),
+                                        .month           = 1,
+                                        .day             = 2,
+                                        .hour            = 3,
+                                        .minute          = 4,
+                                        .second          = 5,
+                                        .millisecond     = 6,
+                                        .tzOffsetMinutes = std::numeric_limits<int16_t>::min()};
+  constexpr chrono::CalendarTime negativeQuarter{.tzOffsetMinutes = -90};
+
+  CHECK(recorded("{}", detail::packArg(negativeYear)) == "-0001-00-00T00:00:00.000-00:30");
+  CHECK(recorded("{}", detail::packArg(widest)) == "-32768-01-02T03:04:05.006-546:08");
+  CHECK(recorded("{}", detail::packArg(negativeQuarter)) == "0000-00-00T00:00:00.000-01:30");
+  CHECK(written("{}", detail::packArg(negativeYear)) == StringView{"-0001-00-00T00:00:00.000-00:30"}.size());
+  CHECK(written("{}", detail::packArg(widest)) == StringView{"-32768-01-02T03:04:05.006-546:08"}.size());
+  CHECK(written("{}", detail::packArg(negativeQuarter)) == StringView{"0000-00-00T00:00:00.000-01:30"}.size());
+
+  static_assert(written("{}", detail::packArg(negativeYear)) == StringView{"-0001-00-00T00:00:00.000-00:30"}.size()
+                  && written("{}", detail::packArg(widest)) == StringView{"-32768-01-02T03:04:05.006-546:08"}.size()
+                  && written("{}", detail::packArg(negativeQuarter))
+                       == StringView{"0000-00-00T00:00:00.000-01:30"}.size(),
+                "a negative year and offset render in a constant expression");
+}
+
+// A field wider than its minimum width keeps every digit.
+TEST_CASE("format_to/dispatch/calendar_time_wide_fields") {
+  constexpr chrono::CalendarTime wide{.year            = 32767,
+                                      .month           = 255,
+                                      .day             = 255,
+                                      .hour            = 255,
+                                      .minute          = 255,
+                                      .second          = 255,
+                                      .millisecond     = 65535,
+                                      .tzOffsetMinutes = 32767};
+  constexpr chrono::CalendarTime widest{.year            = std::numeric_limits<int16_t>::min(),
+                                        .month           = 255,
+                                        .day             = 255,
+                                        .hour            = 255,
+                                        .minute          = 255,
+                                        .second          = 255,
+                                        .millisecond     = 65535,
+                                        .tzOffsetMinutes = std::numeric_limits<int16_t>::min()};
+
+  CHECK(recorded("{}", detail::packArg(wide)) == "32767-255-255T255:255:255.65535+546:07");
+  CHECK(recorded("{}", detail::packArg(widest)) == "-32768-255-255T255:255:255.65535-546:08");
+  CHECK(written("{}", detail::packArg(wide)) == StringView{"32767-255-255T255:255:255.65535+546:07"}.size());
+  CHECK(written("{}", detail::packArg(widest)) == StringView{"-32768-255-255T255:255:255.65535-546:08"}.size());
+
+  static_assert(written("{}", detail::packArg(widest)) == StringView{"-32768-255-255T255:255:255.65535-546:08"}.size(),
+                "the widest reading of thirty-nine bytes renders in a constant expression");
+}
+
+// A stamp renders elapsed time in one of three forms, dropping leading zero hours and minutes.
+TEST_CASE("format_to/dispatch/timestamp_forms") {
+  CHECK(recorded("{}", stampArg(3'723'004)) == "01:02:03.004");
+  CHECK(recorded("{}", stampArg(123'004)) == "02:03.004");
+  CHECK(recorded("{}", stampArg(3'004)) == "03.004");
+  CHECK(recorded("{}", stampArg(4)) == "00.004");
+  CHECK(recorded("{}", stampArg(0)) == "00.000");
+  CHECK(recorded("{}", stampArg(90'000'000)) == "25:00:00.000");
+  CHECK(recorded("{}", stampArg(360'000'000)) == "100:00:00.000");
+  // The same count under the integer tag renders as the integer, so the stamp keeps its own tag.
+  CHECK(recorded("{}", detail::packArg(int64_t{3'723'004})) == "3723004");
+
+  CHECK(written("{}", stampArg(3'723'004)) == StringView{"01:02:03.004"}.size());
+  CHECK(written("{}", stampArg(123'004)) == StringView{"02:03.004"}.size());
+
+  static_assert(written("{}", stampArg(3'723'004)) == StringView{"01:02:03.004"}.size()
+                  && written("{}", stampArg(123'004)) == StringView{"02:03.004"}.size(),
+                "the hour and the minute forms render in a constant expression");
+}
+
+// The first nonzero part of hours and minutes selects the form; seconds continue past a minute and hours past a day.
+TEST_CASE("format_to/dispatch/timestamp_boundaries") {
+  CHECK(recorded("{}", stampArg(999)) == "00.999");
+  CHECK(recorded("{}", stampArg(1'000)) == "01.000");
+  CHECK(recorded("{}", stampArg(59'999)) == "59.999");
+  CHECK(recorded("{}", stampArg(60'000)) == "01:00.000");
+  CHECK(recorded("{}", stampArg(3'599'999)) == "59:59.999");
+  CHECK(recorded("{}", stampArg(3'600'000)) == "01:00:00.000");
+  // Zero parts inside the output stay.
+  CHECK(recorded("{}", stampArg(3'605'123)) == "01:00:05.123");
+  CHECK(written("{}", stampArg(59'999)) == StringView{"59.999"}.size());
+  CHECK(written("{}", stampArg(60'000)) == StringView{"01:00.000"}.size());
+  CHECK(written("{}", stampArg(3'599'999)) == StringView{"59:59.999"}.size());
+  CHECK(written("{}", stampArg(3'600'000)) == StringView{"01:00:00.000"}.size());
+
+  static_assert(written("{}", stampArg(59'999)) == StringView{"59.999"}.size()
+                  && written("{}", stampArg(60'000)) == StringView{"01:00.000"}.size()
+                  && written("{}", stampArg(3'599'999)) == StringView{"59:59.999"}.size()
+                  && written("{}", stampArg(3'600'000)) == StringView{"01:00:00.000"}.size(),
+                "the minute and the hour boundaries render in a constant expression");
+}
+
+// The largest count keeps every hour digit.
+TEST_CASE("format_to/dispatch/timestamp_wide_hours") {
+  constexpr int64_t maximum = std::numeric_limits<int64_t>::max();
+
+  CHECK(recorded("{}", stampArg(maximum)) == "2562047788015:12:55.807");
+  CHECK(written("{}", stampArg(maximum)) == StringView{"2562047788015:12:55.807"}.size());
+
+  static_assert(written("{}", stampArg(maximum)) == StringView{"2562047788015:12:55.807"}.size(),
+                "the largest stamp renders every hour digit");
 }
 
 } // namespace toy

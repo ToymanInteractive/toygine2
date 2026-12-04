@@ -22,13 +22,15 @@
   \brief  Type-erased format arguments and the packers that build them.
 
   Defines \ref toy::detail::FormatArg, one tagged value per packable argument, and the toy::detail::packArg() overloads
-  that pack a character, a truth value, an integer, a string, an object pointer, or \c nullptr. Callers use these to
-  assemble an argument pack before a format walk.
+  that pack a character, a truth value, an integer, a floating-point value, a string, an object pointer, \c nullptr,
+  a calendar reading, or a millisecond stamp. Callers use these to assemble an argument pack before a format walk.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_FORMAT_ARG_HPP_
 #define INCLUDE_CORE_DETAIL_FORMAT_ARG_HPP_
 
+#include "core/chrono_calendar_time.hpp"
+#include "core/chrono_timestamp.hpp"
 #include "core/string_view.hpp"
 #include "format_arg_type.hpp"
 
@@ -39,16 +41,17 @@ namespace toy::detail {
   \brief One format argument as a tag plus the scalar value the packer reduced it to.
 
   The toy::detail::packArg() overloads build the value at the call site; the tag names the union member that holds it.
-  \ref toy::detail::FormatArgType::nullptrValue reads no union member.
+  \ref toy::detail::FormatArgType::nullptrValue reads no union member. A millisecond stamp shares the \c int64 member
+  with a signed 64-bit integer; the tag tells them apart.
 
   \section format_arg_features Key Features
 
   * **Tagged value**: one \ref toy::detail::FormatArgType selects the union member that holds the value.
   * **Trivially copyable**: a tag and a plain scalar, so a pack copies by \c memcpy and rides the stack.
-  * **Fixed footprint**: the tag plus the widest union member; twenty-four bytes on a 64-bit target, ten to
-    sixteen on a 32-bit one by the alignment of 64-bit integers.
-  * **Constexpr support**: scalar values, strings, \c nullptr, and null pointers pack in a constant expression; a
-    non-null pointer address requires runtime evaluation.
+  * **Fixed footprint**: the tag plus the widest union member; twenty-four bytes on a 64-bit target, fourteen to
+    twenty-four on a 32-bit one by the alignment of 64-bit integers.
+  * **Constexpr support**: scalar values, calendar readings, millisecond stamps, strings, \c nullptr, and null pointers
+    pack in a constant expression; a non-null pointer address requires runtime evaluation.
 
   \section format_arg_usage Usage Example
 
@@ -63,8 +66,8 @@ namespace toy::detail {
   \section format_arg_performance Performance Characteristics
 
   * **Construction**: one tag store plus one scalar store, constant time.
-  * **Memory usage**: twenty-four bytes on a 64-bit target, ten to sixteen on a 32-bit one by the alignment of
-    64-bit integers.
+  * **Memory usage**: twenty-four bytes on a 64-bit target, fourteen to twenty-four on a 32-bit one by the alignment
+    of 64-bit integers.
 
   \section format_arg_safety Safety Guarantees
 
@@ -91,7 +94,7 @@ struct FormatArg {
     /// A 32-bit signed integer.
     int32_t int32;
 
-    /// A 64-bit signed integer.
+    /// A 64-bit signed integer or a millisecond stamp.
     int64_t int64;
 
     /// An 8-bit unsigned integer.
@@ -117,6 +120,9 @@ struct FormatArg {
 
     /// Object pointer address; zero for a null pointer.
     uintptr_t address;
+
+    /// A broken-down calendar reading.
+    chrono::CalendarTime calendarTime;
   };
 
   /// Which union member holds the packed value.
@@ -253,6 +259,24 @@ constexpr FormatArg packArg(float value) noexcept;
   \return The argument tagged \ref toy::detail::FormatArgType::doubleValue.
 */
 constexpr FormatArg packArg(double value) noexcept;
+
+/*!
+  \brief Packs a calendar reading to the calendar slot.
+
+  \param value Calendar reading to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::calendarTimeValue.
+*/
+constexpr FormatArg packArg(const chrono::CalendarTime & value) noexcept;
+
+/*!
+  \brief Packs a millisecond stamp to the signed 64-bit slot.
+
+  \param value Stamp to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::timestampValue.
+*/
+constexpr FormatArg packArg(const chrono::Timestamp & value) noexcept;
 
 /*!
   \brief Packs a C string to the string slot.
