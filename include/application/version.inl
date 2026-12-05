@@ -43,15 +43,16 @@ constexpr strong_ordering operator<=>(const Version & lhs, const Version & rhs) 
 }
 
 constexpr size_t formatCustom(detail::FormatContext sink, const Version & value) noexcept {
-  char buffer[3 * 10 + 2];
+  char   buffer[3 * 10 + 3];
+  char * anchor = buffer + 1;
 
-  char * first = detail::utoa(span<char>{buffer}, value.patch);
+  char * first = detail::utoa(span<char>{anchor, sizeof(buffer) - 1}, value.patch);
   *--first     = '.';
-  first        = detail::utoa(span<char>{buffer, static_cast<size_t>(first - buffer)}, value.minor);
+  first        = detail::utoa(span<char>{anchor, static_cast<size_t>(first - anchor)}, value.minor);
   *--first     = '.';
-  first        = detail::utoa(span<char>{buffer, static_cast<size_t>(first - buffer)}, value.major);
+  first        = detail::utoa(span<char>{anchor, static_cast<size_t>(first - anchor)}, value.major);
 
-  auto count = static_cast<size_t>(buffer + sizeof(buffer) - first);
+  auto count = static_cast<size_t>(anchor + sizeof(buffer) - 1 - first);
   sink.write(span<const char>{first, count});
 
   if (!value.revision.empty()) {
