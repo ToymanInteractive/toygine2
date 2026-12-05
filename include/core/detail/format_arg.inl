@@ -128,6 +128,31 @@ constexpr FormatArg packArg(const StringType & value) noexcept {
   return FormatArg{.string = StringView{value}, .type = FormatArgType::stringValue};
 }
 
+/*!
+  \brief Erased entry for a packed custom-formattable object.
+
+  Forwards to the formatCustom() overload the namespace of \a T provides; the object arrives as the address the packer
+  stored, and the call casts it back to \c const \a T.
+
+  \tparam T Packed type; satisfies \ref toy::CustomFormattable.
+
+  \param sink   Sink the rendering goes to.
+  \param object Address the packer stored; a \c const reference to a \a T.
+
+  \return Count of bytes handed to \a sink, as returned by formatCustom().
+
+  \pre \a object names a live object of type \a T for the duration of the call, as the packer's borrow guarantees.
+*/
+template <CustomFormattable T>
+constexpr size_t customThunk(FormatContext sink, const void * object) noexcept {
+  return formatCustom(sink, *static_cast<const T *>(object));
+}
+
+template <CustomFormattable T>
+constexpr FormatArg packArg(const T & value) noexcept {
+  return FormatArg{.custom = {&value, &customThunk<T>}, .type = FormatArgType::customValue};
+}
+
 template <typename T>
   requires(!std::is_function_v<T> && !std::is_same_v<T, const char>)
 constexpr FormatArg packArg(T * value) noexcept {

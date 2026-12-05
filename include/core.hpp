@@ -321,6 +321,7 @@ using std::strong_ordering;
 #include "core/chrono_system_clock.hpp"
 #include "core/chrono_timestamp.hpp"
 #include "core/format.hpp"
+#include "core/format_custom.hpp"
 #include "core/hashes.hpp"
 #include "core/log_isink.hpp"
 #include "core/log_level.hpp"

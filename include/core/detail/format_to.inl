@@ -238,6 +238,21 @@ template <typename SinkT>
 }
 
 template <typename SinkT>
+constexpr void sinkWriteThunk(void * context, span<const char> data) noexcept {
+  static_cast<SinkT *>(context)->write(data);
+}
+
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatCustomArgTo(SinkT & sink, const FormatArg & arg) noexcept {
+  assert_message(arg.type == FormatArgType::customValue, "the argument must carry a custom-formattable object");
+
+  if constexpr (std::is_same_v<SinkT, FormatContext>)
+    return arg.custom.write(sink, arg.custom.object);
+  else
+    return arg.custom.write(FormatContext{&sink, &sinkWriteThunk<SinkT>}, arg.custom.object);
+}
+
+template <typename SinkT>
 [[nodiscard]] constexpr size_t dispatchArgument(SinkT & sink, const FormatArg & arg) noexcept {
   switch (arg.type) {
     case FormatArgType::charValue:
@@ -272,6 +287,8 @@ template <typename SinkT>
       return formatCalendarTimeTo(sink, arg.calendarTime);
     case FormatArgType::timestampValue:
       return formatTimestampTo(sink, arg.int64);
+    case FormatArgType::customValue:
+      return formatCustomArgTo(sink, arg);
     case FormatArgType::nullptrValue:
       return formatStringTo(sink, StringView{"nullptr"});
     case FormatArgType::none:

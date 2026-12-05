@@ -30,6 +30,7 @@
 #define INCLUDE_CORE_DETAIL_FORMAT_TO_HPP_
 
 #include <limits>
+#include <type_traits>
 
 #include "core/detail/format_arg.hpp"
 #include "core/detail/format_context.hpp"
@@ -191,6 +192,38 @@ template <typename SinkT>
 */
 template <typename SinkT>
 [[nodiscard]] constexpr size_t formatTimestampTo(SinkT & sink, int64_t milliseconds) noexcept;
+
+/*!
+  \brief Forwards characters to the sink a \c void pointer names.
+
+  Matches \ref toy::detail::FormatContext::WriteFunction, so a custom formatter renders through a context built over
+  any sink the argument dispatch reaches.
+
+  \tparam SinkT Sink type the thunk forwards to.
+
+  \param context Address of the sink, stored as a \c void pointer.
+  \param data    Characters to forward.
+*/
+template <typename SinkT>
+constexpr void sinkWriteThunk(void * context, span<const char> data) noexcept;
+
+/*!
+  \brief Renders a packed custom-formattable object through the erased entry the argument stores.
+
+  A \ref toy::detail::FormatContext sink receives the call directly; any other sink is bridged through a context built
+  over toy::detail::sinkWriteThunk().
+
+  \tparam SinkT Sink type the rendered object goes to.
+
+  \param sink Sink the rendered object goes to.
+  \param arg  Packed argument tagged \ref toy::detail::FormatArgType::customValue.
+
+  \return Count of bytes handed to \a sink.
+
+  \pre \a arg is tagged \ref toy::detail::FormatArgType::customValue, checked by assert_message in debug builds.
+*/
+template <typename SinkT>
+[[nodiscard]] constexpr size_t formatCustomArgTo(SinkT & sink, const FormatArg & arg) noexcept;
 
 /*!
   \brief Writes one packed argument through the formatter its tag selects.

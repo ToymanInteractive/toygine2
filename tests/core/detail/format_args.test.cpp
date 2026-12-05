@@ -46,6 +46,55 @@ enum class Level : int {
   low,
 };
 
+// A custom-formattable test type; ADL finds its formatter in this unnamed namespace.
+struct Label {
+  const char * text;
+};
+
+constexpr size_t formatCustom(detail::FormatContext sink, const Label & value) noexcept {
+  size_t       count  = 0;
+  const char * cursor = value.text;
+  while (*cursor != '\0') {
+    sink.put(*cursor);
+    ++cursor;
+    ++count;
+  }
+  return count;
+}
+
+// Satisfies StringLike only; packs to the string slot.
+struct OnlyStringLike {
+  constexpr const char * c_str() const noexcept {
+    return "ab";
+  }
+  constexpr size_t size() const noexcept {
+    return 2;
+  }
+};
+
+// Satisfies both StringLike and CustomFormattable; packing it must stay ambiguous.
+struct Ambiguous {
+  constexpr const char * c_str() const noexcept {
+    return "ab";
+  }
+  constexpr size_t size() const noexcept {
+    return 2;
+  }
+};
+
+[[maybe_unused]] constexpr size_t formatCustom(detail::FormatContext, const Ambiguous &) noexcept {
+  return 2;
+}
+
+// Its formatter misses noexcept, so the concept rejects the type.
+struct NoexceptViolation {
+  int payload;
+};
+
+[[maybe_unused]] constexpr size_t formatCustom(detail::FormatContext, const NoexceptViolation &) {
+  return 0;
+}
+
 } // namespace
 
 // The probe must fail for every type the packers do not serve.
@@ -76,6 +125,28 @@ TEST_CASE("detail/format_arg/boolean_slots") {
                 "bool keeps its own slot");
   static_assert(detail::packArg(false).type == detail::FormatArgType::boolValue && !detail::packArg(false).boolean,
                 "a false value packs unchanged");
+}
+
+// A custom-formattable object packs to its own slot through the concept-constrained overload; the catch-all and the
+// StringLike slot stay intact. Packing evaluates in a constant expression; the erased render stays a runtime path
+// until C++26 allows the void pointer cast inside customThunk().
+TEST_CASE("detail/format_arg/custom_slot") {
+  static_assert(CustomFormattable<Label>, "a type with a conforming formatCustom satisfies the concept");
+  static_assert(!CustomFormattable<Unpackable>, "a type without formatCustom does not satisfy the concept");
+  static_assert(!CustomFormattable<NoexceptViolation>, "the concept requires a noexcept formatter");
+  static_assert(!CanPackArg<Ambiguous>, "a type that is both StringLike and CustomFormattable is ambiguous");
+  static_assert(!CanPackArg<Unpackable>, "the deleted catch-all still rejects unformatted types");
+  static_assert(detail::packArg(OnlyStringLike{}).type == detail::FormatArgType::stringValue,
+                "a string-like type keeps the string slot");
+
+  static constexpr Label label{"ok"};
+  constexpr auto        packed = detail::packArg(label);
+  static_assert(packed.type == detail::FormatArgType::customValue, "a custom-formattable object packs to its own slot");
+  static_assert(packed.custom.object == &label, "the packer borrows the object's address");
+  static_assert(packed.custom.write != nullptr, "the packer stores the erased entry");
+
+  CHECK(detail::packArg(label).type == detail::FormatArgType::customValue);
+  CHECK(detail::packArg(label).custom.object == static_cast<const void *>(&label));
 }
 
 // Integers pack to the slot of their own width, tag and payload included; constexpr and runtime agree.
