@@ -95,6 +95,17 @@ struct NoexceptViolation {
   return 0;
 }
 
+// Satisfies CustomFormattable and deletes operator&; the packer must take the address without invoking it.
+struct DeletedAddressOf {
+  int payload;
+};
+
+constexpr size_t formatCustom(detail::FormatContext, const DeletedAddressOf &) noexcept {
+  return 0;
+}
+
+[[maybe_unused]] void operator&(const DeletedAddressOf &) = delete;
+
 } // namespace
 
 // The probe must fail for every type the packers do not serve.
@@ -138,6 +149,14 @@ TEST_CASE("detail/format_arg/custom_slot") {
   static_assert(!CanPackArg<Unpackable>, "the deleted catch-all still rejects unpackable types");
   static_assert(detail::packArg(OnlyStringLike{}).type == detail::FormatArgType::stringValue,
                 "a string-like type keeps the string slot");
+  static_assert(CanPackArg<DeletedAddressOf>, "a deleted operator& does not opt a type out of packing");
+
+  static constexpr DeletedAddressOf deletedAddress{7};
+  constexpr auto deletedPacked = detail::packArg(deletedAddress);
+  static_assert(deletedPacked.type == detail::FormatArgType::customValue,
+                "a type with a deleted operator& packs to the custom slot");
+  static_assert(deletedPacked.custom.object == std::addressof(deletedAddress),
+                "the packer stores the object's address without invoking operator&");
 
   static constexpr Label label{"ok"};
   constexpr auto        packed = detail::packArg(label);

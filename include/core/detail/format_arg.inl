@@ -150,7 +150,7 @@ constexpr size_t customThunk(FormatContext sink, const void * object) noexcept {
 
 template <CustomFormattable ObjectType>
 constexpr FormatArg packArg(const ObjectType & value) noexcept {
-  return FormatArg{.custom = {&value, &customThunk<ObjectType>}, .type = FormatArgType::customValue};
+  return FormatArg{.custom = {std::addressof(value), &customThunk<ObjectType>}, .type = FormatArgType::customValue};
 }
 
 template <typename T>
