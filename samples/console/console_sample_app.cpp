@@ -21,9 +21,9 @@
   \file   console_sample_app.cpp
   \brief  Console sample: hello world and a chrono demo.
 
-  The app prints the greeting and version, reads the wall clock from toy::chrono::SystemClock and the steady counter's
-  frequency and tick count from toy::chrono::SteadyClock, and reports the output time its toy::chrono::Stopwatch
-  measured.
+  The ConsoleApplication branch prints the greeting and version, reads toy::chrono::SystemClock,
+  toy::chrono::SteadyClock, and toy::chrono::Timestamp, then renders dynamic lines through toy::format(). The Mega
+  Drive target keeps a raw _EntryPoint.
 */
 
 #include "toygine.hpp"
@@ -75,16 +75,8 @@ bool ConsoleSampleApp::runInternal() noexcept {
   }
   writeOutputLine(toy::StringView{""});
 
-  toy::FixedString<64> versionLine{"App Version: "};
-  versionLine += toy::string_utils::utoa(toy::span{buffer}, version().major);
-  versionLine += '.';
-  versionLine += toy::string_utils::utoa(toy::span{buffer}, version().minor);
-  versionLine += '.';
-  versionLine += toy::string_utils::utoa(toy::span{buffer}, version().patch);
-  versionLine += " (";
-  writeOutput(versionLine);
-  writeOutput(toy::StringView{version().revision.c_str()});
-  writeOutputLine(toy::StringView{")"});
+  writeOutputLine(toy::format<128>("App Version: {}", version()));
+
   writeOutputLine(toy::StringView{""});
 
   if (argsCount() > 1) {
@@ -97,50 +89,17 @@ bool ConsoleSampleApp::runInternal() noexcept {
       }
   }
 
-  if (pid() != 0) {
-    toy::FixedString<64> pidLine{"System pid: "};
-    pidLine += toy::string_utils::utoa(toy::span{buffer}, pid());
-    writeOutputLine(pidLine);
-  }
+  if (pid() != 0)
+    writeOutputLine(toy::format<64>("System pid: {}", pid()));
 
-  const auto            calendar = toy::chrono::SystemClock::now();
-  toy::FixedString<160> clockLine{"System clock: "};
-  clockLine += zeroPadded(calendar.year, 4);
-  clockLine += '-';
-  clockLine += zeroPadded(calendar.month, 2);
-  clockLine += '-';
-  clockLine += zeroPadded(calendar.day, 2);
-  clockLine += ' ';
-  clockLine += zeroPadded(calendar.hour, 2);
-  clockLine += ':';
-  clockLine += zeroPadded(calendar.minute, 2);
-  clockLine += ':';
-  clockLine += zeroPadded(calendar.second, 2);
-  clockLine += '.';
-  clockLine += zeroPadded(calendar.millisecond, 3);
-  clockLine += " dow: ";
-  clockLine += toy::string_utils::utoa(toy::span{buffer}, calendar.dayOfWeek);
-  clockLine += " tz: utc";
-  if (calendar.tzOffsetMinutes >= 0)
-    clockLine += '+';
-  clockLine += toy::string_utils::itoa(toy::span{buffer}, calendar.tzOffsetMinutes);
-  clockLine += " min";
-  writeOutputLine(clockLine);
+  const auto calendar = toy::chrono::SystemClock::now();
+  writeOutputLine(toy::format<128>("System clock: {} dow: {}", calendar, calendar.dayOfWeek));
+  writeOutputLine(toy::format<64>("Timestamp: {}", toy::chrono::Timestamp::now()));
 
-  toy::FixedString<96> frequencyLine{"Steady clock frequency: "};
-  frequencyLine += toy::string_utils::itoa(toy::span{buffer}, toy::chrono::SteadyClock::frequency());
-  frequencyLine += " Hz";
-  writeOutputLine(frequencyLine);
-
-  toy::FixedString<96> ticksLine{"Steady clock ticks: "};
-  ticksLine += toy::string_utils::itoa(toy::span{buffer}, toy::chrono::SteadyClock::nowTicks());
-  writeOutputLine(ticksLine);
-
-  toy::FixedString<96> elapsedLine{"Steady clock elapsed: "};
-  const auto           elapsedNs  = toy::chrono::duration_cast<toy::chrono::nanoseconds>(watch.elapsed()).count();
-  elapsedLine                    += toy::string_utils::itoa(toy::span{buffer}, elapsedNs);
-  elapsedLine                    += " ns";
-  writeOutputLine(elapsedLine);
+  writeOutputLine(toy::format<64>("Steady clock frequency: {} Hz", toy::chrono::SteadyClock::frequency()));
+  writeOutputLine(toy::format<64>("Steady clock ticks: {}", toy::chrono::SteadyClock::nowTicks()));
+  const auto elapsed = toy::chrono::duration_cast<toy::chrono::microseconds>(watch.elapsed());
+  writeOutputLine(toy::format<64>("Steady clock elapsed: {} us", elapsed.count()));
 
   writeOutputLine(toy::StringView{""});
   writeErrorLine(toy::StringView("!!!Error message demo:: this is not an error!!!"));

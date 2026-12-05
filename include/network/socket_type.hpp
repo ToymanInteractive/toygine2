@@ -18,36 +18,32 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   format_context.inl
-  \brief  Inline implementations for \ref toy::FormatContext, constructor and output operations.
+  \file   socket_type.hpp
+  \brief  Transport semantics a socket is created with.
 
-  \note Included by core.hpp only; do not include this file directly.
+  Defines \ref toy::network::SocketType, which names the datagram or stream transport a socket is created with.
+
+  \note Included by network.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_CORE_FORMAT_CONTEXT_INL_
-#define INCLUDE_CORE_FORMAT_CONTEXT_INL_
+#ifndef INCLUDE_NETWORK_SOCKET_TYPE_HPP_
+#define INCLUDE_NETWORK_SOCKET_TYPE_HPP_
 
-namespace toy {
+namespace toy::network {
 
-constexpr FormatContext::FormatContext(void * context, WriteFunction writeFn) noexcept
-  : _context(context)
-  , _writeFn(writeFn) {
-  assert_message(writeFn != nullptr, "FormatContext requires a non-null write callback");
-}
+/*!
+  \enum  SocketType
+  \brief Transport semantics requested from the platform socket layer at creation.
 
-inline void FormatContext::write(span<const char> data) noexcept {
-  assert_message(data.data() != nullptr || data.empty(), "a null pointer names no characters to write");
+  The values never combine: a socket carries exactly one.
 
-  if (data.empty())
-    return;
+  \sa \ref toy::network::SocketFlags
+*/
+enum class SocketType : uint8_t {
+  Datagram, ///< Connectionless transport where each send is one message.
+  Stream,   ///< Connection-oriented transport of an ordered byte stream.
+};
 
-  _writeFn(_context, data);
-}
+} // namespace toy::network
 
-inline void FormatContext::put(char character) noexcept {
-  _writeFn(_context, span{&character, 1});
-}
-
-} // namespace toy
-
-#endif // INCLUDE_CORE_FORMAT_CONTEXT_INL_
+#endif // INCLUDE_NETWORK_SOCKET_TYPE_HPP_

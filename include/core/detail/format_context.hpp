@@ -21,16 +21,14 @@
   \file   format_context.hpp
   \brief  Character sink that formatting code writes its output through.
 
-  Defines \ref toy::FormatContext, a caller-owned context pointer paired with a write callback, so output lands in
-  caller storage without std::function, virtual dispatch, or allocation.
-
-  \note Included by core.hpp only; do not include this file directly.
+  Defines \ref toy::detail::FormatContext, a caller-owned context pointer paired with a write callback, so output lands
+  in caller storage without std::function, virtual dispatch, or allocation.
 */
 
-#ifndef INCLUDE_CORE_FORMAT_CONTEXT_HPP_
-#define INCLUDE_CORE_FORMAT_CONTEXT_HPP_
+#ifndef INCLUDE_CORE_DETAIL_FORMAT_CONTEXT_HPP_
+#define INCLUDE_CORE_DETAIL_FORMAT_CONTEXT_HPP_
 
-namespace toy {
+namespace toy::detail {
 
 /*!
   \class FormatContext
@@ -45,7 +43,7 @@ namespace toy {
   * **Type-erased output**: one callback signature serves every destination; the context pointer rides along
     uninterpreted.
   * **Zero-overhead dispatch**: a plain function pointer, no std::function and no virtual call.
-  * **Constexpr construction**: the object builds in a constant expression.
+  * **Constexpr support**: construction and every write evaluate in a constant expression.
   * **Trivially copyable**: two scalars, so copies and moves are free.
 
   \section format_context_usage Usage Example
@@ -69,8 +67,8 @@ namespace toy {
 
   // Returns false when the sink did not take the whole greeting.
   bool writeGreeting(Sink & sink) {
-    const size_t       start = sink.length;
-    toy::FormatContext output{&sink, &append};
+    const size_t               start = sink.length;
+    toy::detail::FormatContext output{&sink, &append};
     output.write(toy::span<const char>{"hi", 2});
     output.put('!');
     return sink.length - start == 3;
@@ -99,7 +97,7 @@ namespace toy {
   \note Concurrent dispatch, including through copies, is safe exactly when the callback is; the class adds no
         synchronization.
 
-  \sa \ref toy::FormatString
+  \sa \ref toy::detail::FormatString
 */
 class FormatContext {
 public:
@@ -143,7 +141,7 @@ public:
 
     \sa put()
   */
-  void write(span<const char> data) noexcept;
+  constexpr void write(span<const char> data) noexcept;
 
   /*!
     \brief Writes one character through the callback.
@@ -151,8 +149,10 @@ public:
     \param character Byte to emit.
 
     \post The callback has run once with a one-character view of \a character.
+
+    \sa write(span<const char>)
   */
-  void put(char character) noexcept;
+  constexpr void put(char character) noexcept;
 
 private:
   /// Value handed to every callback invocation; only the callback reads it.
@@ -162,6 +162,8 @@ private:
   WriteFunction _writeFn;
 };
 
-} // namespace toy
+} // namespace toy::detail
 
-#endif // INCLUDE_CORE_FORMAT_CONTEXT_HPP_
+#include "format_context.inl"
+
+#endif // INCLUDE_CORE_DETAIL_FORMAT_CONTEXT_HPP_

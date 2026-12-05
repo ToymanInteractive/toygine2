@@ -21,7 +21,7 @@
 cmake_minimum_required(VERSION 3.27.0 FATAL_ERROR)
 
 project(ToyGine2
-  VERSION 26.23.0
+  VERSION 26.24.0
   HOMEPAGE_URL https://github.com/ToymanInteractive/toygine2
   LANGUAGES C CXX)
 
@@ -146,9 +146,9 @@ set(INL_AUDIO_LIST )
 #-----------------------------------------------------------------------------------------------------------------------
 
 set(SRC_CORE_LIST
+    src/core/detail/string_utils.cpp
     src/core/hashes.cpp
-    src/core/log_isink.cpp
-    src/core/string_utils.cpp)
+    src/core/log_isink.cpp)
 set(HDR_CORE_LIST
     include/core.hpp
     include/core/assertion.hpp
@@ -159,10 +159,20 @@ set(HDR_CORE_LIST
     include/core/chrono_stopwatch.hpp
     include/core/chrono_system_clock.hpp
     include/core/chrono_timestamp.hpp
-    include/core/fixed_string_storage.hpp
-    include/core/format_context.hpp
-    include/core/format_pattern.hpp
-    include/core/format_string.hpp
+    include/core/detail/fixed_string_storage.hpp
+    include/core/detail/format_arg.hpp
+    include/core/detail/format_arg_type.hpp
+    include/core/detail/format_context.hpp
+    include/core/detail/format_fixed_sink.hpp
+    include/core/detail/format_pattern.hpp
+    include/core/detail/format_pattern_validation_error.hpp
+    include/core/detail/format_placeholder_mode.hpp
+    include/core/detail/format_string.hpp
+    include/core/detail/format_to.hpp
+    include/core/detail/string_storage.hpp
+    include/core/detail/string_utils.hpp
+    include/core/format.hpp
+    include/core/format_custom.hpp
     include/core/log_isink.hpp
     include/core/log_level.hpp
     include/core/log_metadata.hpp
@@ -170,8 +180,6 @@ set(HDR_CORE_LIST
     include/core/memory.hpp
     include/core/platform.hpp
     include/core/string_like.hpp
-    include/core/string_storage.hpp
-    include/core/string_utils.hpp
     include/core/string_view.hpp
     include/core/string.hpp)
 set(INL_CORE_LIST
@@ -179,11 +187,15 @@ set(INL_CORE_LIST
     include/core/chrono_calendar_time.inl
     include/core/chrono_stopwatch.inl
     include/core/chrono_timestamp.inl
-    include/core/fixed_string_storage.inl
-    include/core/format_context.inl
-    include/core/format_pattern.inl
-    include/core/format_string.inl
-    include/core/string_utils.inl
+    include/core/detail/fixed_string_storage.inl
+    include/core/detail/format_arg.inl
+    include/core/detail/format_context.inl
+    include/core/detail/format_fixed_sink.inl
+    include/core/detail/format_pattern.inl
+    include/core/detail/format_string.inl
+    include/core/detail/format_to.inl
+    include/core/detail/string_utils.inl
+    include/core/format.inl
     include/core/string_view.inl
     include/core/string.inl)
 
@@ -192,7 +204,8 @@ set(INL_CORE_LIST
 set(SRC_NETWORK_LIST )
 set(HDR_NETWORK_LIST
     include/network.hpp
-    include/network/socket_flags.hpp)
+    include/network/socket_flags.hpp
+    include/network/socket_type.hpp)
 set(INL_NETWORK_LIST )
 
 #-----------------------------------------------------------------------------------------------------------------------

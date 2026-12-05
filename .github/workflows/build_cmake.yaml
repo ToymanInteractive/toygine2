@@ -207,7 +207,7 @@ jobs:
 
       - name: Setup MSVC developer command prompt
         if: ${{ contains(matrix.cmake_preset_group, 'msvc') }}
-        uses: TheMrMilchmann/setup-msvc-dev@v4.1.0
+        uses: TheMrMilchmann/setup-msvc-dev@v4.1.1
         with:
           arch: ${{ contains(matrix.cmake_preset_group, 'arm64') && 'arm64' || contains(matrix.cmake_preset_group, 'x86') && 'x86' || 'x64' }}
 
@@ -297,7 +297,7 @@ jobs:
 
       - name: Install bencher CLI
         if: matrix.run_benchmarks == 'true'
-        uses: bencherdev/bencher@v0.6.17
+        uses: bencherdev/bencher@v0.6.19
 
       - name: Upload benchmarks to bencher.dev
         if: matrix.run_benchmarks == 'true' && github.event_name != 'pull_request' && github.ref_name == 'main'
@@ -431,7 +431,7 @@ jobs:
         run: |
           cmake --preset linux-debug
 
-      - uses: SonarSource/sonarqube-scan-action@v8.5.0
+      - uses: SonarSource/sonarqube-scan-action@v8.5.1
         with:
           args: >-
             -Dsonar.cfamily.compile-commands=out/build/linux-debug/compile_commands.json

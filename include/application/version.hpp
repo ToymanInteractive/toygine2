@@ -129,6 +129,24 @@ struct Version {
   friend constexpr strong_ordering operator<=>(const Version & lhs, const Version & rhs) noexcept;
 };
 
+/*!
+  \brief  Writes the version as \c MAJOR.MINOR.PATCH, with the revision in parentheses when it names a source.
+
+  Renders the three numbers in unsigned decimal separated by dots, then appends the revision as \c (revision) when it
+  holds characters; a version without a revision ends at the patch number. toy::format() reaches this function through
+  \ref toy::CustomFormattable.
+
+  \param sink  Sink the rendering goes to.
+  \param value Version to write.
+
+  \return Count of bytes handed to \a sink.
+
+  \note The rendering consults no locale, which makes it identical across runs and targets.
+
+  \sa \ref toy::CustomFormattable
+*/
+constexpr size_t formatCustom(detail::FormatContext sink, const Version & value) noexcept;
+
 } // namespace toy::application
 
 #endif // INCLUDE_APPLICATION_VERSION_HPP_
