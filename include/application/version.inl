@@ -42,6 +42,28 @@ constexpr strong_ordering operator<=>(const Version & lhs, const Version & rhs) 
   return lhs.revision <=> rhs.revision;
 }
 
+constexpr size_t formatCustom(detail::FormatContext sink, const Version & value) noexcept {
+  char buffer[3 * 10 + 2];
+
+  char * first = detail::utoa(span<char>{buffer}, value.patch);
+  *--first     = '.';
+  first        = detail::utoa(span<char>{buffer, static_cast<size_t>(first - buffer)}, value.minor);
+  *--first     = '.';
+  first        = detail::utoa(span<char>{buffer, static_cast<size_t>(first - buffer)}, value.major);
+
+  auto count = static_cast<size_t>(buffer + sizeof(buffer) - first);
+  sink.write(span<const char>{first, count});
+
+  if (!value.revision.empty()) {
+    sink.write(span<const char>{" (", 2});
+    sink.write(span<const char>{value.revision.data(), value.revision.size()});
+    sink.put(')');
+    count += 2 + value.revision.size() + 1;
+  }
+
+  return count;
+}
+
 } // namespace toy::application
 
 #endif // INCLUDE_APPLICATION_VERSION_INL_
