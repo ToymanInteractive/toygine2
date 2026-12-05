@@ -110,38 +110,11 @@ template <typename SinkT>
   return count;
 }
 
-/*!
-  \brief Writes \a value in decimal through \a sink, padded with leading zeros to at least \a width digits.
-
-  \tparam SinkT Sink type the helper writes through.
-  \tparam T     Unsigned integer type the value renders on.
-
-  \param sink  Sink the digits go to.
-  \param value Value to write.
-  \param width Minimum digit count.
-
-  \return Count of bytes handed to \a sink.
-
-  \note A value wider than \a width keeps every digit.
-*/
-template <typename SinkT, std::unsigned_integral T>
-[[nodiscard]] constexpr size_t formatPaddedUIntTo(SinkT & sink, T value, size_t width) noexcept {
-  char buffer[std::numeric_limits<T>::digits10 + 1];
-
-  char * const first  = utoa(span<char>{buffer}, value);
-  const auto   digits = static_cast<size_t>(buffer + sizeof(buffer) - first);
-  const size_t zeros  = width > digits ? width - digits : 0;
-
-  for (size_t index = 0; index < zeros; ++index)
-    sink.put('0');
-
-  sink.write(span<const char>{first, digits});
-
-  return zeros + digits;
-}
-
 /// Fixed ISO frame the calendar formatter fills: slot \c 0 holds the year sign, slot \c 24 the offset sign.
 inline constexpr char calendarTimeFrame[] = "-0000-00-00T00:00:00.000+00:00";
+
+/// Fixed elapsed-time frame the timestamp formatter fills: slots \c 0 to \c 12 hold hours.
+inline constexpr char timestampFrame[] = "0000000000000:00:00.000";
 
 /*!
   \struct CalendarTimeField
@@ -159,12 +132,15 @@ struct CalendarTimeField {
 
   Leading zeros already in \a slots stay; a value wider than \a slots keeps its low digits.
 
+  \tparam T     Unsigned integer type the value renders on.
+
   \param slots Frame slots to fill.
   \param value Value whose decimal digits are written.
 
   \note Writes nothing for a zero \a value, leaving the frame's zeros in place.
 */
-constexpr void writeFrameDigits(span<char> slots, uint32_t value) noexcept {
+template <std::unsigned_integral T>
+constexpr void writeFrameDigits(span<char> slots, T value) noexcept {
   size_t index = slots.size();
   while (value != 0 && index != 0) {
     slots[--index]  = static_cast<char>('0' + value % 10);
@@ -232,28 +208,33 @@ template <typename SinkT>
 [[nodiscard]] constexpr size_t formatTimestampTo(SinkT & sink, int64_t milliseconds) noexcept {
   assert_message(milliseconds >= 0, "a timestamp must not be negative");
 
-  const auto count        = static_cast<uint64_t>(milliseconds);
-  const auto totalSeconds = count / 1000;
-  const auto hours        = totalSeconds / 3600;
-  const auto withinHour   = static_cast<uint32_t>(totalSeconds - hours * 3600);
+  const auto totalMilliseconds = static_cast<uint64_t>(milliseconds);
+  const auto totalSeconds      = totalMilliseconds / 1000;
+  const auto hours             = totalSeconds / 3600;
+  const auto withinHour        = static_cast<uint32_t>(totalSeconds - hours * 3600);
 
-  size_t written = 0;
-  if (hours > 0) {
-    written += formatPaddedUIntTo(sink, hours, 2);
-    sink.put(':');
-    ++written;
-  }
-  if (hours > 0 || withinHour >= 60) {
-    written += formatPaddedUIntTo(sink, static_cast<uint16_t>(withinHour / 60), 2);
-    sink.put(':');
-    ++written;
-  }
-  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(withinHour % 60), 2);
-  sink.put('.');
-  ++written;
-  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(count - totalSeconds * 1000), 3);
+  char text[sizeof(timestampFrame)];
+  for (size_t index = 0; index < sizeof(timestampFrame); ++index)
+    text[index] = timestampFrame[index];
 
-  return written;
+  writeFrameDigits(span<char>{text, 13}, hours);
+  writeFrameDigits(span<char>{text + 14, 2}, static_cast<uint16_t>(withinHour / 60));
+  writeFrameDigits(span<char>{text + 17, 2}, static_cast<uint16_t>(withinHour % 60));
+  writeFrameDigits(span<char>{text + 20, 3}, static_cast<uint16_t>(totalMilliseconds - totalSeconds * 1000));
+
+  size_t start = 17;
+  if (hours != 0) {
+    start = 0;
+    while (start < 11 && text[start] == '0')
+      ++start;
+  } else if (withinHour >= 60) {
+    start = 14;
+  }
+
+  const size_t count = sizeof(timestampFrame) - 1 - start;
+  sink.write(span<const char>{text + start, count});
+
+  return count;
 }
 
 template <typename SinkT>
