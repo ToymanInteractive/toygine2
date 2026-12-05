@@ -196,7 +196,6 @@ TEST_CASE("detail/format_arg/integer_slots") {
                   : detail::packArg(std::numeric_limits<unsigned long>::max()).uint64
                       == std::numeric_limits<unsigned long>::max(),
                 "unsigned long keeps its payload");
-  // static_assert(CanPackArg<int>, "an int packs to the slot of its own width");
 }
 
 // Floats pack to their own slots without widening: a float stays a float, a double stays a double.

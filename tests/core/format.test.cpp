@@ -89,11 +89,8 @@ TEST_CASE("format/escaped_braces") {
 
 // Integers render in decimal, negatives with a sign; constexpr and runtime agree.
 TEST_CASE("format/integer_arguments") {
-  // CHECK(format<16>("x={}", 42) == "x=42");
-  // CHECK(vformat<16>(StringView{"x={}"}, 42) == "x=42");
   CHECK(format<24>("{}-{}", int8_t{-5}, uint16_t{200}) == "-5-200");
 
-  // static_assert(format<16>("x={}", 42) == "x=42", "constexpr format renders the integer argument");
   static_assert(format<24>("{}-{}", int8_t{-5}, uint16_t{200}) == "-5-200", "negative integers render with a sign");
 }
 
@@ -103,7 +100,6 @@ TEST_CASE("format/integer_boundaries") {
   CHECK(format<24>("{}", int32_t{-2147483647 - 1}) == "-2147483648");
   CHECK(format<24>("{}", int64_t{-9223372036854775807LL - 1}) == "-9223372036854775808");
   CHECK(format<24>("{}", uint64_t{18446744073709551615ULL}) == "18446744073709551615");
-  // CHECK(format<8>("{}", 0) == "0");
 
   static_assert(format<24>("{}", int64_t{-9223372036854775807LL - 1}) == "-9223372036854775808",
                 "INT64_MIN renders exactly");

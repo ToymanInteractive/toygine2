@@ -157,8 +157,7 @@ template <typename SinkT>
   second digits, three millisecond digits, and the offset as \c +HH:MM or \c -HH:MM, \c +00:00 for zero. Nothing is
   converted to UTC, and \ref toy::chrono::CalendarTime::dayOfWeek does not render. The frame holds a year from \c -9999
   to \c 9999, month, day, hour, minute, and second from \c 0 to \c 99, a millisecond from \c 0 to \c 999, and an offset
-  from \c -99:59 to \c +99:59. A field outside its frame is reported by assert_message in debug builds; shipping builds
-  keep the low digits that fit the slot. A four-digit year gives twenty-nine bytes.
+  from \c -99:59 to \c +99:59. A four-digit year gives twenty-nine bytes.
 
   \tparam SinkT Sink type the helper writes through.
 
@@ -167,7 +166,8 @@ template <typename SinkT>
 
   \return Count of bytes handed to \a sink.
 
-  \pre Every field fits its frame, checked by assert_message in debug builds.
+  \pre Every field fits its frame, checked by assert_message in debug builds; a shipping build keeps the low digits
+       that fit the slot.
 */
 template <typename SinkT>
 [[nodiscard]] constexpr size_t formatCalendarTimeTo(SinkT & sink, const chrono::CalendarTime & value) noexcept;
