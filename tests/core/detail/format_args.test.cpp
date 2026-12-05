@@ -53,12 +53,12 @@ template <typename T>
 concept CanPackArg = requires(T value) { detail::packArg(value); };
 
 // One packed argument stays small and trivially copyable, so a pack of arguments stays cheap to build and pass.
-TEST_CASE("detail/format_arg/size/trivially_copyable") {
+TEST_CASE("detail/format_arg/trivially_copyable") {
   static_assert(sizeof(detail::FormatArg) <= 24 && std::is_trivially_copyable_v<detail::FormatArg>,
                 "detail::FormatArg must stay a trivial value of at most twenty-four bytes");
 }
 
-TEST_CASE("detail/format_arg/packing/char_slots") {
+TEST_CASE("detail/format_arg/char_slots") {
   CHECK(detail::packArg('x').type == detail::FormatArgType::charValue);
   CHECK(detail::packArg('x').character == 'x');
 
@@ -66,7 +66,7 @@ TEST_CASE("detail/format_arg/packing/char_slots") {
                 "char keeps its own slot");
 }
 
-TEST_CASE("detail/format_arg/packing/boolean_slots") {
+TEST_CASE("detail/format_arg/boolean_slots") {
   CHECK(detail::packArg(true).type == detail::FormatArgType::boolValue);
   CHECK(detail::packArg(true).boolean == true);
   CHECK(detail::packArg(false).type == detail::FormatArgType::boolValue);
@@ -79,7 +79,7 @@ TEST_CASE("detail/format_arg/packing/boolean_slots") {
 }
 
 // Integers pack to the slot of their own width, tag and payload included; constexpr and runtime agree.
-TEST_CASE("detail/format_arg/packing/integer_slots") {
+TEST_CASE("detail/format_arg/integer_slots") {
   CHECK(detail::packArg(std::numeric_limits<int8_t>::min()).type == detail::FormatArgType::int8Value);
   CHECK(detail::packArg(std::numeric_limits<int8_t>::min()).int8 == int8_t{-128});
   CHECK(detail::packArg(std::numeric_limits<int16_t>::min()).type == detail::FormatArgType::int16Value);
@@ -196,11 +196,10 @@ TEST_CASE("detail/format_arg/packing/integer_slots") {
                   : detail::packArg(std::numeric_limits<unsigned long>::max()).uint64
                       == std::numeric_limits<unsigned long>::max(),
                 "unsigned long keeps its payload");
-  // static_assert(CanPackArg<int>, "an int packs to the slot of its own width");
 }
 
 // Floats pack to their own slots without widening: a float stays a float, a double stays a double.
-TEST_CASE("detail/format_arg/packing/floating_point_slots") {
+TEST_CASE("detail/format_arg/floating_point_slots") {
   CHECK(detail::packArg(1.5F).type == detail::FormatArgType::floatValue);
   CHECK(detail::packArg(1.5F).floatValue == 1.5F);
   CHECK(detail::packArg(-2.5F).floatValue == -2.5F);
@@ -221,7 +220,7 @@ TEST_CASE("detail/format_arg/packing/floating_point_slots") {
 }
 
 // Standard integer aliases pack to the slot matching their signedness and width.
-TEST_CASE("detail/format_arg/packing/standard_integer_aliases") {
+TEST_CASE("detail/format_arg/standard_integer_aliases") {
   static_assert(sizeof(std::intmax_t) == sizeof(int64_t), "intmax_t must match the 64-bit slot");
   static_assert(sizeof(std::uintmax_t) == sizeof(uint64_t), "uintmax_t must match the 64-bit slot");
 
@@ -276,7 +275,7 @@ TEST_CASE("detail/format_arg/packing/standard_integer_aliases") {
 }
 
 // Strings pack to the string slot with their characters and length; constexpr and runtime agree.
-TEST_CASE("detail/format_arg/packing/string_slots") {
+TEST_CASE("detail/format_arg/string_slots") {
   CHECK(detail::packArg("lit").type == detail::FormatArgType::stringValue);
   CHECK(detail::packArg("lit").string == StringView{"lit"});
   CHECK(detail::packArg(StringView{"view"}).type == detail::FormatArgType::stringValue);
@@ -292,7 +291,7 @@ TEST_CASE("detail/format_arg/packing/string_slots") {
   static_assert(CanPackArg<StringView>, "a view packs to the string slot");
 }
 
-TEST_CASE("detail/format_arg/packing/pointer_slots") {
+TEST_CASE("detail/format_arg/pointer_slots") {
   int          value       = 42;
   int *        pointer     = &value;
   const auto   packed      = detail::packArg(pointer);
@@ -311,7 +310,7 @@ TEST_CASE("detail/format_arg/packing/pointer_slots") {
   static_assert(CanPackArg<const void *>, "a const object pointer packs to the pointer slot");
 }
 
-TEST_CASE("detail/format_arg/packing/nullptr_slots") {
+TEST_CASE("detail/format_arg/nullptr_slots") {
   CHECK(detail::packArg(nullptr).type == detail::FormatArgType::nullptrValue);
 
   constexpr int * nullPointer        = nullptr;
@@ -331,7 +330,7 @@ TEST_CASE("detail/format_arg/packing/nullptr_slots") {
 }
 
 // Every type outside the pack surface fails to pack.
-TEST_CASE("detail/format_arg/packing/negative_probes") {
+TEST_CASE("detail/format_arg/negative_probes") {
   static_assert(!CanPackArg<Unpackable>, "a type no packer serves must fail the concept");
   static_assert(!CanPackArg<long double>, "long double packs nowhere");
   static_assert(!CanPackArg<Level>, "an enumeration packs through std::to_underlying at the call site");
@@ -346,7 +345,7 @@ TEST_CASE("detail/format_arg/packing/negative_probes") {
 }
 
 // A calendar reading packs every field into its own union slot under a dedicated tag; constexpr and runtime agree.
-TEST_CASE("detail/format_arg/packing/calendar_time_slot") {
+TEST_CASE("detail/format_arg/calendar_time_slot") {
   constexpr chrono::CalendarTime calendar{.year            = 2026,
                                           .month           = 12,
                                           .day             = 4,
@@ -367,7 +366,7 @@ TEST_CASE("detail/format_arg/packing/calendar_time_slot") {
 }
 
 // A stamp packs its millisecond count into the signed 64-bit slot under its own tag; constexpr and runtime agree.
-TEST_CASE("detail/format_arg/packing/timestamp_slot") {
+TEST_CASE("detail/format_arg/timestamp_slot") {
   CHECK(detail::packArg(chrono::Timestamp{}).type == detail::FormatArgType::timestampValue);
   CHECK(detail::packArg(chrono::Timestamp{}).int64 == 0);
 
