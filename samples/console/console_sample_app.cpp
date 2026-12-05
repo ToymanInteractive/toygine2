@@ -28,18 +28,6 @@
 
 #include "toygine.hpp"
 
-#ifdef __MEGA_DRIVE__
-
-void _EntryPoint() {
-  ClownMDSDK::MainCPU::Debug::PrintLine("Hello world from Console sample app");
-
-  for (;;) {
-    // Run main-loop logic here.
-  }
-}
-
-#else
-
 class ConsoleSampleApp final : public toy::application::ConsoleApplication {
 public:
   constexpr explicit ConsoleSampleApp(const toy::application::Version & version) noexcept
@@ -65,6 +53,7 @@ bool ConsoleSampleApp::runInternal() noexcept {
   writeOutputLine(toy::StringView{""});
 
   writeOutputLine(toy::format<128>("App Version: {}", version()));
+
   writeOutputLine(toy::StringView{""});
 
   if (argsCount() > 1) {
@@ -97,5 +86,3 @@ bool ConsoleSampleApp::runInternal() noexcept {
 }
 
 IMPLEMENT_CONSOLE_APP(ConsoleSampleApp)
-
-#endif
