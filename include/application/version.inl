@@ -19,7 +19,7 @@
 //
 /*!
   \file   version.inl
-  \brief  Inline implementations for \ref toy::application::Version ordering.
+  \brief  Inline implementations for \ref toy::application::Version ordering and its custom formatter.
 
   \note Included by application.hpp only; do not include this file directly.
 */

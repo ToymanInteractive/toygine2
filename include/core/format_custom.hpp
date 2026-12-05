@@ -55,7 +55,8 @@ using CustomWriteFunction = size_t (*)(detail::FormatContext sink, const void * 
 
 /*!
   \concept CustomFormattable
-  \brief Concept satisfied when \a T renders through a formatCustom() free function found in its own namespace.
+  \brief Concept satisfied when \a T renders through a formatCustom() free function found in a namespace associated
+         with \a T.
 
   Constrains the toy::detail::packArg() overload that packs a type the built-in slots do not serve. The formatter
   receives a \ref toy::detail::FormatContext and returns the count of bytes it hands to the sink.

@@ -177,6 +177,7 @@ TEST_CASE("application/version/format") {
   CHECK(format<32>("{}", Version{1, 4}) == "1.4.0");
   CHECK(format<16>("{}", Version{}) == "0.0.0");
   CHECK(format<48>("{}", Version{4294967295u, 4294967295u, 4294967295u, "x"}) == "4294967295.4294967295.4294967295 (x)");
+  CHECK(format<25>("{}", Version{1, 2, 3, "0123456789abcdef"}) == "1.2.3 (0123456789abcdef)");
   CHECK(format<64>("v{} on {}", build, "linux") == "v1.4.2 (9f3c1ab) on linux");
 }
 

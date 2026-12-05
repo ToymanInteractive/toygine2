@@ -141,6 +141,8 @@ struct Version {
 
   \return Count of bytes handed to \a sink.
 
+  \note The rendering consults no locale, which makes it identical across runs and targets.
+
   \sa \ref toy::CustomFormattable
 */
 constexpr size_t formatCustom(detail::FormatContext sink, const Version & value) noexcept;
