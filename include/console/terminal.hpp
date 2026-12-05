@@ -45,8 +45,8 @@ namespace toy::console {
   \section console_backend_requirements Requirements
 
   \a Backend satisfies ConsoleBackend if and only if:
-  * \a Backend::Cell names the screen cell type; it is trivially copyable, default-constructible, and assignable,
-    because the scroll moves rows bytewise and initialize() fills the buffer.
+  * \a Backend::Cell names the screen cell type; it is trivially copyable, default-constructible, and
+    copy-assignable, because the scroll moves rows bytewise and initialize() fills the buffer.
   * \a Backend::columns and \a Backend::rows are integral, convert to \c const \c size_t, and give the active
     geometry, fixed before the first write().
   * \a Backend::capacityColumns and \a Backend::capacityRows are integral constant expressions convertible to
@@ -71,7 +71,7 @@ concept ConsoleBackend = requires {
   typename Backend::Cell;
   requires std::is_trivially_copyable_v<typename Backend::Cell>;
   requires std::is_default_constructible_v<typename Backend::Cell>;
-  requires std::is_assignable_v<typename Backend::Cell &, typename Backend::Cell>;
+  requires std::is_copy_assignable_v<typename Backend::Cell>;
   requires std::integral<decltype(Backend::columns)>;
   requires std::integral<decltype(Backend::rows)>;
   requires std::integral<decltype(Backend::capacityColumns)>;
