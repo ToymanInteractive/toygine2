@@ -403,53 +403,58 @@ TEST_CASE("format_to/dispatch/calendar_time_zero_padding") {
                 "zero fields render at their minimum widths");
 }
 
-// A negative year and a negative offset carry their sign without losing their magnitude, INT16_MIN included.
+// A negative year and a negative offset carry their sign without losing their magnitude, the frame edges included.
 TEST_CASE("format_to/dispatch/calendar_time_signs") {
   constexpr chrono::CalendarTime negativeYear{.year = -1, .tzOffsetMinutes = -30};
-  constexpr chrono::CalendarTime widest{.year            = std::numeric_limits<int16_t>::min(),
-                                        .month           = 1,
-                                        .day             = 2,
-                                        .hour            = 3,
-                                        .minute          = 4,
-                                        .second          = 5,
-                                        .millisecond     = 6,
-                                        .tzOffsetMinutes = std::numeric_limits<int16_t>::min()};
+  constexpr chrono::CalendarTime edge{.year            = -9999,
+                                      .month           = 1,
+                                      .day             = 2,
+                                      .hour            = 3,
+                                      .minute          = 4,
+                                      .second          = 5,
+                                      .millisecond     = 6,
+                                      .tzOffsetMinutes = -5999};
   constexpr chrono::CalendarTime negativeQuarter{.tzOffsetMinutes = -90};
 
   CHECK(recorded("{}", detail::packArg(negativeYear)) == "-0001-00-00T00:00:00.000-00:30");
-  CHECK(recorded("{}", detail::packArg(widest)) == "-32768-01-02T03:04:05.006-546:08");
+  CHECK(recorded("{}", detail::packArg(edge)) == "-9999-01-02T03:04:05.006-99:59");
   CHECK(recorded("{}", detail::packArg(negativeQuarter)) == "0000-00-00T00:00:00.000-01:30");
 
   static_assert(rendered("{}", detail::packArg(negativeYear)) == "-0001-00-00T00:00:00.000-00:30"
-                  && rendered("{}", detail::packArg(widest)) == "-32768-01-02T03:04:05.006-546:08"
+                  && rendered("{}", detail::packArg(edge)) == "-9999-01-02T03:04:05.006-99:59"
                   && rendered("{}", detail::packArg(negativeQuarter)) == "0000-00-00T00:00:00.000-01:30",
                 "a negative year and offset render in a constant expression");
 }
 
-// A field wider than its minimum width keeps every digit.
-TEST_CASE("format_to/dispatch/calendar_time_wide_fields") {
-  constexpr chrono::CalendarTime wide{.year            = 32767,
-                                      .month           = 255,
-                                      .day             = 255,
-                                      .hour            = 255,
-                                      .minute          = 255,
-                                      .second          = 255,
-                                      .millisecond     = 65535,
-                                      .tzOffsetMinutes = 32767};
-  constexpr chrono::CalendarTime widest{.year            = std::numeric_limits<int16_t>::min(),
-                                        .month           = 255,
-                                        .day             = 255,
-                                        .hour            = 255,
-                                        .minute          = 255,
-                                        .second          = 255,
-                                        .millisecond     = 65535,
-                                        .tzOffsetMinutes = std::numeric_limits<int16_t>::min()};
+// Every field uses the widest slot of the fixed frame.
+TEST_CASE("format_to/dispatch/calendar_time_frame_limits") {
+  constexpr chrono::CalendarTime positive{.year            = 9999,
+                                          .month           = 99,
+                                          .day             = 99,
+                                          .hour            = 99,
+                                          .minute          = 99,
+                                          .second          = 99,
+                                          .millisecond     = 999,
+                                          .tzOffsetMinutes = 5999};
+  constexpr chrono::CalendarTime negative{.year            = -9999,
+                                          .month           = 99,
+                                          .day             = 99,
+                                          .hour            = 99,
+                                          .minute          = 99,
+                                          .second          = 99,
+                                          .millisecond     = 999,
+                                          .tzOffsetMinutes = -5999};
 
-  CHECK(recorded("{}", detail::packArg(wide)) == "32767-255-255T255:255:255.65535+546:07");
-  CHECK(recorded("{}", detail::packArg(widest)) == "-32768-255-255T255:255:255.65535-546:08");
+  CHECK(recorded("{}", detail::packArg(positive)) == "9999-99-99T99:99:99.999+99:59");
+  CHECK(recorded("{}", detail::packArg(negative)) == "-9999-99-99T99:99:99.999-99:59");
+  CHECK(written("{}", detail::packArg(positive)) == 29);
+  CHECK(written("{}", detail::packArg(negative)) == 30);
 
-  static_assert(rendered("{}", detail::packArg(widest)) == "-32768-255-255T255:255:255.65535-546:08",
-                "the widest reading of thirty-nine bytes renders in a constant expression");
+  static_assert(rendered("{}", detail::packArg(positive)) == "9999-99-99T99:99:99.999+99:59"
+                  && rendered("{}", detail::packArg(negative)) == "-9999-99-99T99:99:99.999-99:59",
+                "the widest fields of the frame render in a constant expression");
+  static_assert(written("{}", detail::packArg(positive)) == 29 && written("{}", detail::packArg(negative)) == 30,
+                "a positive year writes twenty-nine bytes and a negative year thirty");
 }
 
 // A stamp renders elapsed time in one of three forms, dropping leading zero hours and minutes.

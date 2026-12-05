@@ -140,45 +140,92 @@ template <typename SinkT, std::unsigned_integral T>
   return zeros + digits;
 }
 
+/// Fixed ISO frame the calendar formatter fills: slot \c 0 holds the year sign, slot \c 24 the offset sign.
+inline constexpr char calendarTimeFrame[] = "-0000-00-00T00:00:00.000+00:00";
+
+/*!
+  \struct CalendarTimeField
+  \brief Frame slots and the value whose decimal digits fill them.
+
+  \note Internal to the calendar formatter; it owns no storage.
+*/
+struct CalendarTimeField {
+  span<char> slots; ///< Frame slots the digits fill, least significant digit at the end.
+  uint32_t   value; ///< Value whose low decimal digits are written.
+};
+
+/*!
+  \brief Writes the low decimal digits of \a value into the right edge of \a slots.
+
+  Leading zeros already in \a slots stay; a value wider than \a slots keeps its low digits.
+
+  \param slots Frame slots to fill.
+  \param value Value whose decimal digits are written.
+
+  \note Writes nothing for a zero \a value, leaving the frame's zeros in place.
+*/
+constexpr void writeFrameDigits(span<char> slots, uint32_t value) noexcept {
+  size_t index = slots.size();
+  while (value != 0 && index != 0) {
+    slots[--index]  = static_cast<char>('0' + value % 10);
+    value          /= 10;
+  }
+}
+
+/*!
+  \brief Reports whether every field of \a value fits its frame slot.
+
+  \param value Calendar reading to check.
+
+  \return \c true when the year is \c -9999 to \c 9999, month, day, hour, minute, and second are \c 0 to \c 99, the
+          millisecond is \c 0 to \c 999, and the offset is within \c -99:59 to \c +99:59.
+
+  \note Works in a constant expression.
+*/
+[[nodiscard]] constexpr bool calendarTimeFitsFrame(const chrono::CalendarTime & value) noexcept {
+  const auto offset    = static_cast<int32_t>(value.tzOffsetMinutes);
+  const auto magnitude = static_cast<int32_t>(offset < 0 ? -offset : offset);
+
+  return value.year >= -9999 && value.year <= 9999 && value.month <= 99 && value.day <= 99 && value.hour <= 99
+         && value.minute <= 99 && value.second <= 99 && value.millisecond <= 999 && magnitude <= 5999;
+}
+
 template <typename SinkT>
 [[nodiscard]] constexpr size_t formatCalendarTimeTo(SinkT & sink, const chrono::CalendarTime & value) noexcept {
-  size_t written = 0;
+  assert_message(calendarTimeFitsFrame(value),
+                 "calendar fields must fit the frame: year -9999..9999, month/day/hour/minute/second 0..99, "
+                 "millisecond 0..999, offset -99:59..99:59");
 
-  const auto year = static_cast<int32_t>(value.year);
-  if (year < 0) {
-    sink.put('-');
-    ++written;
-  }
-  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(year < 0 ? -year : year), 4);
-  sink.put('-');
-  ++written;
-  written += formatPaddedUIntTo(sink, value.month, 2);
-  sink.put('-');
-  ++written;
-  written += formatPaddedUIntTo(sink, value.day, 2);
-  sink.put('T');
-  ++written;
-  written += formatPaddedUIntTo(sink, value.hour, 2);
-  sink.put(':');
-  ++written;
-  written += formatPaddedUIntTo(sink, value.minute, 2);
-  sink.put(':');
-  ++written;
-  written += formatPaddedUIntTo(sink, value.second, 2);
-  sink.put('.');
-  ++written;
-  written += formatPaddedUIntTo(sink, value.millisecond, 3);
+  char text[sizeof(calendarTimeFrame)];
+  for (size_t index = 0; index < sizeof(calendarTimeFrame); ++index)
+    text[index] = calendarTimeFrame[index];
 
+  const auto year      = static_cast<int32_t>(value.year);
   const auto offset    = static_cast<int32_t>(value.tzOffsetMinutes);
   const auto magnitude = static_cast<uint16_t>(offset < 0 ? -offset : offset);
-  sink.put(offset < 0 ? '-' : '+');
-  ++written;
-  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(magnitude / 60), 2);
-  sink.put(':');
-  ++written;
-  written += formatPaddedUIntTo(sink, static_cast<uint16_t>(magnitude % 60), 2);
 
-  return written;
+  text[24] = offset < 0 ? '-' : '+';
+
+  const CalendarTimeField fields[] = {
+    { span<char>{text + 1, 4}, static_cast<uint16_t>(year < 0 ? -year : year)},
+    { span<char>{text + 6, 2},                                    value.month},
+    { span<char>{text + 9, 2},                                      value.day},
+    {span<char>{text + 12, 2},                                     value.hour},
+    {span<char>{text + 15, 2},                                   value.minute},
+    {span<char>{text + 18, 2},                                   value.second},
+    {span<char>{text + 21, 3},                              value.millisecond},
+    {span<char>{text + 25, 2},          static_cast<uint16_t>(magnitude / 60)},
+    {span<char>{text + 28, 2},          static_cast<uint16_t>(magnitude % 60)}
+  };
+
+  for (const CalendarTimeField & field : fields)
+    writeFrameDigits(field.slots, field.value);
+
+  const size_t start = year < 0 ? 0 : 1;
+  const size_t count = sizeof(calendarTimeFrame) - 1 - start;
+  sink.write(span<const char>{text + start, count});
+
+  return count;
 }
 
 template <typename SinkT>

@@ -74,7 +74,8 @@ namespace toy::chrono {
 
   \note A default-constructed value is all zeros, which is the base of the synthesis, not a valid calendar date.
   \note toy::format() renders the fields as stored in the ISO 8601-like form \c YYYY-MM-DDTHH:MM:SS.mmm with the
-        signed offset; it neither validates the fields nor converts them to UTC.
+        signed offset; it checks that each field fits its frame but neither validates calendar ranges nor converts the
+        reading to UTC.
 
   \sa \ref toy::chrono::SystemClock
   \sa toy::format()

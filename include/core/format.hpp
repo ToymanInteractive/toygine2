@@ -51,9 +51,11 @@ namespace toy {
   targets.
 
   A \ref toy::chrono::CalendarTime renders its fields as stored: \c YYYY-MM-DDTHH:MM:SS.mmm with the signed offset,
-  \c +00:00 for zero, at least four year digits with a minus sign for a negative year, two month, day, hour, minute,
-  and second digits, and three millisecond digits. A field wider than its minimum keeps every digit, and nothing is
-  validated or converted to UTC. \ref toy::chrono::CalendarTime::dayOfWeek does not render. A four-digit year gives
+  \c +00:00 for zero, four year digits with a minus sign for a negative year, two month, day, hour, minute, and second
+  digits, and three millisecond digits. The frame holds a year from \c -9999 to \c 9999, month, day, hour, minute, and
+  second from \c 0 to \c 99, a millisecond from \c 0 to \c 999, and an offset from \c -99:59 to \c +99:59. A field
+  outside its frame is reported by assert_message in debug builds; shipping builds keep the low digits that fit.
+  Nothing is converted to UTC, and \ref toy::chrono::CalendarTime::dayOfWeek does not render. A four-digit year gives
   twenty-nine bytes.
 
   A \ref toy::chrono::Timestamp renders the elapsed time as \c HH:MM:SS.mmm once an hour has passed, as \c MM:SS.mmm
