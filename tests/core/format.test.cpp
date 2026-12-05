@@ -43,6 +43,22 @@ FixedString<64> pointerText(uintptr_t address) noexcept {
   return text;
 }
 
+// A custom-formattable test type; ADL finds its formatter in this unnamed namespace.
+struct Label {
+  const char * text;
+};
+
+constexpr size_t formatCustom(detail::FormatContext sink, const Label & value) noexcept {
+  size_t       count  = 0;
+  const char * cursor = value.text;
+  while (*cursor != '\0') {
+    sink.put(*cursor);
+    ++cursor;
+    ++count;
+  }
+  return count;
+}
+
 } // namespace
 
 // A pattern without placeholders returns its literal text.
@@ -243,6 +259,13 @@ TEST_CASE("format/mixed_chrono_arguments") {
 
   static_assert(format<128>("{} at {}", calendar, chrono::Timestamp{}) == "2026-12-04T13:45:07.123+03:00 at 00.000",
                 "auto placeholders render both chrono types");
+}
+
+// A type outside the packed set formats through the formatCustom() overload ADL finds in its namespace. The erased
+// render is a runtime path in C++23: constant evaluation rejects the void pointer cast inside customThunk().
+TEST_CASE("format/custom_type") {
+  CHECK(format<32>("{}!", Label{"ok"}) == "ok!");
+  CHECK(format<32>("{}!", Label{"tmp"}) == "tmp!");
 }
 
 } // namespace toy

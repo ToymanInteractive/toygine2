@@ -23,7 +23,8 @@
 
   Defines \ref toy::detail::FormatArg, one tagged value per packable argument, and the toy::detail::packArg() overloads
   that pack a character, a truth value, an integer, a floating-point value, a string, an object pointer, \c nullptr,
-  a calendar reading, or a millisecond stamp. Callers use these to assemble an argument pack before a format walk.
+  a calendar reading, a millisecond stamp, or a custom-formattable object. Callers use these to assemble an argument
+  pack before a format walk.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_FORMAT_ARG_HPP_
@@ -31,10 +32,29 @@
 
 #include "core/chrono_calendar_time.hpp"
 #include "core/chrono_timestamp.hpp"
+#include "core/format_custom.hpp"
 #include "core/string_view.hpp"
 #include "format_arg_type.hpp"
 
 namespace toy::detail {
+
+/*!
+  \struct CustomValue
+  \brief The value of a custom-formattable argument: the borrowed object and its erased formatter.
+
+  Construction stores the two pointers and nothing else.
+
+  \note Assembled by the toy::detail::packArg() overload for \ref toy::CustomFormattable types.
+
+  \sa \ref toy::CustomWriteFunction
+*/
+struct CustomValue {
+  /// The object to render; borrowed for the duration of the format call.
+  const void * object;
+
+  /// Erased entry that renders the object.
+  CustomWriteFunction write;
+};
 
 /*!
   \struct FormatArg
@@ -50,8 +70,8 @@ namespace toy::detail {
   * **Trivially copyable**: a tag and a plain scalar, so a pack copies by \c memcpy and rides the stack.
   * **Fixed footprint**: the tag plus the widest union member; twenty-four bytes on a 64-bit target, fourteen to
     twenty-four on a 32-bit one by the alignment of 64-bit integers.
-  * **Constexpr support**: scalar values, calendar readings, millisecond stamps, strings, \c nullptr, and null pointers
-    pack in a constant expression; a non-null pointer address requires runtime evaluation.
+  * **Constexpr support**: scalar values, calendar readings, millisecond stamps, custom-formattable objects, strings,
+    \c nullptr, and null pointers pack in a constant expression; a non-null pointer address requires runtime evaluation.
 
   \section format_arg_usage Usage Example
 
@@ -123,6 +143,9 @@ struct FormatArg {
 
     /// A broken-down calendar reading.
     chrono::CalendarTime calendarTime;
+
+    /// A borrowed custom-formattable object paired with its erased formatter.
+    CustomValue custom;
   };
 
   /// Which union member holds the packed value.
@@ -332,6 +355,41 @@ constexpr FormatArg packArg(T * value) noexcept;
   \return The argument tagged \ref toy::detail::FormatArgType::nullptrValue.
 */
 constexpr FormatArg packArg(std::nullptr_t value) noexcept;
+
+/*!
+  \brief Erased entry for a packed custom-formattable object.
+
+  Forwards to the formatCustom() overload the namespace of \a T provides; the object arrives as the address the packer
+  stored, and the call casts it back to \c const \a T.
+
+  \tparam T Packed type; satisfies \ref toy::CustomFormattable.
+
+  \param sink   Sink the rendering goes to.
+  \param object Address the packer stored; a \c const reference to a \a T.
+
+  \return Count of bytes handed to \a sink, as returned by formatCustom().
+
+  \pre \a object names a live object of type \a T for the duration of the call, as the packer's borrow guarantees.
+*/
+template <CustomFormattable T>
+constexpr size_t customThunk(FormatContext sink, const void * object) noexcept;
+
+/*!
+  \brief Packs a custom-formattable object to the custom slot.
+
+  Stores the object's address and the erased entry that resolves to the formatCustom() overload found in the namespace
+  of \a value. Every type satisfying \ref toy::CustomFormattable packs.
+
+  \tparam ObjectType Object type; satisfies \ref toy::CustomFormattable.
+
+  \param value Object to pack.
+
+  \return The argument tagged \ref toy::detail::FormatArgType::customValue.
+
+  \note The object is borrowed; see \ref toy::detail::CustomValue.
+*/
+template <CustomFormattable ObjectType>
+constexpr FormatArg packArg(const ObjectType & value) noexcept;
 
 /*!
   \brief Deleted: any argument type the packers do not serve.

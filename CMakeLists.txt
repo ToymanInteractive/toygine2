@@ -172,6 +172,7 @@ set(HDR_CORE_LIST
     include/core/detail/string_storage.hpp
     include/core/detail/string_utils.hpp
     include/core/format.hpp
+    include/core/format_custom.hpp
     include/core/log_isink.hpp
     include/core/log_level.hpp
     include/core/log_metadata.hpp

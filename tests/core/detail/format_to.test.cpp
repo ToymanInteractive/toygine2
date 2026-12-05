@@ -120,6 +120,22 @@ constexpr detail::FormatArg stampArg(int64_t milliseconds) noexcept {
   return detail::FormatArg{.int64 = milliseconds, .type = detail::FormatArgType::timestampValue};
 }
 
+// A custom-formattable test type; ADL finds its formatter in this unnamed namespace.
+struct Label {
+  const char * text;
+};
+
+constexpr size_t formatCustom(detail::FormatContext sink, const Label & value) noexcept {
+  size_t       count  = 0;
+  const char * cursor = value.text;
+  while (*cursor != '\0') {
+    sink.put(*cursor);
+    ++cursor;
+    ++count;
+  }
+  return count;
+}
+
 } // namespace
 
 // Literal text passes through unchanged, and an empty pattern writes nothing.
@@ -360,6 +376,17 @@ TEST_CASE("format_to/dispatch/none") {
   CHECK(written("{}", detail::FormatArg{}) == 0);
 
   static_assert(written("{}", detail::FormatArg{}) == 0, "an argument without a packed value writes nothing");
+}
+
+// A custom argument renders through the erased entry the packer stored: directly over a FormatContext, through the
+// bridge over any other sink, with the walk counting its bytes among the other arguments. The erased render is a
+// runtime path in C++23: customThunk() casts away the void pointer, which constant evaluation rejects before C++26.
+TEST_CASE("format_to/dispatch/custom") {
+  CHECK(rendered("{}", detail::packArg(Label{"ok"})) == "ok");
+  CHECK(written("{}", detail::packArg(Label{"ok"})) == 2);
+  CHECK(written("{}-{}", detail::packArg(Label{"ok"}), detail::packArg(int{7})) == 4);
+  CHECK(written("{1}-{0}", detail::packArg(Label{"ok"}), detail::packArg(int{7})) == 4);
+  CHECK(recorded("x{}y", detail::packArg(Label{"ok"})) == "xoky");
 }
 
 // The returned byte count matches the number of bytes delivered to the sink.

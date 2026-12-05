@@ -128,6 +128,19 @@ constexpr FormatArg packArg(const StringType & value) noexcept {
   return FormatArg{.string = StringView{value}, .type = FormatArgType::stringValue};
 }
 
+template <CustomFormattable T>
+constexpr size_t customThunk(FormatContext sink, const void * object) noexcept {
+  return formatCustom(sink, *static_cast<const T *>(object));
+}
+
+template <CustomFormattable ObjectType>
+constexpr FormatArg packArg(const ObjectType & value) noexcept {
+  return FormatArg{
+    .custom = {std::addressof(value), &customThunk<ObjectType>},
+      .type = FormatArgType::customValue
+  };
+}
+
 template <typename T>
   requires(!std::is_function_v<T> && !std::is_same_v<T, const char>)
 constexpr FormatArg packArg(T * value) noexcept {

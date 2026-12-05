@@ -38,7 +38,8 @@ namespace toy::detail {
   slot matching their sign and width, so distinct types can share a tag. An object pointer packs to its address, and
   \ref toy::detail::FormatArgType::nullptrValue reads no union member. A calendar reading carries a tag of its own
   because it holds several fields. A millisecond stamp shares the \c int64 slot with a signed 64-bit integer under its
-  own tag, because the two render differently.
+  own tag, because the two render differently. A custom-formattable object carries a tag of its own because it stores
+  a borrowed address and its erased formatter.
 
   \sa \ref toy::detail::FormatArg
 */
@@ -61,6 +62,7 @@ enum class FormatArgType : uint8_t {
   doubleValue,       ///< The \c doubleValue member holds a \c double.
   calendarTimeValue, ///< The \c calendarTime member holds a broken-down calendar reading.
   timestampValue,    ///< The \c int64 member holds a millisecond stamp.
+  customValue,       ///< The \c custom member holds a borrowed object and its erased formatter.
 };
 
 } // namespace toy::detail
