@@ -44,8 +44,7 @@ namespace toy::detail {
 
   Construction stores the two pointers and nothing else.
 
-  \note Assembled by the toy::detail::packArg() overload for \ref toy::CustomFormattable types; \a object is borrowed,
-        so the packed argument has to outlive the object.
+  \note Assembled by the toy::detail::packArg() overload for \ref toy::CustomFormattable types.
 
   \sa \ref toy::CustomWriteFunction
 */
@@ -71,8 +70,8 @@ struct CustomValue {
   * **Trivially copyable**: a tag and a plain scalar, so a pack copies by \c memcpy and rides the stack.
   * **Fixed footprint**: the tag plus the widest union member; twenty-four bytes on a 64-bit target, fourteen to
     twenty-four on a 32-bit one by the alignment of 64-bit integers.
-  * **Constexpr support**: scalar values, calendar readings, millisecond stamps, strings, \c nullptr, and null pointers
-    pack in a constant expression; a non-null pointer address requires runtime evaluation.
+  * **Constexpr support**: scalar values, calendar readings, millisecond stamps, custom-formattable objects, strings,
+    \c nullptr, and null pointers pack in a constant expression; a non-null pointer address requires runtime evaluation.
 
   \section format_arg_usage Usage Example
 
@@ -363,19 +362,16 @@ constexpr FormatArg packArg(std::nullptr_t value) noexcept;
   Stores the object's address and the erased entry that resolves to the formatCustom() overload found in the namespace
   of \a value. Every type satisfying \ref toy::CustomFormattable packs.
 
-  \tparam T Object type; satisfies \ref toy::CustomFormattable.
+  \tparam ObjectType Object type; satisfies \ref toy::CustomFormattable.
 
   \param value Object to pack.
 
   \return The argument tagged \ref toy::detail::FormatArgType::customValue.
 
-  \note The object is borrowed: the argument stores its address, so the object has to stay alive for the duration of
-        the format call.
-  \note A type that also satisfies \ref toy::StringLike packs to neither slot: the overload resolution is ambiguous,
-        which fails the build at the call site.
+  \note The object is borrowed; see \ref toy::detail::CustomValue.
 */
-template <CustomFormattable T>
-constexpr FormatArg packArg(const T & value) noexcept;
+template <CustomFormattable ObjectType>
+constexpr FormatArg packArg(const ObjectType & value) noexcept;
 
 /*!
   \brief Deleted: any argument type the packers do not serve.

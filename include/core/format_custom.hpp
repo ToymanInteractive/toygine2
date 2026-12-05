@@ -58,7 +58,7 @@ using CustomWriteFunction = size_t (*)(detail::FormatContext sink, const void * 
   \brief Concept satisfied when \a T renders through a formatCustom() free function found in its own namespace.
 
   Constrains the toy::detail::packArg() overload that packs a type the built-in slots do not serve. The formatter
-  receives a \ref toy::detail::FormatContext and returns the bytes it handed to the sink.
+  receives a \ref toy::detail::FormatContext and returns the count of bytes it hands to the sink.
 
   \section custom_formattable_requirements Requirements
 

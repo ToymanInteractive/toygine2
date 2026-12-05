@@ -64,8 +64,7 @@ bool ConsoleSampleApp::runInternal() noexcept {
   }
   writeOutputLine(toy::StringView{""});
 
-  writeOutputLine(toy::format<128>("App Version: {}.{}.{} ({})", version().major, version().minor, version().patch,
-                                   version().revision));
+  writeOutputLine(toy::format<64>("App Version: {}", version()));
   writeOutputLine(toy::StringView{""});
 
   if (argsCount() > 1) {

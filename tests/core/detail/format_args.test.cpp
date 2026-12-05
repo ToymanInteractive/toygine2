@@ -128,14 +128,14 @@ TEST_CASE("detail/format_arg/boolean_slots") {
 }
 
 // A custom-formattable object packs to its own slot through the concept-constrained overload; the catch-all and the
-// StringLike slot stay intact. Packing evaluates in a constant expression; the erased render stays a runtime path
-// until C++26 allows the void pointer cast inside customThunk().
+// StringLike slot stay intact. Packing evaluates in a constant expression; the erased render is a runtime path in
+// C++23: constant evaluation rejects the void pointer cast inside customThunk().
 TEST_CASE("detail/format_arg/custom_slot") {
   static_assert(CustomFormattable<Label>, "a type with a conforming formatCustom satisfies the concept");
   static_assert(!CustomFormattable<Unpackable>, "a type without formatCustom does not satisfy the concept");
   static_assert(!CustomFormattable<NoexceptViolation>, "the concept requires a noexcept formatter");
   static_assert(!CanPackArg<Ambiguous>, "a type that is both StringLike and CustomFormattable is ambiguous");
-  static_assert(!CanPackArg<Unpackable>, "the deleted catch-all still rejects unformatted types");
+  static_assert(!CanPackArg<Unpackable>, "the deleted catch-all still rejects unpackable types");
   static_assert(detail::packArg(OnlyStringLike{}).type == detail::FormatArgType::stringValue,
                 "a string-like type keeps the string slot");
 
@@ -143,7 +143,8 @@ TEST_CASE("detail/format_arg/custom_slot") {
   constexpr auto        packed = detail::packArg(label);
   static_assert(packed.type == detail::FormatArgType::customValue, "a custom-formattable object packs to its own slot");
   static_assert(packed.custom.object == &label, "the packer borrows the object's address");
-  static_assert(packed.custom.write != nullptr, "the packer stores the erased entry");
+  static_assert(packed.custom.write == &detail::customThunk<Label>,
+                "the packer stores the erased entry for the packed type");
 
   CHECK(detail::packArg(label).type == detail::FormatArgType::customValue);
   CHECK(detail::packArg(label).custom.object == static_cast<const void *>(&label));
