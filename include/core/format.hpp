@@ -64,7 +64,8 @@ namespace toy {
 
   A \ref toy::CustomFormattable argument renders through the formatCustom() overload found in the argument's own
   namespace; the type defines the rendering and the bytes it hands to the sink. The packer borrows the object, so it
-  has to outlive the call.
+  has to outlive the call. Packing evaluates in a constant expression; the rendering does not in C++23, because the
+  erased entry casts away a void pointer, which constant evaluation rejects before C++26.
 
   \tparam BufferSize Storage size of the returned FixedString; its capacity() is the output budget.
   \tparam Args       Argument types; each one packs through toy::detail::packArg().

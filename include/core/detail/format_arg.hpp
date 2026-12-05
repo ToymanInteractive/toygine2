@@ -357,6 +357,24 @@ constexpr FormatArg packArg(T * value) noexcept;
 constexpr FormatArg packArg(std::nullptr_t value) noexcept;
 
 /*!
+  \brief Erased entry for a packed custom-formattable object.
+
+  Forwards to the formatCustom() overload the namespace of \a T provides; the object arrives as the address the packer
+  stored, and the call casts it back to \c const \a T.
+
+  \tparam T Packed type; satisfies \ref toy::CustomFormattable.
+
+  \param sink   Sink the rendering goes to.
+  \param object Address the packer stored; a \c const reference to a \a T.
+
+  \return Count of bytes handed to \a sink, as returned by formatCustom().
+
+  \pre \a object names a live object of type \a T for the duration of the call, as the packer's borrow guarantees.
+*/
+template <CustomFormattable T>
+constexpr size_t customThunk(FormatContext sink, const void * object) noexcept;
+
+/*!
   \brief Packs a custom-formattable object to the custom slot.
 
   Stores the object's address and the erased entry that resolves to the formatCustom() overload found in the namespace

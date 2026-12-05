@@ -67,6 +67,7 @@ struct OnlyStringLike {
   constexpr const char * c_str() const noexcept {
     return "ab";
   }
+
   constexpr size_t size() const noexcept {
     return 2;
   }
@@ -77,6 +78,7 @@ struct Ambiguous {
   constexpr const char * c_str() const noexcept {
     return "ab";
   }
+
   constexpr size_t size() const noexcept {
     return 2;
   }
@@ -105,6 +107,15 @@ constexpr size_t formatCustom(detail::FormatContext, const DeletedAddressOf &) n
 }
 
 [[maybe_unused]] void operator&(const DeletedAddressOf &) = delete;
+
+// Its formatter accepts a volatile reference; the volatile exclusion is what keeps the concept false.
+struct VolatileFriendly {
+  int payload;
+};
+
+[[maybe_unused]] constexpr size_t formatCustom(detail::FormatContext, const volatile VolatileFriendly &) noexcept {
+  return 0;
+}
 
 } // namespace
 
@@ -150,16 +161,17 @@ TEST_CASE("detail/format_arg/custom_slot") {
   static_assert(detail::packArg(OnlyStringLike{}).type == detail::FormatArgType::stringValue,
                 "a string-like type keeps the string slot");
   static_assert(CanPackArg<DeletedAddressOf>, "a deleted operator& does not opt a type out of packing");
+  static_assert(!CustomFormattable<volatile VolatileFriendly>, "the concept excludes volatile-qualified types");
 
   static constexpr DeletedAddressOf deletedAddress{7};
-  constexpr auto deletedPacked = detail::packArg(deletedAddress);
+  constexpr auto                    deletedPacked = detail::packArg(deletedAddress);
   static_assert(deletedPacked.type == detail::FormatArgType::customValue,
                 "a type with a deleted operator& packs to the custom slot");
   static_assert(deletedPacked.custom.object == std::addressof(deletedAddress),
                 "the packer stores the object's address without invoking operator&");
 
   static constexpr Label label{"ok"};
-  constexpr auto        packed = detail::packArg(label);
+  constexpr auto         packed = detail::packArg(label);
   static_assert(packed.type == detail::FormatArgType::customValue, "a custom-formattable object packs to its own slot");
   static_assert(packed.custom.object == &label, "the packer borrows the object's address");
   static_assert(packed.custom.write == &detail::customThunk<Label>,

@@ -32,6 +32,7 @@
 #define INCLUDE_CORE_FORMAT_CUSTOM_HPP_
 
 #include <concepts>
+#include <type_traits>
 
 #include "core/detail/format_context.hpp"
 
@@ -64,7 +65,8 @@ using CustomWriteFunction = size_t (*)(detail::FormatContext sink, const void * 
   \section custom_formattable_requirements Requirements
 
   A type satisfies CustomFormattable if and only if, for a value \a value of type \c const \a T and a
-  \a sink of type \ref toy::detail::FormatContext, the call formatCustom(sink, value):
+  \a sink of type \ref toy::detail::FormatContext, the type is not volatile-qualified, and the call
+  formatCustom(sink, value):
   * resolves through argument-dependent lookup to a free function declared in a namespace associated with \a T,
   * is \c noexcept,
   * returns \c size_t, the count of bytes handed to \a sink.
@@ -72,10 +74,13 @@ using CustomWriteFunction = size_t (*)(detail::FormatContext sink, const void * 
   \note A type that also satisfies \ref toy::StringLike packs to neither slot: the packArg() overload resolution is
         ambiguous, which fails the build at the call site.
 
+  \note Volatile-qualified types are excluded: the packed argument stores a plain address, which would erase the
+        qualifier.
+
   \sa \ref toy::CustomWriteFunction
 */
 template <typename T>
-concept CustomFormattable = requires(detail::FormatContext sink, const T & value) {
+concept CustomFormattable = !std::is_volatile_v<T> && requires(detail::FormatContext sink, const T & value) {
   { formatCustom(sink, value) } noexcept -> std::same_as<size_t>;
 };
 
