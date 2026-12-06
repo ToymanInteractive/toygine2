@@ -30,12 +30,15 @@
 #ifndef INCLUDE_CONSOLE_HPP_
 #define INCLUDE_CONSOLE_HPP_
 
+#include "core.hpp"
+
 /*!
   \namespace toy::console
 
   \brief Console module: the TTY terminal core and the platform screen backends that draw its output.
 */
 
+#include "console/console.hpp"
 #include "console/terminal.hpp"
 
 //----------------------------------------------------------------------------------------------------------------------

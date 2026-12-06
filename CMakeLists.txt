@@ -218,6 +218,8 @@ set(INL_VIDEO_LIST )
 
 set(SRC_CONSOLE_LIST )
 set(HDR_CONSOLE_LIST
+    include/console.hpp
+    include/console/console.hpp
     include/console/terminal.hpp)
 set(INL_CONSOLE_LIST
     include/console/terminal.inl)
@@ -249,6 +251,10 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "macOS Desktop")
                                    src/application/console_application_posix.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
+
+  include(font8x8)
+
+  list(APPEND PRIVATE_LIB_LIST font8x8::font8x8)
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_md.cpp)
