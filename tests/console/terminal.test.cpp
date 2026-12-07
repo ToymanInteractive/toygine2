@@ -183,11 +183,9 @@ struct IntGeometryBackend final {
   }
 
   static void upload(span<const Cell> cells) noexcept {
-    lastUploadSize = cells.size();
     std::ranges::copy(cells.first(std::min(cells.size(), lastUpload.size())), lastUpload.begin());
   }
 
-  static inline size_t                                      lastUploadSize = 0;
   static inline array<Cell, capacityRows * capacityColumns> lastUpload{};
 };
 
