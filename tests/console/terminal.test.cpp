@@ -87,8 +87,10 @@ using TestTerminal = toy::console::Terminal<FakeBackend>;
 
 static_assert(toy::console::ConsoleBackend<FakeBackend>, "FakeBackend must satisfy the backend contract");
 
+// The padding makes the type exactly eight bytes, so MSVC does not warn about implicit tail padding.
 struct alignas(8) OverAlignedCell {
   uint16_t value;
+  uint16_t padding[3];
 };
 
 struct AlignedBackend final {
@@ -102,15 +104,15 @@ struct AlignedBackend final {
   static void initialize() noexcept {}
 
   static Cell blankCell() noexcept {
-    return Cell{0};
+    return Cell{0, {}};
   }
 
   static Cell encodeCharacter(char character) noexcept {
-    return Cell{static_cast<uint16_t>(character)};
+    return Cell{static_cast<uint16_t>(character), {}};
   }
 
   static Cell encodeErrorCharacter(char character) noexcept {
-    return Cell{static_cast<uint16_t>(character)};
+    return Cell{static_cast<uint16_t>(character), {}};
   }
 
   static void upload(span<const Cell> cells) noexcept {
