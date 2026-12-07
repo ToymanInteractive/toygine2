@@ -31,8 +31,6 @@
 #ifndef INCLUDE_CONSOLE_TERMINAL_HPP_
 #define INCLUDE_CONSOLE_TERMINAL_HPP_
 
-#include <core.hpp>
-
 namespace toy::console {
 
 /*!
