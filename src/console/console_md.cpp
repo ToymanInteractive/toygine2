@@ -240,7 +240,7 @@ void MdBackend::initialize() noexcept {
                              .enable_mega_drive_mode    = true,
                              .bit1                      = false,
                              .bit0                      = false});
-  static_cast<void>(ClownMDSDK::MainCPU::M68k::SetInterruptMask(platform::detail::consoleInterruptMask));
+  static_cast<void>(ClownMDSDK::MainCPU::M68k::SetInterruptMask(platform::detail::verticalInterruptMask));
 }
 
 void MdBackend::upload(span<const Cell> cells) noexcept {

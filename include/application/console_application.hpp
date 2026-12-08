@@ -201,9 +201,9 @@ protected:
 
 private:
   /*!
-    \brief Prepares the system console and the engine services before the application body starts.
+    \brief Prepares the engine services and the system console before the application body starts.
 
-    The console comes up first, so runInternal() may write from its first line.
+    The engine services come up first, then the console; runInternal() may write from its first line.
 
     \return \c true when the console and the engine services are both ready, \c false when either fails.
 

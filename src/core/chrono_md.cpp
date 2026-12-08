@@ -22,8 +22,8 @@
   \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
           \ref toy::chrono::Timestamp over the V-Int frame counter.
 
-  \note Before the application enables the VDP vertical interrupt and runs initialize(), the frame counter stays at
-        zero; now() and Timestamp::now() assert on that state, while nowTicks() and frequency() stay honest.
+  \note Until initialize() runs and the VDP vertical interrupt fires, the frame counter stays at zero; now() and
+        Timestamp::now() assert when initialize() has not run, while nowTicks() and frequency() stay honest.
 
   \note The 32-bit frame counter wraps after ~2.27 years of continuous uptime on NTSC, 2.73 on PAL; differences
         within one wrap window stay exact.
@@ -71,7 +71,7 @@ void onVerticalInterrupt() noexcept {
 
 void initialize() noexcept {
   assert_message(ClownMDSDK::MainCPU::M68k::GetInterruptMask() <= interruptMaskMax,
-                 "chrono::initialize: level 6 is masked, enable the VDP vertical interrupt and unmask it first");
+                 "chrono::initialize: level 6 is masked, unmask it first");
 
   if (initialized) {
     // The counter keeps running: a re-initialization only re-fixes the timestamp origin.
