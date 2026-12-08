@@ -20,9 +20,9 @@
 
 // Constant: font8x8_basic
 // Contains an 8x8 font map for unicode points U+0020 - U+007E (printable basic latin), index 0 = U+0020.
-// Local patch: trimmed to U+0020..U+007E and unsigned char, so 0xFF glyph bytes do not narrow under -fsigned-char
-// (see thirdparty/README.md).
-unsigned char font8x8_basic[95][8] = {
+// Local patch: trimmed to U+0020..U+007E, unsigned char (0xFF glyph bytes do not narrow under -fsigned-char), and
+// const so the table stays in ROM (see thirdparty/README.md).
+const unsigned char font8x8_basic[95][8] = {
     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},   // U+0020 (space)
     { 0x18, 0x3C, 0x3C, 0x18, 0x18, 0x00, 0x18, 0x00},   // U+0021 (!)
     { 0x36, 0x36, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},   // U+0022 (")
