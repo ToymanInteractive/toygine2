@@ -19,7 +19,7 @@
 //
 /*!
   \file   console_application_md.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for Sega Mega Drive.
+  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Sega Mega Drive.
 */
 
 #include "application.hpp"

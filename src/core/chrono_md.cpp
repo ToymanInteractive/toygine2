@@ -22,8 +22,8 @@
   \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
           \ref toy::chrono::Timestamp over the V-Int frame counter.
 
-  \note Until initialize() runs and the VDP vertical interrupt fires, the frame counter stays at zero; now() and
-        Timestamp::now() assert when initialize() has not run, while nowTicks() and frequency() stay honest.
+  \note The frame counter stays at zero until initialize() runs and the first V-Int fires. now() and Timestamp::now()
+        assert until initialize() runs, while nowTicks() and frequency() remain valid.
 
   \note The 32-bit frame counter wraps after ~2.27 years of continuous uptime on NTSC, 2.73 on PAL; differences
         within one wrap window stay exact.

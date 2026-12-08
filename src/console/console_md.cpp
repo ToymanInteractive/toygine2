@@ -33,34 +33,34 @@ namespace {
 
 namespace vdp = ClownMDSDK::MainCPU::VDP;
 
-/// Plane B name table at VRAM 0xE000; the 64x32 plane spans 0xE000..0xEFFF.
+/// Plane B name table: 64x32 words at VRAM 0xE000 through 0xEFFF.
 constexpr unsigned int planeBAddress = 0xE000;
 
-/// A plane row holds 64 entries of 2 bytes, whatever the visible window shows.
+/// Bytes per plane row: 64 entries of 2 bytes, wider than the visible 40 columns.
 constexpr unsigned int planeStrideBytes = 64 * 2;
 
-/// Font tiles live at tile index 0x300, VRAM 0x6000, below the name table.
+/// First font tile: index 0x300 at VRAM 0x6000, below the name table.
 constexpr unsigned int fontTileBase = 0x300;
-/// VRAM byte address of the first font tile.
+/// Byte address of the first font tile in VRAM.
 constexpr unsigned int fontAddress  = fontTileBase * vdp::VRAM::TILE_SIZE_IN_BYTES_NORMAL;
 
 /// Printable glyphs the font carries, U+0020..U+007E.
 constexpr size_t glyphCount = 0x7E - 0x20 + 1;
 
 /*!
-  \brief Screen backend over the VDP plane B: geometry, name-table cells, and the CPU upload.
+  \brief Screen backend that draws the terminal buffer into VDP plane B.
 */
 struct MdBackend final {
-  /// Name-table word the plane reads.
+  /// Name-table word plane B reads.
   using Cell = uint16_t;
 
   /// Buffer columns: the H40 maximum.
   static constexpr size_t capacityColumns = platform::detail::consoleColumns;
   /// Buffer rows: the maximum region height, so one buffer serves both regions.
   static constexpr size_t capacityRows    = max(platform::detail::consoleNtscRows, platform::detail::consolePalRows);
-  /// Active columns; the backend selects H40.
+  /// Active columns: H40 on both regions.
   static size_t           columns;
-  /// Active rows by console region; fixed by initialize().
+  /// Active rows: NTSC until initialize() reads the console region.
   static size_t           rows;
 
   /*!
@@ -127,19 +127,17 @@ private:
   }
 };
 
-// H40 on both regions.
 size_t MdBackend::columns = platform::detail::consoleColumns;
 
-// NTSC until initialize() reads the console region.
 size_t MdBackend::rows = platform::detail::consoleNtscRows;
 
 /*!
   \brief Converts the 1bpp font to 4bpp tiles and uploads them to VRAM, one glyph at a time.
 */
 void uploadFontTiles() noexcept {
-  // Pixel n of a row reads (byte >> n) & 1, n = 0 leftmost; a tile byte keeps the left pixel in the high nibble.
+  // Pixel n is bit n of the row byte, 0 leftmost; each tile byte keeps the left pixel in the high nibble.
   for (size_t glyph = 0; glyph < glyphCount; ++glyph) {
-    // The SDK reads the source as longwords; pack each row's four bytes big-endian into one unsigned long.
+    // The SDK reads the source as longwords, so pack each row's four bytes big-endian into one unsigned long.
     array<unsigned long, vdp::VRAM::TILE_SIZE_IN_BYTES_NORMAL / 4> tile{};
 
     for (size_t row = 0; row < 8; ++row) {
@@ -175,7 +173,7 @@ void MdBackend::initialize() noexcept {
                              .bit1                      = false,
                              .bit0                      = false});
 
-  // Every register write lists all bitfields: the boot state of the registers is indeterminate.
+  // Register values after boot are indeterminate, so every write lists all bitfields.
   vdp::Write(vdp::Register00{.id                          = 0x80,
                              .bit7                        = false,
                              .bit6                        = false,
@@ -219,7 +217,7 @@ void MdBackend::initialize() noexcept {
     vdp::Register12{.id = 0x92, .window_align_bottom = false, .bit6 = false, .bit5 = false, .window_height = 0}
   );
 
-  // Zeros at VRAM 0x0000 cover plane A's name table and the scroll and sprite tables sharing the region.
+  // Zeroing from VRAM 0x0000 clears plane A's name table and the scroll and sprite tables sharing the region.
   vdp::VRAM::FillWordsWithoutDMA(0x0000, 0x800, 0);
   vdp::VSRAM::FillWordsWithoutDMA(0, vdp::VSRAM::total_words, 0);
 
@@ -244,7 +242,7 @@ void MdBackend::initialize() noexcept {
 }
 
 void MdBackend::upload(span<const Cell> cells) noexcept {
-  // The SDK reads the source as longwords; pack each cell pair big-endian into one unsigned long.
+  // The SDK reads the source as longwords, so pack each cell pair big-endian into one unsigned long.
   array<unsigned long, capacityColumns / 2> rowWords{};
 
   for (size_t row = 0; row < rows; ++row) {
@@ -258,7 +256,7 @@ void MdBackend::upload(span<const Cell> cells) noexcept {
   }
 }
 
-/// The terminal instance the public API forwards to.
+/// Shared terminal instance the public functions forward to.
 Terminal<MdBackend> terminal;
 
 } // namespace
