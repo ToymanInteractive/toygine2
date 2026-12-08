@@ -21,24 +21,12 @@
   \file   console_sample_app.cpp
   \brief  Console sample: hello world and a chrono demo.
 
-  The ConsoleApplication branch prints the greeting and version, reads toy::chrono::SystemClock,
-  toy::chrono::SteadyClock, and toy::chrono::Timestamp, then renders dynamic lines through toy::format(). The Mega
-  Drive target keeps a raw _EntryPoint.
+  Prints the greeting and version, reads toy::chrono::SystemClock, toy::chrono::SteadyClock, and
+  toy::chrono::Timestamp, then renders dynamic lines through toy::format(). IMPLEMENT_CONSOLE_APP supplies the entry
+  point on every target.
 */
 
 #include "toygine.hpp"
-
-#ifdef __MEGA_DRIVE__
-
-void _EntryPoint() {
-  ClownMDSDK::MainCPU::Debug::PrintLine("Hello world from Console sample app");
-
-  for (;;) {
-    // Run main-loop logic here.
-  }
-}
-
-#else
 
 class ConsoleSampleApp final : public toy::application::ConsoleApplication {
 public:
@@ -98,5 +86,3 @@ bool ConsoleSampleApp::runInternal() noexcept {
 }
 
 IMPLEMENT_CONSOLE_APP(ConsoleSampleApp)
-
-#endif

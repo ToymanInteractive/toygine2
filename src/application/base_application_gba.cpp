@@ -35,6 +35,7 @@ void BaseApplication::sleep([[maybe_unused]] size_t milliseconds) noexcept {}
 void BaseApplication::yield() noexcept {}
 
 bool BaseApplication::initialize() noexcept {
+  // chrono::initialize() needs the interrupt dispatcher installed; the console backend enables VBlank later.
   ::irqInit();
 
   chrono::initialize();

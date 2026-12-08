@@ -106,7 +106,7 @@ Files extracted from upstream source:
 
 Local patch (marked in the file):
 
-- `font8x8_basic.h`: the array is trimmed to U+0020..U+007E (index 0 = space), the range the console backend prints, and its type is `unsigned char`, not `char` — under the MD toolchain's `-fsigned-char` the `0xFF` glyph bytes narrow in the braced initializer and fail `-Werror`
+- `font8x8_basic.h`: the array is trimmed to U+0020..U+007E (index 0 = space), the range the console backend prints. Its type is `unsigned char`, not `char`: under the MD toolchain's `-fsigned-char` the `0xFF` glyph bytes narrow in the braced initializer and fail `-Werror`. It is `const`, so the table stays in ROM instead of a copy in RAM.
 
 ## libpng
 
