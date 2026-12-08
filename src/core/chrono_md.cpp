@@ -22,8 +22,8 @@
   \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
           \ref toy::chrono::Timestamp over the V-Int frame counter.
 
-  \note The frame counter stays at zero until initialize() runs and the first V-Int fires. now() and Timestamp::now()
-        assert until initialize() runs, while nowTicks() and frequency() remain valid.
+  \note The first initialize() resets the frame counter, so the clock counts from the first V-Int after it runs. now()
+        and Timestamp::now() assert until initialize() runs, while nowTicks() and frequency() do not.
 
   \note The 32-bit frame counter wraps after ~2.27 years of continuous uptime on NTSC, 2.73 on PAL; differences
         within one wrap window stay exact.
