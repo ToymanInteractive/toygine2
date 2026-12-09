@@ -25,6 +25,7 @@
 #include <font8x8_basic.h>
 
 #include "console.hpp"
+#include "console/detail/font_tiles.hpp"
 #include "platforms/platform_config.hpp"
 
 namespace toy::console {
@@ -135,20 +136,18 @@ size_t MdBackend::rows = platform::detail::consoleNtscRows;
   \brief Converts the 1bpp font to 4bpp tiles and uploads them to VRAM, one glyph at a time.
 */
 void uploadFontTiles() noexcept {
-  // Pixel n is bit n of the row byte, 0 leftmost; each tile byte keeps the left pixel in the high nibble.
   for (size_t glyph = 0; glyph < glyphCount; ++glyph) {
     // The SDK reads the source as longwords, so pack each row's four bytes big-endian into one unsigned long.
     array<unsigned long, vdp::VRAM::TILE_SIZE_IN_BYTES_NORMAL / 4> tile{};
 
     for (size_t row = 0; row < 8; ++row) {
-      const auto    pixels = static_cast<uint8_t>(font8x8_basic[glyph][row]);
-      unsigned long word   = 0;
+      // The pixel order of the 4bpp pair is the Mega Drive one: the left pixel goes to the high nibble.
+      const auto bytes = detail::packRow(static_cast<uint8_t>(font8x8_basic[glyph][row]), detail::PixelOrder::leftHigh);
 
-      for (size_t pair = 0; pair < 4; ++pair) {
-        const auto left   = (pixels >> (pair * 2)) & 1;
-        const auto right  = (pixels >> (pair * 2 + 1)) & 1;
-        word             |= static_cast<unsigned long>(left << 4 | right) << (24 - pair * 8);
-      }
+      unsigned long word = 0;
+
+      for (size_t pair = 0; pair < 4; ++pair)
+        word |= static_cast<unsigned long>(bytes[pair]) << (24 - pair * 8);
 
       tile[row] = word;
     }

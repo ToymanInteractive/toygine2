@@ -220,6 +220,7 @@ set(SRC_CONSOLE_LIST )
 set(HDR_CONSOLE_LIST
     include/console.hpp
     include/console/console.hpp
+    include/console/detail/font_tiles.hpp
     include/console/terminal.hpp)
 set(INL_CONSOLE_LIST
     include/console/terminal.inl)
