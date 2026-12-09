@@ -35,10 +35,10 @@ namespace toy::console::detail {
 
 /*!
   \enum  PixelOrder
-  \brief The nibble a 4bpp tile byte keeps the left pixel of its pair in.
+  \brief Nibble that holds the left pixel of a 4bpp pair.
 
   A 4bpp tile byte carries two pixels. The Sega Mega Drive reads the left pixel from the high nibble, the Nintendo
-  Game Boy Advance from the low nibble, so the packing takes the order as a parameter instead of assuming one of them.
+  Game Boy Advance from the low nibble.
 */
 enum class PixelOrder {
   leftHigh, ///< Left pixel in the high nibble: the Sega Mega Drive layout.
@@ -49,9 +49,9 @@ enum class PixelOrder {
   \brief Packs one row of eight 1bpp pixels into four 4bpp bytes.
 
   \param row   Row of the 1bpp font: bit n carries pixel n, pixel 0 leftmost.
-  \param order Nibble the left pixel of a pair goes to.
+  \param order Nibble that receives the left pixel of a pair.
 
-  \return Four bytes, the pairs of the row from left to right.
+  \return Four bytes, one per pair, left to right.
 */
 constexpr array<uint8_t, 4> packRow(uint8_t row, PixelOrder order) noexcept {
   array<uint8_t, 4> packed{};
@@ -71,7 +71,7 @@ constexpr array<uint8_t, 4> packRow(uint8_t row, PixelOrder order) noexcept {
   \brief Packs eight 1bpp rows into one 4bpp tile.
 
   \param rows  Eight rows of the 1bpp font: bit n carries pixel n, pixel 0 leftmost.
-  \param order Nibble the left pixel of a pair goes to.
+  \param order Nibble that receives the left pixel of a pair.
 
   \return Thirty-two bytes: the rows in order, four bytes each.
 */

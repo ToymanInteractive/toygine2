@@ -22,8 +22,8 @@
   \brief  The custom-formatter contract a type outside the packed set satisfies.
 
   Defines \ref toy::CustomFormattable, the concept a type satisfies when a formatCustom() free function renders it
-  through \ref toy::detail::FormatContext, and \ref toy::CustomWriteFunction, the erased signature
-  \ref toy::detail::FormatArg stores for such a type. Used when a caller passes a project type to toy::format().
+  through toy::detail::FormatContext, and \ref toy::CustomWriteFunction, the erased signature
+  toy::detail::FormatArg stores for such a type. Used when a caller passes a project type to toy::format().
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -41,7 +41,7 @@ namespace toy {
 /*!
   \brief Erased entry a packed custom-formattable object renders through.
 
-  Receives the sink as \ref toy::detail::FormatContext and the object's address as stored at packing time, and returns
+  Receives the sink as toy::detail::FormatContext and the object's address as stored at packing time, and returns
   the count of bytes handed to the sink. The packer resolves it to toy::detail::customThunk(), which forwards to the
   formatCustom() overload the concept requires.
 
@@ -60,12 +60,12 @@ using CustomWriteFunction = size_t (*)(detail::FormatContext sink, const void * 
          with \a T.
 
   Constrains the toy::detail::packArg() overload that packs a type the built-in slots do not serve. The formatter
-  receives a \ref toy::detail::FormatContext and returns the count of bytes it hands to the sink.
+  receives a toy::detail::FormatContext and returns the count of bytes it hands to the sink.
 
   \section custom_formattable_requirements Requirements
 
   A type satisfies CustomFormattable if and only if, for a value \a value of type \c const \a T and a
-  \a sink of type \ref toy::detail::FormatContext, the type is not volatile-qualified, and the call
+  \a sink of type toy::detail::FormatContext, the type is not volatile-qualified, and the call
   formatCustom(sink, value):
   * resolves through argument-dependent lookup to a free function declared in a namespace associated with \a T,
   * is \c noexcept,

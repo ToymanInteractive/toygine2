@@ -141,7 +141,7 @@ void uploadFontTiles() noexcept {
     array<unsigned long, vdp::VRAM::TILE_SIZE_IN_BYTES_NORMAL / 4> tile{};
 
     for (size_t row = 0; row < 8; ++row) {
-      // The pixel order of the 4bpp pair is the Mega Drive one: the left pixel goes to the high nibble.
+      // The Mega Drive keeps the left pixel of a pair in the high nibble.
       const auto bytes = detail::packRow(static_cast<uint8_t>(font8x8_basic[glyph][row]), detail::PixelOrder::leftHigh);
 
       unsigned long word = 0;

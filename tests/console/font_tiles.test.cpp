@@ -19,7 +19,7 @@
 //
 /*!
   \file   font_tiles.test.cpp
-  \brief  Unit tests for the 4bpp tile packing of \ref toy::console::detail.
+  \brief  Unit tests for the 4bpp tile packing in toy::console::detail.
 */
 
 #include "console.hpp"
@@ -28,7 +28,7 @@
 
 namespace toy::console::detail {
 
-// The pair order is what mirrors the whole font: a wrong order still reads as text at a glance.
+// A wrong pair order still looks like text at a glance, so the nibble placement is pinned here.
 TEST_CASE("console/detail/pixel_order/places_the_left_pixel_in_the_chosen_nibble") {
   static_assert(packRow(0b00000001, PixelOrder::leftLow) == array<uint8_t, 4>{0x01, 0x00, 0x00, 0x00},
                 "the left pixel of a 4bpp pair belongs to the low nibble");
@@ -36,7 +36,6 @@ TEST_CASE("console/detail/pixel_order/places_the_left_pixel_in_the_chosen_nibble
                 "the left pixel of a 4bpp pair belongs to the high nibble");
 }
 
-// The row bit order keeps pixel 0 leftmost under either nibble order.
 TEST_CASE("console/detail/pixel_order/keeps_the_row_bit_order_leftmost") {
   static_assert(packRow(0b10000000, PixelOrder::leftLow) == array<uint8_t, 4>{0x00, 0x00, 0x00, 0x10},
                 "the row bit order keeps pixel 0 leftmost");
@@ -44,7 +43,7 @@ TEST_CASE("console/detail/pixel_order/keeps_the_row_bit_order_leftmost") {
                 "the row bit order keeps pixel 0 leftmost");
 }
 
-// A wrong row stride scrambles the glyph even when the pair order is right.
+// A wrong row stride scrambles the glyph even with the pair order right.
 TEST_CASE("console/detail/tile_layout/keeps_each_row_in_its_four_bytes") {
   constexpr array<uint8_t, 8> rows{0b00000001, 0b10000000, 0, 0, 0, 0, 0, 0b00000001};
 

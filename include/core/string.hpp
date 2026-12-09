@@ -21,7 +21,7 @@
   \file   string.hpp
   \brief  Owning string over a character buffer chosen by a template argument.
 
-  Defines \ref toy::String, which follows the \c std::basic_string interface over any \ref toy::detail::StringStorage,
+  Defines \ref toy::String, which follows the \c std::basic_string interface over any toy::detail::StringStorage,
   and \ref toy::FixedString, its form over a buffer inside the object. Used where text has to outlive the characters it
   was built from, such as the message of a \ref toy::log::Record.
 
@@ -48,12 +48,12 @@ namespace toy {
   \ref toy::FixedString keeps them inside the object and allocates nothing.
 
   \tparam storageType Buffer that holds the characters, the terminator, and the length; satisfies
-                      \ref toy::detail::StringStorage.
+                      toy::detail::StringStorage.
 
   \section string_features Key Features
 
   * **Storage by template argument**: the same interface over a fixed buffer or any other
-    \ref toy::detail::StringStorage, so the choice between a heap and none stays out of the calling code.
+    toy::detail::StringStorage, so the choice between a heap and none stays out of the calling code.
   * **Standard interface**: construction, assignment, element access, modifiers, search, comparison, and the free
     functions follow \c std::basic_string, with \ref toy::StringLike types taking the place of string views.
   * **Counted length**: size() decides what every operation reads, so a \c '\\0' inside the string is an ordinary
@@ -84,11 +84,11 @@ namespace toy {
   \section string_performance Performance Characteristics
 
   * **Element access, size(), and c_str()**: O(1).
-  * **Copy and move**: whatever the storage costs; \ref toy::detail::FixedStringStorage copies the whole object up to
+  * **Copy and move**: whatever the storage costs; toy::detail::FixedStringStorage copies the whole object up to
     \ref toy::platform::inlineCopyMaxBytes and the characters in use above it, and has no buffer to hand over on a
     move or a swap.
   * **Append and push_back**: O(m) in the characters added, plus whatever growing the storage costs; nothing for
-    \ref toy::detail::FixedStringStorage.
+    toy::detail::FixedStringStorage.
   * **Insert, erase, and replace**: O(n) in the characters that move behind the edited range.
   * **Substring search**: O(n * m) in the length of the string and of the pattern; nothing is indexed between calls.
   * **Character-set search**: O(n + m) in the length of the string and the size of the set; each call builds one
@@ -103,7 +103,7 @@ namespace toy {
     rejects leaves the string unchanged, and an offset past the end selects an empty range; each member states which.
   * **Allocation**: the string allocates only where its storage does; \ref toy::FixedString never does.
   * **Iterator validity**: a call that grows the string may move the buffer of a storage that reallocates;
-    \ref toy::detail::FixedStringStorage never moves it.
+    toy::detail::FixedStringStorage never moves it.
   * **Type safety**: construction and assignment from \c nullptr are deleted, so the null case fails to compile.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
@@ -120,7 +120,7 @@ namespace toy {
            that checks capacity() first.
 
   \sa \ref toy::StringView
-  \sa \ref toy::detail::FixedStringStorage
+  \sa toy::detail::FixedStringStorage
 */
 template <detail::StringStorage storageType>
 class String {
@@ -153,7 +153,7 @@ public:
   /*!
     \brief Builds an empty string.
 
-    Allocates only if the default constructor of the storage does; \ref toy::detail::FixedStringStorage does not, and
+    Allocates only if the default constructor of the storage does; toy::detail::FixedStringStorage does not, and
     writes only the terminator.
 
     \post size() returns \c 0, and c_str() points at \c '\\0'.
@@ -339,7 +339,7 @@ public:
     \brief Builds a string from a copy of \a other.
 
     Copies the storage through its copy constructor, so the two strings share no buffer and the copy allocates only if
-    that storage does. \ref toy::detail::FixedStringStorage copies the whole object up to
+    that storage does. toy::detail::FixedStringStorage copies the whole object up to
     \ref toy::platform::inlineCopyMaxBytes and only the characters in use above it.
 
     \param other String to copy.
@@ -354,13 +354,13 @@ public:
     \brief Builds a string that takes over the storage of \a other.
 
     Moves the storage through its move constructor, so a storage that owns heap memory hands over its buffer instead of
-    allocating. \ref toy::detail::FixedStringStorage has no buffer to hand over and copies as the copy constructor does.
+    allocating. toy::detail::FixedStringStorage has no buffer to hand over and copies as the copy constructor does.
 
     \param other String to take the storage from.
 
     \post size() and c_str() read what \a other held before the call.
     \post \a other holds whatever the move constructor of the storage leaves;
-          over \ref toy::detail::FixedStringStorage, its original characters.
+          over toy::detail::FixedStringStorage, its original characters.
 
     \sa String(const String &)
   */
@@ -382,7 +382,7 @@ public:
     \post size() returns the smaller of \a count and the length of \a other minus \a pos, and c_str() reads those bytes
           followed by \c '\\0'.
     \post \a other holds whatever the move constructor of the storage leaves;
-          over \ref toy::detail::FixedStringStorage, its original characters.
+          over toy::detail::FixedStringStorage, its original characters.
 
     \warning A shipping build skips the position check and leaves the string empty when \a pos is past the end of
              \a other.
@@ -410,7 +410,7 @@ public:
   /*!
     \brief Destroys the string and its storage.
 
-    Releases what the destructor of the storage releases; \ref toy::detail::FixedStringStorage releases nothing.
+    Releases what the destructor of the storage releases; toy::detail::FixedStringStorage releases nothing.
 
     \post Pointers returned by c_str() dangle.
   */
@@ -420,7 +420,7 @@ public:
     \brief Replaces the contents with a copy of \a other.
 
     Assigns the storage through its copy assignment, so the storage decides what the copy costs:
-    \ref toy::detail::FixedStringStorage copies the whole object up to \ref toy::platform::inlineCopyMaxBytes and only
+    toy::detail::FixedStringStorage copies the whole object up to \ref toy::platform::inlineCopyMaxBytes and only
     the characters in use above it.
 
     \param other String to copy; may be this string.
@@ -437,7 +437,7 @@ public:
     \brief Replaces the contents with those of \a other, taking over its storage where the storage allows.
 
     Assigns the storage through its move assignment. A storage that owns heap memory hands over its buffer;
-    \ref toy::detail::FixedStringStorage has nothing to hand over and copies as the copy assignment does.
+    toy::detail::FixedStringStorage has nothing to hand over and copies as the copy assignment does.
 
     \param other String to take the contents from; may be this string.
 
@@ -445,7 +445,7 @@ public:
 
     \post size() and c_str() read what \a other held before the call.
     \post \a other holds whatever the move assignment of the storage leaves;
-          over \ref toy::detail::FixedStringStorage, its original characters.
+          over toy::detail::FixedStringStorage, its original characters.
 
     \sa assign(String &&)
   */
@@ -860,7 +860,7 @@ public:
 
     A write through the pointer changes characters, never size().
 
-    \return Pointer to the first character, never \c nullptr for a storage meeting the \ref toy::detail::StringStorage
+    \return Pointer to the first character, never \c nullptr for a storage meeting the toy::detail::StringStorage
             guarantees.
 
     \pre A write stays below offset size(), or writes \c '\\0' to the terminator at size().
@@ -884,7 +884,7 @@ public:
     \brief Returns the pointer to the null-terminated characters.
 
     \return Pointer to the first character of the storage, never \c nullptr for a storage meeting the
-            \ref toy::detail::StringStorage guarantees.
+            toy::detail::StringStorage guarantees.
 
     \note The pointer stays valid while the string lives and its storage keeps the same buffer.
 
@@ -1052,7 +1052,7 @@ public:
   /*!
     \brief Returns the longest length the storage can hold.
 
-    Never changes and is never less than capacity(); over \ref toy::detail::FixedStringStorage the two are equal, since
+    Never changes and is never less than capacity(); over toy::detail::FixedStringStorage the two are equal, since
     the buffer never grows.
 
     \return Largest value size() may take, as the storage reports it.
@@ -1084,7 +1084,7 @@ public:
   /*!
     \brief Prepares the storage to hold \a newCapacity characters without growing again.
 
-    Passes the request to the storage: \ref toy::detail::FixedStringStorage checks it against its buffer and allocates
+    Passes the request to the storage: toy::detail::FixedStringStorage checks it against its buffer and allocates
     nothing, while a storage that owns heap memory may allocate here. A request no greater than capacity() keeps the
     buffer where it is, and no request shrinks it, as in \c std::basic_string since C++20.
 
@@ -1117,7 +1117,7 @@ public:
   /*!
     \brief Asks the storage to release the capacity the characters do not use.
 
-    The request is non-binding, as in \c std::basic_string: \ref toy::detail::FixedStringStorage keeps its buffer as it
+    The request is non-binding, as in \c std::basic_string: toy::detail::FixedStringStorage keeps its buffer as it
     is.
 
     \post size() and the characters are unchanged, and capacity() is no less than size().
@@ -2202,14 +2202,14 @@ public:
     \brief Exchanges the contents of this string and \a other.
 
     Swaps the two storages through \c std::ranges::swap: a free \c swap found for the storage type by argument-dependent
-    lookup, or else a move construction and two move assignments. \ref toy::detail::FixedStringStorage has no such
+    lookup, or else a move construction and two move assignments. toy::detail::FixedStringStorage has no such
     \c swap, so its characters are copied both ways.
 
     \param other String to exchange contents with; may be this string.
 
     \post This string holds what \a other held before the call, and \a other holds what this string held.
 
-    \note With \ref toy::detail::FixedStringStorage, pointers and iterators keep their addresses and read the other
+    \note With toy::detail::FixedStringStorage, pointers and iterators keep their addresses and read the other
           string's characters after the call.
 
     \sa assign(String &&)
@@ -2901,7 +2901,7 @@ public:
     \pre \a pos is not greater than size(), checked by assert_message in debug builds.
 
     \post This string holds whatever the move constructor of the storage leaves;
-          over \ref toy::detail::FixedStringStorage, its original characters.
+          over toy::detail::FixedStringStorage, its original characters.
 
     \warning A shipping build skips the check and returns an empty string when \a pos is past the end.
 
@@ -3116,7 +3116,7 @@ private:
 
   \tparam Capacity Size of the buffer in bytes, the terminator included; the string holds at most \a Capacity \c - \c 1
                    characters. Must be greater than \c 0, checked by a static assertion in
-                   \ref toy::detail::FixedStringStorage.
+                   toy::detail::FixedStringStorage.
 
   \sa \ref toy::String
 */
@@ -3129,7 +3129,7 @@ using FixedString = String<detail::FixedStringStorage<Capacity>>;
   Takes \a lhs by value: an lvalue is copied and an rvalue moved, so a chain such as \c a \c + \c b \c + \c c appends
   into one string, as the rvalue overloads of \c std::basic_string do.
 
-  \tparam storageType Storage of the string operand and of the result; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of the string operand and of the result; satisfies toy::detail::StringStorage.
   \tparam StringType  Type of the right side; satisfies \ref toy::StringLike.
 
   \param lhs String to append to.
@@ -3151,7 +3151,7 @@ template <detail::StringStorage storageType, StringLike StringType>
 /*!
   \brief Returns \a lhs followed by the null-terminated byte string \a rhs.
 
-  \tparam storageType Storage of the string operand and of the result; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of the string operand and of the result; satisfies toy::detail::StringStorage.
 
   \param lhs String to append to.
   \param rhs Null-terminated byte string to append.
@@ -3173,7 +3173,7 @@ template <detail::StringStorage storageType>
 /*!
   \brief Returns \a lhs followed by the character \a rhs.
 
-  \tparam storageType Storage of the string operand and of the result; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of the string operand and of the result; satisfies toy::detail::StringStorage.
 
   \param lhs String to append to.
   \param rhs Character to append.
@@ -3194,7 +3194,7 @@ template <detail::StringStorage storageType>
 /*!
   \brief Returns a new string holding the null-terminated byte string \a lhs followed by \a rhs.
 
-  \tparam storageType Storage of \a rhs and of the result; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of \a rhs and of the result; satisfies toy::detail::StringStorage.
 
   \param lhs Null-terminated byte string that comes first.
   \param rhs String whose characters follow.
@@ -3215,7 +3215,7 @@ template <detail::StringStorage storageType>
 /*!
   \brief Returns a new string holding the character \a lhs followed by \a rhs.
 
-  \tparam storageType Storage of \a rhs and of the result; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of \a rhs and of the result; satisfies toy::detail::StringStorage.
 
   \param lhs Character that comes first.
   \param rhs String whose characters follow.
@@ -3238,7 +3238,7 @@ template <detail::StringStorage storageType>
   Takes a view rather than any string-like type on the left, as \c std::basic_string takes a \c std::basic_string_view,
   so a string on both sides reaches the overload that copies the left one.
 
-  \tparam storageType Storage of \a rhs and of the result; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of \a rhs and of the result; satisfies toy::detail::StringStorage.
 
   \param lhs View whose characters come first.
   \param rhs String whose characters follow.
@@ -3261,7 +3261,7 @@ template <detail::StringStorage storageType>
   Compares the lengths first, then the bytes, so a \c '\\0' inside either side takes part. The compiler derives \c !=
   and the reversed operand order from this operator.
 
-  \tparam storageType Storage of \a lhs; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of \a lhs; satisfies toy::detail::StringStorage.
   \tparam StringType  Type of the right side; satisfies \ref toy::StringLike.
 
   \param lhs String to compare.
@@ -3277,7 +3277,7 @@ template <detail::StringStorage storageType, StringLike StringType>
 /*!
   \brief Reports whether \a lhs holds the characters of the null-terminated byte string \a rhs.
 
-  \tparam storageType Storage of \a lhs; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of \a lhs; satisfies toy::detail::StringStorage.
 
   \param lhs String to compare.
   \param rhs Null-terminated byte string to compare with.
@@ -3297,7 +3297,7 @@ template <detail::StringStorage storageType>
   Orders as toy::String::compare() does: bytes as \c unsigned \c char, then length. The compiler derives \c <, \c <=,
   \c >, \c >=, and the reversed operand order from this operator.
 
-  \tparam storageType Storage of \a lhs; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of \a lhs; satisfies toy::detail::StringStorage.
   \tparam StringType  Type of the right side; satisfies \ref toy::StringLike.
 
   \param lhs String to order.
@@ -3314,7 +3314,7 @@ template <detail::StringStorage storageType, StringLike StringType>
 /*!
   \brief Orders \a lhs against the null-terminated byte string \a rhs lexicographically.
 
-  \tparam storageType Storage of \a lhs; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of \a lhs; satisfies toy::detail::StringStorage.
 
   \param lhs String to order.
   \param rhs Null-terminated byte string to order against.
@@ -3335,7 +3335,7 @@ template <detail::StringStorage storageType>
   Calls lhs.swap(rhs), and argument-dependent lookup finds it beside \c using \c std::swap, the form generic code
   writes.
 
-  \tparam storageType Storage of both strings; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of both strings; satisfies toy::detail::StringStorage.
 
   \param lhs First string.
   \param rhs Second string.
@@ -3352,7 +3352,7 @@ constexpr void swap(String<storageType> & lhs, String<storageType> & rhs) noexce
 
   Keeps the order of the remaining characters and moves them toward the front in one pass.
 
-  \tparam storageType Storage of \a string; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of \a string; satisfies toy::detail::StringStorage.
 
   \param string String to edit.
   \param value  Character to remove.
@@ -3374,7 +3374,7 @@ constexpr String<storageType>::size_type erase(String<storageType> & string, cha
   Keeps the order of the remaining characters and moves them toward the front in one pass. The predicate runs once per
   character, through \c std::ref, so the copies the algorithm makes share one object.
 
-  \tparam storageType Storage of \a string; satisfies \ref toy::detail::StringStorage.
+  \tparam storageType Storage of \a string; satisfies toy::detail::StringStorage.
   \tparam Predicate   Callable on a \c char \c & that returns a value convertible to \c bool; satisfies
                       \c std::predicate.
 

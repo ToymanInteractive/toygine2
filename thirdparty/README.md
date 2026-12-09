@@ -104,7 +104,7 @@ Files extracted from upstream source:
 
 `font8x8_basic.h` defines the glyph array in the header; include it from a single translation unit. Bits read least-significant first: pixel n of a row is `(byte >> n) & 1`, n = 0 is the leftmost pixel.
 
-The console backends convert the font to 4bpp tiles, each with the pixel order of its target: the Mega Drive keeps the left pixel of a pair in the high nibble, the Game Boy Advance in the low nibble. The order is a parameter of the shared converter in `include/console/detail/font_tiles.hpp`.
+The console backends convert the font to 4bpp tiles in their target's pixel order: the Mega Drive keeps the left pixel of a pair in the high nibble, the Game Boy Advance in the low nibble. The order is a parameter of the shared converter in `include/console/detail/font_tiles.hpp`.
 
 Local patch (marked in the file):
 

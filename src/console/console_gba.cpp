@@ -49,7 +49,7 @@ constexpr size_t glyphCount = 0x7E - 0x20 + 1;
 /// Bytes of one 4bpp tile.
 constexpr size_t tileBytes = 32;
 
-/// Map entries per row: the screen map is 32x32 entries wide.
+/// Columns in the 32x32 screen map.
 constexpr size_t mapColumns = 32;
 
 /// Palette number of the ordinary text.
@@ -152,7 +152,7 @@ void uploadFontTiles() noexcept {
 
     auto * const destination = reinterpret_cast<volatile uint16_t *>(VRAM + fontOffset + glyph * tileBytes);
 
-    // VRAM takes 16-bit writes only, and it keeps the byte order of the tile.
+    // VRAM accepts 16-bit writes only, so each pair of tile bytes becomes one little-endian halfword.
     for (size_t half = 0; half < tile.size() / 2; ++half)
       destination[half] = static_cast<uint16_t>(tile[half * 2] | tile[half * 2 + 1] << 8);
   }
@@ -169,10 +169,10 @@ void fillScreenMap() noexcept {
 }
 
 void GbaBackend::initialize() noexcept {
-  // Forced blank gives free access to VRAM and palette RAM while the font and the map are uploaded.
+  // Forced blank makes VRAM and palette RAM accessible while the font and the map are uploaded.
   REG_DISPCNT = forcedBlank | displayEnableBg0;
 
-  // Background 0: character base block 0, screen base block 16, 16 colors of 16 palettes, 256x256 pixels.
+  // Background 0: character base block 0, screen base block 16, 4bpp with 16 palettes, 256x256 pixels.
   REG_BG0CNT = screenBaseBlock16;
 
   // The map is written in screen coordinates, so pin the background scroll to the origin.
