@@ -21,7 +21,7 @@
   \file   format.hpp
   \brief  Format entry points that render into a fixed-size string.
 
-  Declares toy::format() and toy::vformat(). Both pack arguments into a stack array of \ref toy::detail::FormatArg and
+  Declares toy::format() and toy::vformat(). Both pack arguments into a stack array of toy::detail::FormatArg and
   render through a fixed-capacity sink into a \ref toy::FixedString returned by value. Use them when formatting needs a
   fixed-size result owned by the caller.
 

@@ -539,6 +539,7 @@ concept ConceptName = /* ... */;
 
 * Do not use `\ref` for standard library symbols (`std::string`, `std::vector`, `std::fwrite`) or for external URLs.
 * Do not use `\ref` for macros and preprocessor identifiers (`LOG_MIN_LEVEL`, `ENABLE_BITWISE_OPERATORS`, `assert_message`).
+* **Symbols excluded from the docs build:** a symbol declared only under a `docs/Doxyfile.in` `EXCLUDE` path has no Doxygen entry, so `\ref` to it fails the build. Use plain text (`toy::detail::StringStorage`); when adding an internal directory to `EXCLUDE`, convert existing `\ref` uses in documented headers in the same change.
 * **Barrel include policy** (`.inl` and internal `.hpp` `\file` blocks): the line `\note Included by <barrel>.hpp only; do not include this file directly.` must use the real barrel filename as **plain text** (or `\c <barrel>.hpp` if monospace helps). **Do not** write `\ref core.hpp` (or similar) there—the filename is not a documented symbol; `\ref` is reserved for types, enums, namespaces, and concepts as above.
 
 ### Documentation Pre-Commit Checklist

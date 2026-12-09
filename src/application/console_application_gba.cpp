@@ -19,21 +19,22 @@
 //
 /*!
   \file   console_application_gba.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for Game Boy Advance.
+  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Game Boy Advance.
 */
 
-#include <gba_console.h>
+#include <gba_interrupt.h>
 #include <gba_systemcalls.h>
 
 #include "application.hpp"
+#include "console.hpp"
 
 namespace toy::application {
 
 // The VBlank interrupt stays enabled because idleSystemConsole() waits on it after run() returns.
 bool ConsoleApplication::initializeSystemConsole() noexcept {
-  ::irqEnable(IRQ_VBLANK);
+  toy::console::initialize();
 
-  ::consoleDemoInit();
+  ::irqEnable(IRQ_VBLANK);
 
   return true;
 }
@@ -42,13 +43,12 @@ void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, boo
   if (text.empty() && !newLine)
     return;
 
-  FILE * const stream = isError ? stderr : stdout;
-
-  if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stream);
-
   if (newLine)
-    ::fputc('\n', stream);
+    toy::console::writeLine(text, isError);
+  else if (isError)
+    toy::console::writeError(text);
+  else
+    toy::console::write(text);
 }
 
 void ConsoleApplication::idleSystemConsole() noexcept {

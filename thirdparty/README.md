@@ -104,6 +104,8 @@ Files extracted from upstream source:
 
 `font8x8_basic.h` defines the glyph array in the header; include it from a single translation unit. Bits read least-significant first: pixel n of a row is `(byte >> n) & 1`, n = 0 is the leftmost pixel.
 
+The console backends convert the font to 4bpp tiles in their target's pixel order: the Mega Drive keeps the left pixel of a pair in the high nibble, the Game Boy Advance in the low nibble. The order is a parameter of the shared converter in `include/console/detail/font_tiles.hpp`.
+
 Local patch (marked in the file):
 
 - `font8x8_basic.h`: the array is trimmed to U+0020..U+007E (index 0 = space), the range the console backend prints. Its type is `unsigned char`, not `char`: under the MD toolchain's `-fsigned-char` the `0xFF` glyph bytes narrow in the braced initializer and fail `-Werror`. It is `const`, so the table stays in ROM instead of a copy in RAM.
