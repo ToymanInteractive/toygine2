@@ -21,9 +21,9 @@
   \file   font_tiles.hpp
   \brief  The 4bpp tile packing shared by the console backends.
 
-  Defines \ref toy::console::detail::PixelOrder and the packing functions that turn the 1bpp font rows into the 4bpp
-  tiles the Sega Mega Drive and the Nintendo Game Boy Advance store in VRAM. The two targets order the pixels of a pair
-  differently, so the order is a parameter of the packing.
+  Defines PixelOrder and the packing functions that turn the 1bpp font rows into the 4bpp tiles the Sega Mega Drive
+  and the Nintendo Game Boy Advance store in VRAM. The two targets order the pixels of a pair differently, so the
+  order is a parameter of the packing.
 
   \note Internal header of the console module: the platform backends include it, consumers do not.
 */

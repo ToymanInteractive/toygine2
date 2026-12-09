@@ -44,4 +44,21 @@ TEST_CASE("console/detail/pixel_order/keeps_the_row_bit_order_leftmost") {
                 "the row bit order keeps pixel 0 leftmost");
 }
 
+// A wrong row stride scrambles the glyph even when the pair order is right.
+TEST_CASE("console/detail/tile_layout/keeps_each_row_in_its_four_bytes") {
+  constexpr array<uint8_t, 8> rows{0b00000001, 0b10000000, 0, 0, 0, 0, 0, 0b00000001};
+
+  constexpr auto tileLow  = packTile(rows, PixelOrder::leftLow);
+  constexpr auto tileHigh = packTile(rows, PixelOrder::leftHigh);
+
+  static_assert(tileLow.size() == 32, "a 4bpp tile holds 32 bytes");
+  static_assert(tileLow[0] == 0x01 && tileLow[1] == 0 && tileLow[2] == 0 && tileLow[3] == 0,
+                "the first row starts at byte 0");
+  static_assert(tileLow[4] == 0 && tileLow[5] == 0 && tileLow[6] == 0 && tileLow[7] == 0x10,
+                "the second row starts at byte 4");
+  static_assert(tileLow[28] == 0x01 && tileLow[29] == 0 && tileLow[30] == 0 && tileLow[31] == 0,
+                "the last row starts at byte 28");
+  static_assert(tileHigh[0] == 0x10 && tileHigh[7] == 0x01, "the whole tile keeps the requested nibble order");
+}
+
 } // namespace toy::console::detail

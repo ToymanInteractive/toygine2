@@ -21,8 +21,9 @@
   \file   console.hpp
   \brief  Free-function screen TTY API of the engine console module.
 
-  Declares the free-function screen API over \ref toy::console::Terminal. The Mega Drive backend defines the
-  functions; other targets leave them undefined at link time, and the template remains the portable core.
+  Declares the free-function screen API over \ref toy::console::Terminal. The Mega Drive and Game Boy Advance
+  backends define the functions; other targets leave them undefined at link time, and the template remains the
+  portable core.
 */
 
 #ifndef INCLUDE_CONSOLE_CONSOLE_HPP_

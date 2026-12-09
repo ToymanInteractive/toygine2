@@ -18,8 +18,8 @@
 # DEALINGS IN THE SOFTWARE.
 #-----------------------------------------------------------------------------------------------------------------------
 
-# Public-domain 8x8 bitmap font the Mega Drive console backend converts to 4bpp tiles. The glyph array is defined in
-# the header, so a single translation unit includes it.
+# Public-domain 8x8 bitmap font the console backends convert to 4bpp tiles. The glyph array is defined in the header,
+# so a single translation unit includes it.
 
 include_guard(GLOBAL)
 

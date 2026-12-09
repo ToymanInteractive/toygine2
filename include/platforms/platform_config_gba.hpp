@@ -43,8 +43,12 @@ inline constexpr bool assertIgnoreAlways = false;
 // The Timer 2+3 cascade ticks at the full 16.777216 MHz, so one steady clock tick is one cascade tick.
 inline constexpr int64_t steadyClockPeriodDenominator = 16'777'216;
 
-// The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
+// The tile backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
 inline constexpr bool consoleSupportsUtf8 = false;
+
+// The tile console covers the whole screen: 240x160 pixels over 8x8 cells.
+inline constexpr size_t consoleColumns = 30;
+inline constexpr size_t consoleRows    = 20;
 
 } // namespace toy::platform::detail
 

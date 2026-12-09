@@ -268,11 +268,15 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GBA")
 
   include(agbabi)
+  include(font8x8)
 
-  list(APPEND PRIVATE_LIB_LIST agbabi::agbabi)
+  list(APPEND PRIVATE_LIB_LIST agbabi::agbabi
+                               font8x8::font8x8)
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_gba.cpp)
+
+  list(APPEND SRC_CONSOLE_LIST src/console/console_gba.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_gba.cpp
                                    src/application/console_application_gba.cpp)
