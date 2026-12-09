@@ -1128,6 +1128,7 @@ RECURSIVE              = YES
 # Note that relative paths are relative to the directory from which Doxygen is
 # run.
 
+# Internal module helpers and platform configs are not part of the public API.
 EXCLUDE                = ./benchmarks/ \
                          ./docs/ \
                          ./editor/ \
@@ -1135,6 +1136,8 @@ EXCLUDE                = ./benchmarks/ \
                          ./out/ \
                          ./samples/ \
                          ./tests/ \
+                         ./include/console/detail/ \
+                         ./include/core/detail/ \
                          ./include/platforms/ \
                          ./AGENTS.md \
                          ./CLAUDE.md \

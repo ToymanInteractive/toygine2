@@ -19,7 +19,7 @@
 //
 /*!
   \file   console_application_gba.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for Game Boy Advance.
+  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Game Boy Advance.
 */
 
 #include <gba_interrupt.h>
