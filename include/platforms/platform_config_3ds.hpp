@@ -38,8 +38,8 @@ inline constexpr size_t inlineCopyMaxBytes = 60;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// This target has no counter backend: the stub clock reports nominal nanoseconds.
-inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
+// The system tick counts at 268111856 Hz whatever the CPU clock runs at; the clock reads it directly.
+inline constexpr int64_t steadyClockPeriodDenominator = 268'111'856;
 
 // The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
 inline constexpr bool consoleSupportsUtf8 = false;

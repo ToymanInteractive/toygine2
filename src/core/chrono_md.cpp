@@ -19,8 +19,7 @@
 //
 /*!
   \file   chrono_md.cpp
-  \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
-          \ref toy::chrono::Timestamp over the V-Int frame counter.
+  \brief  Definitions for the \ref toy::chrono clocks over the V-Int frame counter.
 
   \note The first initialize() resets the frame counter but does not enable the VDP vertical interrupt, so the clock
         does not advance until a V-Int fires. now() and Timestamp::now() assert until initialize() runs, while

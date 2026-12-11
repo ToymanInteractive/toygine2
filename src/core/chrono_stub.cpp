@@ -19,8 +19,7 @@
 //
 /*!
   \file   chrono_stub.cpp
-  \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
-          \ref toy::chrono::Timestamp for targets without a counter backend: ticks stay zero.
+  \brief  Definitions for the \ref toy::chrono clocks on targets without a counter backend: ticks stay zero.
 */
 
 #include "core.hpp"
