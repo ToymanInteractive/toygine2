@@ -70,7 +70,7 @@ CalendarTime SystemClock::now() noexcept {
   TimeCalendarTime           calendarTime{};
   TimeCalendarAdditionalInfo calendarInfo{};
 
-  // A zero reading means the clock was never set, so the calendar is synthesized from the uptime instead.
+  // A zero reading means the clock was never set, so the calendar is synthesized from the process uptime instead.
   if (R_SUCCEEDED(::timeGetCurrentTime(::TimeType_UserSystemClock, &timestamp)) && timestamp != 0
       && R_SUCCEEDED(::timeToCalendarTimeWithMyRule(timestamp, &calendarTime, &calendarInfo)))
     return CalendarTime{.year            = static_cast<int16_t>(calendarTime.year),
@@ -83,9 +83,10 @@ CalendarTime SystemClock::now() noexcept {
                         .millisecond     = 0,
                         .tzOffsetMinutes = static_cast<int16_t>(calendarInfo.offset / 60)};
 
-  const auto uptime = duration_cast<Duration<int64_t, std::milli>>(SteadyClock::now().time_since_epoch());
+  // CNTPCT_EL0 counts from console power-on, so the process uptime starts at the initialize() origin.
+  const auto elapsed = SteadyClock::duration{SteadyClock::nowTicks() - timestampOrigin};
 
-  return CalendarTime::fromUptime(uptime);
+  return CalendarTime::fromUptime(duration_cast<Duration<int64_t, std::milli>>(elapsed));
 }
 
 Timestamp Timestamp::now() noexcept {
