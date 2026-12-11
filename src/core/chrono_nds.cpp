@@ -21,11 +21,6 @@
   \file   chrono_nds.cpp
   \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
           \ref toy::chrono::Timestamp over the calico tick counter and the ARM7 real-time clock.
-
-  The steady counter is calico's Timer 2 cascade: 64-bit ticks at BUS_CLOCK/64, about 1.9 microseconds each. The
-  backend takes ownership of Timer 2, so application code must not start that timer itself.
-  The system clock reads the ARM9 time() call, which mirrors the RTC the ARM7 keeps in shared memory; a reading is
-  second-resolution, and where the ARM7 does not maintain the RTC the clock synthesizes the calendar from uptime.
 */
 
 #include <calico/system/tick.h>
@@ -45,6 +40,7 @@ bool initialized = false;
 
 } // namespace
 
+// tickInit() reserves Timer 2 for the tick counter and Timer 3 for tick tasks; application code must not use either
 void initialize() noexcept {
   ::tickInit();
 
@@ -66,6 +62,7 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
   return steadyClockPeriodDenominator;
 }
 
+// time() passes the ARM7's unix_time through unchanged; 0 means the ARM7 never updated it
 CalendarTime SystemClock::now() noexcept {
   const time_t seconds = ::time(nullptr);
 
