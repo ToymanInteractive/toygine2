@@ -38,8 +38,8 @@ inline constexpr size_t inlineCopyMaxBytes = 128;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// This target has no counter backend: the stub clock reports nominal nanoseconds.
-inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
+// The ARM system counter runs at 19.2 MHz on the Tegra X1; the clock reads it directly.
+inline constexpr int64_t steadyClockPeriodDenominator = 19'200'000;
 
 // The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
 inline constexpr bool consoleSupportsUtf8 = false;
