@@ -22,8 +22,8 @@
   \brief  Definitions for the \ref toy::chrono clocks over the ARM system counter and the time service.
 
   The steady counter is CNTPCT_EL0, read with armGetSystemTick(): a free-running 64-bit counter ticking at 19.2 MHz
-  whatever the CPU clock runs at. The system clock reads timeGetCurrentTime() and timeToCalendarTimeWithMyRule(),
-  which return whole seconds; a failed reading falls back to the uptime.
+  regardless of the CPU clock. The system clock reads timeGetCurrentTime() and timeToCalendarTimeWithMyRule(), which
+  return whole seconds; an unset or unavailable clock falls back to the process uptime.
 */
 
 #include <switch.h>
@@ -34,7 +34,7 @@ namespace toy::chrono {
 
 namespace {
 
-/// Tick count the Timestamp origin starts at, set by initialize()
+/// Tick count captured by initialize() as the Timestamp origin
 SteadyClock::rep timestampOrigin = 0;
 
 /// Set by initialize(); gates the reading-side asserts
@@ -70,7 +70,7 @@ CalendarTime SystemClock::now() noexcept {
   TimeCalendarTime           calendarTime{};
   TimeCalendarAdditionalInfo calendarInfo{};
 
-  // A zero reading means the clock was never set, so the calendar is synthesized from the process uptime instead.
+  // A zero reading means the clock was never set, so the calendar is synthesized from the process uptime.
   if (R_SUCCEEDED(::timeGetCurrentTime(::TimeType_UserSystemClock, &timestamp)) && timestamp != 0
       && R_SUCCEEDED(::timeToCalendarTimeWithMyRule(timestamp, &calendarTime, &calendarInfo)))
     return CalendarTime{.year            = static_cast<int16_t>(calendarTime.year),
@@ -83,7 +83,7 @@ CalendarTime SystemClock::now() noexcept {
                         .millisecond     = 0,
                         .tzOffsetMinutes = static_cast<int16_t>(calendarInfo.offset / 60)};
 
-  // CNTPCT_EL0 counts from console power-on, so the process uptime starts at the initialize() origin.
+  // CNTPCT_EL0 counts from console power-on, so subtracting the initialize() origin yields the process uptime.
   const auto elapsed = SteadyClock::duration{SteadyClock::nowTicks() - timestampOrigin};
 
   return CalendarTime::fromUptime(duration_cast<Duration<int64_t, std::milli>>(elapsed));
