@@ -28,9 +28,8 @@
   second-resolution, and where the ARM7 does not maintain the RTC the clock synthesizes the calendar from uptime.
 */
 
-#include <time.h>
-
 #include <calico/system/tick.h>
+#include <time.h>
 
 #include "core.hpp"
 
