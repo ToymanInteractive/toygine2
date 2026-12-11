@@ -19,8 +19,7 @@
 //
 /*!
   \file   chrono_nds.cpp
-  \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
-          \ref toy::chrono::Timestamp over the calico tick counter and the ARM7 real-time clock.
+  \brief  Definitions for the \ref toy::chrono clocks over the calico tick counter and the ARM7 real-time clock.
 */
 
 #include <calico/system/tick.h>
