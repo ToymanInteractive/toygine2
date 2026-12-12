@@ -75,7 +75,7 @@ bool ConsoleSampleApp::runInternal() noexcept {
 
   writeOutputLine(toy::format<64>("Steady clock frequency: {} Hz", toy::chrono::SteadyClock::frequency()));
   writeOutputLine(toy::format<64>("Steady clock ticks: {}", toy::chrono::SteadyClock::nowTicks()));
-  const auto elapsed = toy::chrono::duration_cast<toy::chrono::microseconds>(watch.elapsed());
+  const auto elapsed = toy::chrono::durationCast<toy::chrono::microseconds>(watch.elapsed());
   writeOutputLine(toy::format<64>("Steady clock elapsed: {} us", elapsed.count()));
 
   writeOutputLine(toy::StringView{""});

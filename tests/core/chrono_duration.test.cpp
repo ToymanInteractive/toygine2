@@ -28,26 +28,15 @@
 namespace toy::chrono {
 namespace {
 
-/// Tick of the Nintendo 3DS system counter
-using Tick3ds = Duration<int64_t, std::ratio<1, 268'111'856>>;
-
-/// Tick of the GBA Timer 2+3 cascade
-using TickGba = Duration<int64_t, std::ratio<1, 16'777'216>>;
-
-/// Tick of the calico counter of the Nintendo DS
-using TickNds = Duration<int64_t, std::ratio<1, 523'655>>;
-
-/// Tick of the ARM system counter of the Switch
+using Tick3ds    = Duration<int64_t, std::ratio<1, 268'111'856>>;
+using TickGba    = Duration<int64_t, std::ratio<1, 16'777'216>>;
+using TickNds    = Duration<int64_t, std::ratio<1, 523'655>>;
 using TickSwitch = Duration<int64_t, std::ratio<1, 19'200'000>>;
+using TickMd     = Duration<int64_t, std::ratio<1, 300>>;
 
-/// Nominal tick of the Sega Mega Drive frame counter
-using TickMd = Duration<int64_t, std::ratio<1, 300>>;
-
-// Whether durationCast() accepts a count of type Rep, so a rejected one reads as false instead of a build error.
 template <typename Rep>
 concept AcceptsRep = requires { durationCast<nanoseconds>(Duration<Rep, std::nano>{1}); };
 
-// Whether durationCast() accepts a counter of Denominator ticks per second, so a rejected one reads as false.
 template <std::intmax_t Denominator>
 concept AcceptsPeriod = requires { durationCast<nanoseconds>(Duration<int64_t, std::ratio<1, Denominator>>{1}); };
 
