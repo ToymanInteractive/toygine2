@@ -66,13 +66,12 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
 }
 
 CalendarTime SystemClock::now() noexcept {
-  u64                        timestamp = 0;
   TimeCalendarTime           calendarTime{};
   TimeCalendarAdditionalInfo calendarInfo{};
 
   // A zero reading means the clock was never set, so the calendar is synthesized from the process uptime.
-  if (R_SUCCEEDED(::timeGetCurrentTime(::TimeType_UserSystemClock, &timestamp)) && timestamp != 0
-      && R_SUCCEEDED(::timeToCalendarTimeWithMyRule(timestamp, &calendarTime, &calendarInfo)))
+  if (u64 timestamp = 0; R_SUCCEEDED(::timeGetCurrentTime(::TimeType_UserSystemClock, &timestamp)) && timestamp != 0
+                         && R_SUCCEEDED(::timeToCalendarTimeWithMyRule(timestamp, &calendarTime, &calendarInfo)))
     return CalendarTime{.year            = static_cast<int16_t>(calendarTime.year),
                         .month           = calendarTime.month,
                         .day             = calendarTime.day,
