@@ -40,7 +40,7 @@ inline constexpr size_t inlineCopyMaxBytes = 44;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The Timer 2+3 cascade ticks at the full 16.777216 MHz, so one steady clock tick is one cascade tick.
+// The Timer 2+3 cascade counts at 16777216 Hz, so one steady clock tick is one cascade tick.
 inline constexpr int64_t steadyClockPeriodDenominator = 16'777'216;
 
 // The tile backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.

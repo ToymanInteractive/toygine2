@@ -63,17 +63,16 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
 
 // time() passes the ARM7's unix_time through unchanged; 0 means the ARM7 never updated it
 CalendarTime SystemClock::now() noexcept {
-  const time_t seconds = ::time(nullptr);
+  const auto seconds = ::time(nullptr);
 
-  tm utc{};
-  if (seconds > 0 && ::gmtime_r(&seconds, &utc) != nullptr) {
-    return CalendarTime{.year            = static_cast<int16_t>(utc.tm_year + 1900),
-                        .month           = static_cast<uint8_t>(utc.tm_mon + 1),
-                        .day             = static_cast<uint8_t>(utc.tm_mday),
-                        .dayOfWeek       = static_cast<uint8_t>(utc.tm_wday),
-                        .hour            = static_cast<uint8_t>(utc.tm_hour),
-                        .minute          = static_cast<uint8_t>(utc.tm_min),
-                        .second          = static_cast<uint8_t>(utc.tm_sec),
+  if (tm calendar{}; seconds > 0 && ::gmtime_r(&seconds, &calendar) != nullptr) {
+    return CalendarTime{.year            = static_cast<int16_t>(calendar.tm_year + 1900),
+                        .month           = static_cast<uint8_t>(calendar.tm_mon + 1),
+                        .day             = static_cast<uint8_t>(calendar.tm_mday),
+                        .dayOfWeek       = static_cast<uint8_t>(calendar.tm_wday),
+                        .hour            = static_cast<uint8_t>(calendar.tm_hour),
+                        .minute          = static_cast<uint8_t>(calendar.tm_min),
+                        .second          = static_cast<uint8_t>(calendar.tm_sec),
                         .millisecond     = 0,
                         .tzOffsetMinutes = 0};
   }

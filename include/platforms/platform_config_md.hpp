@@ -40,7 +40,7 @@ inline constexpr size_t inlineCopyMaxBytes = 52;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The clock counts V-Int frames: 5 ticks per NTSC frame, 6 per PAL, a nominal 300 Hz both regions share.
+// The clock counts V-Int frames at a nominal 300 Hz that both regions share: 5 ticks per NTSC frame, 6 per PAL.
 inline constexpr int64_t steadyClockPeriodDenominator = 300;
 
 // The plane B backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.

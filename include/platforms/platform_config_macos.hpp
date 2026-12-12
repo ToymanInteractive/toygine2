@@ -41,7 +41,7 @@ inline constexpr size_t inlineCopyMaxBytes = 128;
 // Memory is plentiful, so assert_message keeps a flag per call site for Action::IgnoreAlways.
 inline constexpr bool assertIgnoreAlways = true;
 
-// clock_gettime reports seconds and nanoseconds, so one steady clock tick is one nanosecond.
+// The steady clock counts in nanoseconds: clock_gettime reports seconds and nanoseconds.
 inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 
 // The write calls emit UTF-8 bytes, and desktop terminals render them as written.
@@ -51,7 +51,7 @@ inline constexpr bool consoleSupportsUtf8 = true;
 
 #ifdef TOYGINE_DEBUG
 
-// Stops under lldb and resumes on continue; without a debugger, SIGTRAP ends the process.
+// The trap stops under lldb and resumes on continue; without a debugger, SIGTRAP ends the process.
 #define TOYGINE_DEBUG_BREAK() __builtin_debugtrap()
 
 #endif // TOYGINE_DEBUG

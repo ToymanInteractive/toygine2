@@ -37,13 +37,13 @@
 
 namespace toy::platform::detail {
 
-// Assumed equal to macOS: not yet measured with GCC on x86.
+// Assumed equal to the macOS value: not yet measured with GCC on x86.
 inline constexpr size_t inlineCopyMaxBytes = 128;
 
 // Memory is plentiful, so assert_message keeps a flag per call site for Action::IgnoreAlways.
 inline constexpr bool assertIgnoreAlways = true;
 
-// clock_gettime reports seconds and nanoseconds, so one steady clock tick is one nanosecond.
+// The steady clock counts in nanoseconds: clock_gettime reports seconds and nanoseconds.
 inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 
 // The write calls emit UTF-8 bytes, and desktop terminals render them as written.
@@ -55,7 +55,7 @@ inline constexpr bool consoleSupportsUtf8 = true;
 
 #include <csignal>
 
-// GCC has no resumable trap builtin; SIGTRAP stops under gdb and ends the process without it.
+// The raised signal stops under gdb and resumes on continue; without gdb, SIGTRAP ends the process.
 #define TOYGINE_DEBUG_BREAK() std::raise(SIGTRAP)
 
 #endif // TOYGINE_DEBUG

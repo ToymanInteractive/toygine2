@@ -32,29 +32,29 @@
 
 #include <windows.h>
 
-// Undefine Windows macros that conflict with std:: functions
+// Windows defines min and max as macros, which collide with the std:: functions.
 #undef min
 #undef max
 
 namespace toy::platform::detail {
 
-// Assumed equal to macOS: not yet measured with MSVC on x86.
+// Assumed equal to the macOS value: not yet measured with MSVC on x86.
 inline constexpr size_t inlineCopyMaxBytes = 128;
 
 // Memory is plentiful, so assert_message keeps a flag per call site for Action::IgnoreAlways.
 inline constexpr bool assertIgnoreAlways = true;
 
-// QueryPerformanceCounter ticks at a rate that differs between machines, so the counter converts to nanoseconds.
+// The steady clock counts in nanoseconds: QueryPerformanceCounter ticks at a rate that differs between machines.
 inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 
-// WriteConsoleW carries the full Unicode range, and redirected streams receive the UTF-8 bytes as written.
+// The write calls emit UTF-8 bytes: WriteConsoleW carries the full Unicode range; redirected streams write them as is.
 inline constexpr bool consoleSupportsUtf8 = true;
 
 } // namespace toy::platform::detail
 
 #ifdef TOYGINE_DEBUG
 
-// Stops under the debugger and resumes on continue; without one, the breakpoint exception ends the process.
+// The breakpoint stops under the debugger and resumes on continue; without one, the exception ends the process.
 #define TOYGINE_DEBUG_BREAK() __debugbreak()
 
 #endif // TOYGINE_DEBUG
