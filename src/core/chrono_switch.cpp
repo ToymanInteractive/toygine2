@@ -82,10 +82,7 @@ CalendarTime SystemClock::now() noexcept {
                         .millisecond     = 0,
                         .tzOffsetMinutes = static_cast<int16_t>(calendarInfo.offset / 60)};
 
-  // CNTPCT_EL0 counts from console power-on, so subtracting the initialize() origin yields the process uptime.
-  const auto elapsed = SteadyClock::duration{SteadyClock::nowTicks() - timestampOrigin};
-
-  return CalendarTime::fromUptime(duration_cast<Duration<int64_t, std::milli>>(elapsed));
+  return CalendarTime::fromUptime(Duration<int64_t, std::milli>{Timestamp::now().milliseconds()});
 }
 
 Timestamp Timestamp::now() noexcept {
