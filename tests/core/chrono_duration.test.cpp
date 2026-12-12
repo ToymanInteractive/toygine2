@@ -40,6 +40,9 @@ concept AcceptsRep = requires { durationCast<nanoseconds>(Duration<Rep, std::nan
 template <std::intmax_t Denominator>
 concept AcceptsPeriod = requires { durationCast<nanoseconds>(Duration<int64_t, std::ratio<1, Denominator>>{1}); };
 
+template <typename Source, typename Target>
+concept AcceptsPair = requires { durationCast<Target>(Source{1}); };
+
 } // namespace
 
 TEST_CASE("chrono/duration/types") {
@@ -172,6 +175,13 @@ TEST_CASE("chrono/duration/duration_cast_rejects_unsafe_inputs") {
   static_assert(AcceptsPeriod<268'111'856>, "a console counter period converts");
   static_assert(!AcceptsPeriod<9'223'372'036'854'775>,
                 "a reduced ratio whose numerator times denominator overflows the computation type is rejected");
+
+  static_assert(!AcceptsPair<Duration<int64_t, std::nano>, Duration<uint64_t, std::nano>>,
+                "a signed count would lose its sign in an unsigned computation type");
+  static_assert(AcceptsPair<Duration<int64_t, std::nano>, Duration<uint32_t, std::nano>>,
+                "a narrower unsigned count keeps the signed computation type");
+  static_assert(AcceptsPair<Duration<uint64_t, std::nano>, nanoseconds>,
+                "an unsigned count converts to a signed target");
 }
 
 } // namespace toy::chrono

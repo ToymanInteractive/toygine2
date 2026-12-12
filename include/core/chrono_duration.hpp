@@ -35,19 +35,21 @@ namespace toy::detail {
 
 /*!
   \concept DurationCastable
-  \brief Concept satisfied when \a From and \a To count in integral ticks and the product of their reduced period ratio
-         fits the computation type.
+  \brief Concept satisfied when \a From and \a To count in integral ticks, the computation type keeps the sign of
+         \a From, and the product of their reduced period ratio fits that type.
 
   Constrains toy::chrono::durationCast(), which scales the quotient and the remainder of the tick count separately.
   Both products stay inside the computation type for any tick count only while the numerator times the denominator
-  fits that type.
+  fits that type. A signed \c rep also needs a signed computation type: an unsigned one reads a negative count as a
+  large positive one.
 
   \section duration_castable_requirements Requirements
 
   \a From and \a To satisfy DurationCastable if and only if:
   * Both expose a \c rep and a \c period, and both \c rep types are integral.
-  * With \c Ratio the reduced ratio of the periods and \c CommonRep the common type of both \c rep types and
-    \c std::intmax_t, \c Ratio::num times \c Ratio::den fits \c CommonRep.
+  * \c CommonRep, the common type of both \c rep types and \c std::intmax_t, is signed whenever the \c rep of
+    \a From is.
+  * With \c Ratio the reduced ratio of the periods, \c Ratio::num times \c Ratio::den fits \c CommonRep.
 
   \sa toy::chrono::durationCast()
 */
@@ -56,7 +58,8 @@ concept DurationCastable = std::is_integral_v<typename From::rep> && std::is_int
   using Ratio     = std::ratio_divide<typename From::period, typename To::period>;
   using CommonRep = std::common_type_t<typename From::rep, typename To::rep, std::intmax_t>;
 
-  return Ratio::num <= std::numeric_limits<CommonRep>::max() / Ratio::den;
+  return Ratio::num <= std::numeric_limits<CommonRep>::max() / Ratio::den
+         && (!std::is_signed_v<typename From::rep> || std::is_signed_v<CommonRep>);
 }();
 
 } // namespace toy::detail
@@ -110,7 +113,7 @@ using std::chrono::duration_cast;
 
   \param from Duration to convert.
   \return \a from expressed in the period of \a To, with the fraction of a target tick dropped.
-  \pre    The converted count fits the \c rep of \a To; a count outside it wraps.
+  \pre    The converted count fits the \c rep of \a To; a count outside it is undefined behavior.
 
   \note Works in a constant expression.
   \note Costs two integer divisions where duration_cast() costs one multiplication and one division.
