@@ -21,10 +21,9 @@
   \file   chrono_ogc.cpp
   \brief  Definitions for the \ref toy::chrono clocks over the PowerPC time base and the system clock.
 
-  The steady counter is SYS_Time(), the PowerPC time base, which libogc sets from the real-time clock at boot
-  and leaves free-running afterwards. It ticks at 40500000 Hz on the GameCube and 60750000 Hz on the Wii, a
-  quarter of the bus clock. The system clock reads time(): seconds since the Unix epoch, which libogc corrects
-  against the real-time clock. The console has no time zones, so the reading is UTC.
+  The steady counter is SYS_Time(), the PowerPC time base, set from the real-time clock at boot and free-running
+  afterwards: 40500000 Hz on the GameCube, 60750000 Hz on the Wii, a quarter of the bus clock. The system clock
+  reads time(), seconds since the Unix epoch; the console has no time zones, so the reading is UTC.
 */
 
 // clang-format off
@@ -45,7 +44,7 @@ SteadyClock::rep timestampOrigin = 0;
 /// Whether initialize() has run; gates the reading-side asserts
 bool initialized = false;
 
-/// libogc leaves the clock at 2000-01-01 when the RTC was never read
+/// Lower bound for time(); an unset RTC starts here and passes the check
 constexpr time_t unixSecondsAtYear2000 = 946'684'800;
 
 } // namespace
