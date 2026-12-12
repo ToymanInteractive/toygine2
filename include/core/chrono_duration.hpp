@@ -23,7 +23,7 @@
 
   Defines \ref toy::chrono::Duration and \ref toy::chrono::TimePoint, transparent aliases over the standard-library
   templates. The clocks and \ref toy::chrono::Stopwatch build their member types from them, and
-  toy::chrono::durationCast() converts between periods without overflowing the intermediate product.
+  toy::chrono::durationCast() converts a duration between periods.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -38,9 +38,9 @@ namespace toy::detail {
   \brief Concept satisfied when \a From and \a To count in integral ticks and the product of their reduced period ratio
          fits the computation type.
 
-  Constrains toy::chrono::durationCast(). The function scales the quotient and the remainder of the tick count
-  separately; both products stay inside the computation type for every tick count only while the numerator times the
-  denominator fits that type.
+  Constrains toy::chrono::durationCast(), which scales the quotient and the remainder of the tick count separately.
+  Both products stay inside the computation type for any tick count only while the numerator times the denominator
+  fits that type.
 
   \section duration_castable_requirements Requirements
 
@@ -99,10 +99,10 @@ using std::chrono::duration_cast;
 /*!
   \brief Converts a duration to another period without overflowing the intermediate product.
 
-  Agrees with duration_cast() wherever the product in that cast stays inside its computation type, and truncates toward
-  zero the same way. duration_cast() multiplies the tick count by the numerator of the period ratio before it divides,
-  so a source period coarser than the target unit overflows the product on long spans. This function divides first and
-  scales the quotient and the remainder separately.
+  Agrees with duration_cast() wherever the intermediate product of that cast stays inside its computation type, and
+  truncates toward zero the same way. duration_cast() multiplies the tick count by the numerator of the period ratio
+  before it divides, so a source period coarser than the target unit overflows the product on long spans; this
+  function divides first.
 
   \tparam To     Target duration type; satisfies \ref toy::detail::DurationCastable together with the source type.
   \tparam Rep    Integral tick count type of \a from.
@@ -112,7 +112,7 @@ using std::chrono::duration_cast;
   \return \a from expressed in the period of \a To, with the fraction of a target tick dropped.
   \pre    The converted count fits the \c rep of \a To; a count outside it wraps.
 
-  \note Evaluates in a constant expression.
+  \note Works in a constant expression.
   \note Costs two integer divisions where duration_cast() costs one multiplication and one division.
 
   \sa \ref toy::chrono::SteadyClock
