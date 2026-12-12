@@ -22,8 +22,8 @@
   \brief  Definitions for the \ref toy::chrono clocks over the PowerPC time base and the system clock.
 
   The steady counter is SYS_Time(), the PowerPC time base, set from the real-time clock at boot and free-running
-  afterwards: 40500000 Hz on the GameCube, 60750000 Hz on the Wii, a quarter of the bus clock. The system clock
-  reads time(), the console's wall clock in Unix seconds; with no UTC offset source, it reports a zero offset.
+  afterwards: 40500000 Hz on the GameCube, 60750000 Hz on the Wii, a quarter of the bus clock. The system clock reads
+  time(), the console's wall clock in Unix seconds; the console has no UTC offset source, so the offset is zero.
 */
 
 #include <gccore.h>
@@ -35,10 +35,10 @@ namespace toy::chrono {
 
 namespace {
 
-/// Timestamp origin in ticks, fixed by initialize()
+/// Raw tick count the Timestamp origin counts from, taken by initialize()
 SteadyClock::rep timestampOrigin = 0;
 
-/// Whether initialize() has run; gates the reading-side asserts
+/// Set by initialize(); gates the reading-side asserts
 bool initialized = false;
 
 /// Lower bound for time(); an unset RTC starts here and passes the check

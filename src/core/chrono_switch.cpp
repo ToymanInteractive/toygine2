@@ -34,7 +34,7 @@ namespace toy::chrono {
 
 namespace {
 
-/// Tick count captured by initialize() as the Timestamp origin
+/// Raw tick count the Timestamp origin counts from, taken by initialize()
 SteadyClock::rep timestampOrigin = 0;
 
 /// Set by initialize(); gates the reading-side asserts
@@ -69,7 +69,7 @@ CalendarTime SystemClock::now() noexcept {
   TimeCalendarTime           calendarTime{};
   TimeCalendarAdditionalInfo calendarInfo{};
 
-  // A zero reading means the clock was never set, so the calendar is synthesized from the process uptime.
+  // A zero reading means the clock was never set.
   if (u64 timestamp = 0; R_SUCCEEDED(::timeGetCurrentTime(::TimeType_UserSystemClock, &timestamp)) && timestamp != 0
                          && R_SUCCEEDED(::timeToCalendarTimeWithMyRule(timestamp, &calendarTime, &calendarInfo)))
     return CalendarTime{.year            = static_cast<int16_t>(calendarTime.year),

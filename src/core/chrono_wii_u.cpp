@@ -21,10 +21,9 @@
   \file   chrono_wii_u.cpp
   \brief  Definitions for the \ref toy::chrono clocks over the Espresso time base and the console clock.
 
-  The steady counter is OSGetSystemTime(), the Espresso time base: a free-running 64-bit counter reading the time base
-  upper and lower registers, ticking at 62156250 Hz, a quarter of the 248.625 MHz bus clock. The system clock reads
-  OSGetTime(), the console's wall clock in ticks since 2000-01-01, and OSTicksToCalendarTime(), which splits it into
-  fields; with no UTC offset source, it reports a zero offset.
+  The steady counter is OSGetSystemTime(), the Espresso time base: a free-running 64-bit counter ticking at 62156250 Hz.
+  The system clock reads OSGetTime(), the console's wall clock in ticks since 2000-01-01; OSTicksToCalendarTime() splits
+  it into fields. The console has no UTC offset source, so the offset is zero.
 */
 
 #include <coreinit/systeminfo.h>
@@ -36,10 +35,10 @@ namespace toy::chrono {
 
 namespace {
 
-/// Timestamp origin in ticks, fixed by initialize()
+/// Raw tick count the Timestamp origin counts from, taken by initialize()
 SteadyClock::rep timestampOrigin = 0;
 
-/// Whether initialize() has run; gates the reading-side asserts
+/// Set by initialize(); gates the reading-side asserts
 bool initialized = false;
 
 } // namespace
@@ -71,7 +70,7 @@ CalendarTime SystemClock::now() noexcept {
   OSCalendarTime calendar{};
   ::OSTicksToCalendarTime(::OSGetTime(), &calendar);
 
-  // The console clock starts at 2000-01-01, so a reading inside that year is the epoch plus the uptime, not a date.
+  // A year of 2000 means the console clock was never set: its value is the epoch plus the uptime.
   if (calendar.tm_year > 2000) {
     return CalendarTime{.year            = static_cast<int16_t>(calendar.tm_year),
                         .month           = static_cast<uint8_t>(calendar.tm_mon + 1),

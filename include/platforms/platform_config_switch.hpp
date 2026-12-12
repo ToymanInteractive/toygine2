@@ -32,13 +32,13 @@
 
 namespace toy::platform::detail {
 
-// Assumed equal to desktop: GCC for the Cortex-A57 inlines copies up to 200 bytes, cost not measured.
+// Assumed equal to the desktop value: GCC for the Cortex-A57 inlines copies up to 200 bytes, cost not measured.
 inline constexpr size_t inlineCopyMaxBytes = 128;
 
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The ARM system counter runs at 19.2 MHz on the Tegra X1; the clock reads it directly.
+// The ARM system counter counts at 19200000 Hz on the Tegra X1; the clock reads it directly.
 inline constexpr int64_t steadyClockPeriodDenominator = 19'200'000;
 
 // The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
