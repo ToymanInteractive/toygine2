@@ -315,7 +315,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 64")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GameCube")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+                            src/core/chrono_ogc.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp
                                    src/application/console_application_ogc.cpp)
@@ -323,7 +323,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GameCube")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+                            src/core/chrono_ogc.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp
                                    src/application/console_application_ogc.cpp)
