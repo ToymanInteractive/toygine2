@@ -22,13 +22,44 @@
   \brief  Duration and time-point vocabulary of the chrono module.
 
   Defines \ref toy::chrono::Duration and \ref toy::chrono::TimePoint, transparent aliases over the standard-library
-  templates. The clocks and \ref toy::chrono::Stopwatch build their member types from them.
+  templates. The clocks and \ref toy::chrono::Stopwatch build their member types from them, and
+  toy::chrono::durationCast() converts between periods without overflowing the intermediate product.
 
   \note Included by core.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_CORE_CHRONO_DURATION_HPP_
 #define INCLUDE_CORE_CHRONO_DURATION_HPP_
+
+namespace toy::detail {
+
+/*!
+  \concept DurationCastable
+  \brief Concept satisfied when \a From and \a To count in integral ticks and the product of their reduced period ratio
+         fits the computation type.
+
+  Constrains toy::chrono::durationCast(). The function scales the quotient and the remainder of the tick count
+  separately; both products stay inside the computation type for every tick count only while the numerator times the
+  denominator fits that type.
+
+  \section duration_castable_requirements Requirements
+
+  \a From and \a To satisfy DurationCastable if and only if:
+  * Both expose a \c rep and a \c period, and both \c rep types are integral.
+  * With \c Ratio the reduced ratio of the periods and \c CommonRep the common type of both \c rep types and
+    \c std::intmax_t, \c Ratio::num times \c Ratio::den fits \c CommonRep.
+
+  \sa toy::chrono::durationCast()
+*/
+template <typename From, typename To>
+concept DurationCastable = std::is_integral_v<typename From::rep> && std::is_integral_v<typename To::rep> && [] {
+  using Ratio     = std::ratio_divide<typename From::period, typename To::period>;
+  using CommonRep = std::common_type_t<typename From::rep, typename To::rep, std::intmax_t>;
+
+  return Ratio::num <= std::numeric_limits<CommonRep>::max() / Ratio::den;
+}();
+
+} // namespace toy::detail
 
 namespace toy::chrono {
 
@@ -64,6 +95,31 @@ using TimePoint = std::chrono::time_point<Clock, Dur>;
 
 /// Converts a duration to another period, truncating toward zero: https://cppreference.com/cpp/chrono/duration_cast
 using std::chrono::duration_cast;
+
+/*!
+  \brief Converts a duration to another period without overflowing the intermediate product.
+
+  Agrees with duration_cast() wherever the product in that cast stays inside its computation type, and truncates toward
+  zero the same way. duration_cast() multiplies the tick count by the numerator of the period ratio before it divides,
+  so a source period coarser than the target unit overflows the product on long spans. This function divides first and
+  scales the quotient and the remainder separately.
+
+  \tparam To     Target duration type; satisfies \ref toy::detail::DurationCastable together with the source type.
+  \tparam Rep    Integral tick count type of \a from.
+  \tparam Period std::ratio giving the seconds per tick of \a from.
+
+  \param from Duration to convert.
+  \return \a from expressed in the period of \a To, with the fraction of a target tick dropped.
+  \pre    The converted count fits the \c rep of \a To; a count outside it wraps.
+
+  \note Evaluates in a constant expression.
+  \note Costs two integer divisions where duration_cast() costs one multiplication and one division.
+
+  \sa \ref toy::chrono::SteadyClock
+*/
+template <typename To, typename Rep, typename Period>
+  requires(toy::detail::DurationCastable<Duration<Rep, Period>, To>)
+[[nodiscard]] constexpr To durationCast(const Duration<Rep, Period> & from) noexcept;
 
 /// Duration counting whole hours
 using std::chrono::hours;
