@@ -193,6 +193,28 @@ TEST_CASE("chrono/calendar_time/day_boundaries") {
   );
 }
 
+// Nine synthesized years pass the window where a one-step cast of the coarsest console ticks to milliseconds overflows.
+TEST_CASE("chrono/calendar_time/from_uptime_long_span") {
+  const auto nineYears = CalendarTime::fromUptime(Duration<int64_t, std::milli>{9LL * 360 * msPerDay});
+
+  CHECK(nineYears.year == 9);
+  CHECK(nineYears.month == 0);
+  CHECK(nineYears.day == 0);
+  CHECK(nineYears.hour == 0);
+  CHECK(nineYears.minute == 0);
+  CHECK(nineYears.second == 0);
+  CHECK(nineYears.millisecond == 0);
+
+  static_assert(
+    [] {
+      const auto nineYears = CalendarTime::fromUptime(Duration<int64_t, std::milli>{9LL * 360 * msPerDay});
+
+      return nineYears.year == 9 && nineYears.month == 0 && nineYears.day == 0;
+    }(),
+    "nine synthesized years must read 0009-00-00 00:00:00.000"
+  );
+}
+
 TEST_CASE("chrono/calendar_time/equality") {
   constexpr auto a = CalendarTime::fromUptime(Duration<int64_t, std::milli>{0});
   constexpr auto b = CalendarTime::fromUptime(Duration<int64_t, std::milli>{0});

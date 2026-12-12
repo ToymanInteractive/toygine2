@@ -38,9 +38,10 @@ namespace toy::chrono {
   \class SystemClock
   \brief Wall clock returning the local date and time as broken-down fields.
 
-  Reads the platform's real-time source where one exists and synthesizes a value from the process uptime elsewhere.
-  Every target returns a usable \ref toy::chrono::CalendarTime; no reading is a sentinel. Adjustments of the system
-  time move the readings, so spans measured across them belong to \ref toy::chrono::SteadyClock.
+  Reads the platform's real-time source where one exists and elsewhere synthesizes a value from the uptime
+  toy::chrono::Timestamp::now() returns. Every target returns a usable \ref toy::chrono::CalendarTime; no reading is
+  a sentinel. Adjustments of the system time move the readings, so spans measured across them belong to
+  \ref toy::chrono::SteadyClock.
 
   \section system_clock_features Key Features
 
