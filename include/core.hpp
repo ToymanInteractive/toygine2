@@ -141,8 +141,8 @@ using std::strong_ordering;
 /*!
   \namespace toy::chrono
 
-  \brief Time measurement: duration and time-point aliases, the steady and system clocks, the stopwatch, and the
-         monotonic timestamp.
+  \brief Time measurement: duration and time-point aliases, toy::chrono::durationCast(), the steady and system clocks,
+         the stopwatch, and the monotonic timestamp.
 */
 
 /*!
@@ -337,6 +337,7 @@ using std::strong_ordering;
 
 #include "core/bitwise_enum.inl"
 #include "core/chrono_calendar_time.inl"
+#include "core/chrono_duration.inl"
 #include "core/chrono_stopwatch.inl"
 #include "core/chrono_timestamp.inl"
 #include "core/format.inl"

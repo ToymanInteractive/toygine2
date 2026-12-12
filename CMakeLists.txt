@@ -185,6 +185,7 @@ set(HDR_CORE_LIST
 set(INL_CORE_LIST
     include/core/bitwise_enum.inl
     include/core/chrono_calendar_time.inl
+    include/core/chrono_duration.inl
     include/core/chrono_stopwatch.inl
     include/core/chrono_timestamp.inl
     include/core/detail/fixed_string_storage.inl
