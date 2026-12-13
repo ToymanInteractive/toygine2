@@ -38,7 +38,7 @@ inline constexpr size_t inlineCopyMaxBytes = 128;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The steady clock counts in nanoseconds: this target has no counter backend, so the stub reports nominal nanoseconds.
+// The nanosecond period is nominal: this target has no counter backend, so now() and nowTicks() stay zero.
 inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 
 // The libdragon console font covers ASCII only, so non-ASCII text renders as garbage tiles.

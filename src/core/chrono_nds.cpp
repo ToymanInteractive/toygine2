@@ -77,9 +77,7 @@ CalendarTime SystemClock::now() noexcept {
                         .tzOffsetMinutes = 0};
   }
 
-  const auto uptime = duration_cast<Duration<int64_t, std::milli>>(SteadyClock::now().time_since_epoch());
-
-  return CalendarTime::fromUptime(uptime);
+  return CalendarTime::fromUptime(Duration<int64_t, std::milli>{Timestamp::now().milliseconds()});
 }
 
 Timestamp Timestamp::now() noexcept {
