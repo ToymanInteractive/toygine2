@@ -618,6 +618,7 @@
                 "type-debug",
                 "platform-n64",
                 "with-benchmarks",
+                "with-samples",
                 "base"
             ]
         },
@@ -629,6 +630,7 @@
                 "type-release",
                 "platform-n64",
                 "with-benchmarks",
+                "with-samples",
                 "base"
             ]
         },
