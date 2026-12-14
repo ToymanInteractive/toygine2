@@ -38,7 +38,7 @@ inline constexpr size_t inlineCopyMaxBytes = 128;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The steady clock counts in nanoseconds: this target has no counter backend, so the stub reports nominal nanoseconds.
+// The nanosecond period is nominal: this target has no counter backend, so now() and nowTicks() stay zero.
 inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 
 // The libdragon console font covers ASCII only, so non-ASCII text renders as garbage tiles.
@@ -52,5 +52,27 @@ inline constexpr bool consoleSupportsUtf8 = false;
 #define TOYGINE_DEBUG_BREAK() __builtin_trap()
 
 #endif // TOYGINE_DEBUG
+
+/*!
+  \brief Defines main() that builds a console application and runs it without command-line arguments.
+
+  The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemConsole(), which never returns.
+
+  \param appClassName Application class derived from \ref toy::application::ConsoleApplication and constructible from a
+                      \ref toy::application::Version.
+*/
+#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+                                                                                                                       \
+  int main() {                                                                                                         \
+    appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
+                                               .minor    = APP_VERSION_MINOR,                                          \
+                                               .patch    = APP_VERSION_PATCH,                                          \
+                                               .revision = APP_VERSION_REVISION});                                     \
+                                                                                                                       \
+    static_cast<void>(app.run(0, nullptr));                                                                            \
+                                                                                                                       \
+    toy::application::ConsoleApplication::idleSystemConsole();                                                         \
+  }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_N64_HPP_
