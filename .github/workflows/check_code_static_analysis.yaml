@@ -1,0 +1,38 @@
+name: Check code static analysis
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  static-analysis:
+    name: Check code static analysis
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    container: ghcr.io/toymaninteractive/toygine2.clang.toolchain:latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Configure
+        run: |
+          cmake --preset linux-debug
+
+      - name: Check with clang-tidy
+        run: |
+          if ! command -v clang-tidy >/dev/null; then
+            echo "clang-tidy not found in the toolchain image." >&2
+            exit 2
+          fi
+
+          bash tools/builder/check_code_tidy.sh out/build/linux-debug
