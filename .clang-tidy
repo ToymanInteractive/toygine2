@@ -1,0 +1,18 @@
+# Documentation: https://clang.llvm.org/extra/clang-tidy/checks/list.html
+# Release Notes: https://releases.llvm.org/23.1.0/tools/clang/docs/ReleaseNotes.html
+---
+# Compiler diagnostics belong to the build, which already fails on every warning; clang-tidy reports the rules below only.
+# -Wno-error keeps the database's -Werror from turning a compiler warning into an error clang-tidy cannot silence.
+Checks: "-*,modernize-use-nullptr,-clang-diagnostic-*"
+
+ExcludeHeaderFilterRegex: "(^|/)(thirdparty|out)/"
+
+ExtraArgs: ["-Wno-error"]
+
+FormatStyle: file
+
+HeaderFilterRegex: "(^|/)(include|src|tests|benchmarks|samples|editor)/"
+
+SystemHeaders: false
+
+WarningsAsErrors: "*"
