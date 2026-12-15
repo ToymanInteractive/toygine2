@@ -96,6 +96,9 @@ void initialize() noexcept;
   * **Memory safety**: nothing allocates.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
+  \note Converts an interval to a finer unit through toy::chrono::durationCast(): duration_cast() multiplies the tick
+        count by the period ratio first and overflows the intermediate product on long intervals.
+
   \sa \ref toy::chrono::Stopwatch
   \sa \ref toy::chrono::SystemClock
 */
