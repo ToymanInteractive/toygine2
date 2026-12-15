@@ -5,7 +5,8 @@ Checks: [
   -*,                    # start from no checks, add rules one at a time
   -abseil-*,             # Abseil targets servers and desktops, not for retro targets
   -altera-*,             # FPGA/OpenCL specific, irrelevant for single-threaded retro hardware
-  modernize-use-nullptr, # first enabled rule: NULL is a silent integer zero
+  android-cloexec-accept,
+  modernize-use-nullptr,
   -clang-diagnostic-*,   # compiler warnings belong to the build, which already fails on them
 ]
 
