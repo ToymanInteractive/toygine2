@@ -32,10 +32,6 @@
 
 #include <windows.h>
 
-// Windows defines min and max as macros, which collide with the std:: functions.
-#undef min
-#undef max
-
 namespace toy::platform::detail {
 
 // Assumed equal to the macOS value: not yet measured with MSVC on x86.

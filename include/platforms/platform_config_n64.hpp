@@ -38,8 +38,9 @@ inline constexpr size_t inlineCopyMaxBytes = 128;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The nanosecond period is nominal: this target has no counter backend, so now() and nowTicks() stay zero.
-inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
+// The counter ticks at half the CPU clock: 46.875 MHz on retail NTSC hardware, 72 MHz on the iQue Player.
+// libdragon detects the iQue rate but assumes NTSC, so the clock runs 1.5x slow on PAL (31.25 MHz counter).
+inline constexpr int64_t steadyClockPeriodDenominator = 46'875'000;
 
 // The libdragon console font covers ASCII only, so non-ASCII text renders as garbage tiles.
 inline constexpr bool consoleSupportsUtf8 = false;
