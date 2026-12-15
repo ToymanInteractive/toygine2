@@ -62,7 +62,7 @@ constexpr uint16_t errorPalette = 1;
 /// Forced blank: the display shows white lines, and VRAM, palette RAM and OAM are freely accessible.
 constexpr uint32_t forcedBlank = 1U << 7;
 
-/// Display flag of background 0.
+/// Display control bit that enables background 0 on either engine.
 constexpr uint32_t displayEnableBg0 = 1U << 8;
 
 /// Background mode 0: four text backgrounds.
@@ -157,7 +157,6 @@ private:
 */
 void uploadFontTiles(volatile uint16_t * graphics) noexcept {
   for (size_t glyph = 0; glyph < glyphCount; ++glyph) {
-    // The Nintendo DS reads the left pixel of a pair from the low nibble, as the Game Boy Advance does.
     const auto tile = detail::packTile(font8x8_basic[glyph], detail::PixelOrder::leftLow);
 
     auto * const destination = graphics + fontHalfwordOffset + glyph * tileHalfwords;
