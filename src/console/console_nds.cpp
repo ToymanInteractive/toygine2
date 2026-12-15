@@ -19,7 +19,7 @@
 //
 /*!
   \file   console_nds.cpp
-  \brief  Implementations of the console free functions over the Nintendo DS sub-screen tile background backend.
+  \brief  Implementations of the console free functions over the Nintendo DS two-screen tile background backend.
 */
 
 #include <font8x8_basic.h>
@@ -33,10 +33,10 @@ namespace toy::console {
 
 namespace {
 
-/// Offset of the screen map in sub-engine VRAM: screen base block 16 in units of 2 KBytes.
+/// Offset of the screen map in each engine's VRAM: screen base block 16 in units of 2 KBytes.
 constexpr size_t mapHalfwordOffset = (16U << 11) / sizeof(uint16_t);
 
-/// Offset of the font in sub-engine VRAM: character base block 0 in units of 16 KBytes.
+/// Offset of the font in each engine's VRAM: character base block 0 in units of 16 KBytes.
 constexpr size_t fontHalfwordOffset = 0;
 
 /// Printable glyphs the font carries, U+0020..U+007E.
@@ -47,6 +47,11 @@ constexpr size_t tileHalfwords = 32 / sizeof(uint16_t);
 
 /// Columns in the 32x32 screen map.
 constexpr size_t mapColumns = 32;
+
+/// Rows one screen shows; the buffer stacks the two screens, the top one first.
+constexpr size_t screenRows = platform::detail::consoleRows / 2;
+
+static_assert(platform::detail::consoleRows % 2 == 0, "consoleRows must split evenly between the two screens");
 
 /// Palette number of the ordinary text.
 constexpr uint16_t normalPalette = 0;
@@ -67,7 +72,9 @@ constexpr uint32_t mode0 = 1U << 16;
 constexpr uint16_t screenBaseBlock16 = 16U << 8;
 
 /*!
-  \brief Screen backend that draws the terminal buffer into the sub-screen background 0 tile map.
+  \brief Screen backend that draws the terminal buffer into the background 0 tile maps of both screens.
+
+  The main engine drives the top screen and the sub engine the bottom one, so the buffer rows run top to bottom.
 */
 struct NdsBackend final {
   /// Map entry the backend draws.
@@ -75,11 +82,11 @@ struct NdsBackend final {
 
   /// Buffer columns: the screen width over 8-pixel cells.
   static constexpr size_t capacityColumns = platform::detail::consoleColumns;
-  /// Buffer rows: the screen height over 8-pixel cells.
+  /// Buffer rows: both screens' height over 8-pixel cells.
   static constexpr size_t capacityRows    = platform::detail::consoleRows;
   /// Active columns: the whole screen width.
   static constexpr size_t columns         = platform::detail::consoleColumns;
-  /// Active rows: the whole screen height.
+  /// Active rows: both screens.
   static constexpr size_t rows            = platform::detail::consoleRows;
 
   /*!
@@ -114,14 +121,16 @@ struct NdsBackend final {
   }
 
   /*!
-    \brief Prepares the sub-screen display, uploads the font, and fills the palette.
+    \brief Prepares both displays, uploads the font to both engines, and fills both palettes.
   */
   static void initialize() noexcept;
 
   /*!
-    \brief Draws the active rows into the sub-screen background 0 tile map.
+    \brief Draws the active rows into the background 0 tile maps of both screens.
 
     \param cells Row-major buffer of rows * columns cells.
+
+    \note Rows below screenRows go to the top screen's map, the rest to the bottom screen's map.
   */
   static void upload(span<const Cell> cells) noexcept;
 
@@ -142,15 +151,16 @@ private:
 };
 
 /*!
-  \brief Converts the 1bpp font to 4bpp tiles and uploads them to VRAM, one glyph at a time.
+  \brief Converts the 1bpp font to 4bpp tiles and uploads them to one engine's VRAM, one glyph at a time.
+
+  \param graphics Tile graphics base of the engine, addressable by halfwords.
 */
-void uploadFontTiles() noexcept {
+void uploadFontTiles(volatile uint16_t * graphics) noexcept {
   for (size_t glyph = 0; glyph < glyphCount; ++glyph) {
     // The Nintendo DS reads the left pixel of a pair from the low nibble, as the Game Boy Advance does.
     const auto tile = detail::packTile(font8x8_basic[glyph], detail::PixelOrder::leftLow);
 
-    auto * const destination = reinterpret_cast<volatile uint16_t *>(BG_GFX_SUB + fontHalfwordOffset
-                                                                     + glyph * tileHalfwords);
+    auto * const destination = graphics + fontHalfwordOffset + glyph * tileHalfwords;
 
     // VRAM accepts 16-bit writes only, so each pair of tile bytes becomes one little-endian halfword.
     for (size_t half = 0; half < tile.size() / 2; ++half)
@@ -159,52 +169,70 @@ void uploadFontTiles() noexcept {
 }
 
 /*!
-  \brief Fills the whole screen map with blank cells.
-*/
-void fillScreenMap() noexcept {
-  auto * const map = reinterpret_cast<volatile uint16_t *>(BG_GFX_SUB + mapHalfwordOffset);
+  \brief Fills one engine's whole screen map with blank cells.
 
+  \param map Screen map base of the engine, addressable by halfwords.
+*/
+void fillScreenMap(volatile uint16_t * map) noexcept {
   for (size_t entry = 0; entry < mapColumns * mapColumns; ++entry)
     map[entry] = NdsBackend::blankCell();
 }
 
-void NdsBackend::initialize() noexcept {
-  // Forced blank makes VRAM and palette RAM accessible while the font and the map are uploaded.
-  ::videoSetModeSub(forcedBlank | mode0 | displayEnableBg0);
+/*!
+  \brief Fills one engine's background palette RAM for ordinary and error text.
 
-  // The sub engine reads its backgrounds from VRAM bank C.
-  ::vramSetBankC(VRAM_C_SUB_BG);
-
-  // Background 0: character base block 0, screen base block 16, 4bpp with 16 palettes, 256x256 pixels.
-  REG_BG0CNT_SUB = screenBaseBlock16;
-
-  // The map is written in screen coordinates, so pin the background scroll to the origin.
-  REG_BG0HOFS_SUB = 0;
-  REG_BG0VOFS_SUB = 0;
-
-  uploadFontTiles();
-  fillScreenMap();
-
+  \param palette Background palette base of the engine, addressable by halfwords.
+*/
+void fillPalette(volatile uint16_t * palette) noexcept {
   // Palette 0 carries the ordinary text, palette 1 the error text; color 0 of a palette is transparent.
-  auto * const palette = reinterpret_cast<volatile uint16_t *>(BG_PALETTE_SUB);
-
   palette[0]  = 0x0000;
   palette[1]  = 0x7FFF;
   palette[16] = 0x0000;
   palette[17] = 0x001F;
+}
 
+void NdsBackend::initialize() noexcept {
+  // Forced blank makes VRAM and palette RAM accessible while the font and the maps are uploaded.
+  ::videoSetMode(forcedBlank | mode0 | displayEnableBg0);
+  ::videoSetModeSub(forcedBlank | mode0 | displayEnableBg0);
+
+  // The top screen reads its backgrounds from VRAM bank A, the bottom one from VRAM bank C.
+  ::vramSetBankA(VRAM_A_MAIN_BG);
+  ::vramSetBankC(VRAM_C_SUB_BG);
+
+  // Background 0 on each engine: character base block 0, screen base block 16, 4bpp with 16 palettes, 256x256 pixels.
+  REG_BG0CNT     = screenBaseBlock16;
+  REG_BG0CNT_SUB = screenBaseBlock16;
+
+  // The maps are written in screen coordinates, so pin the background scroll to the origin.
+  REG_BG0HOFS     = 0;
+  REG_BG0VOFS     = 0;
+  REG_BG0HOFS_SUB = 0;
+  REG_BG0VOFS_SUB = 0;
+
+  uploadFontTiles(BG_GFX);
+  uploadFontTiles(BG_GFX_SUB);
+  fillScreenMap(BG_GFX + mapHalfwordOffset);
+  fillScreenMap(BG_GFX_SUB + mapHalfwordOffset);
+  fillPalette(BG_PALETTE);
+  fillPalette(BG_PALETTE_SUB);
+
+  ::videoSetMode(mode0 | displayEnableBg0);
   ::videoSetModeSub(mode0 | displayEnableBg0);
 }
 
 void NdsBackend::upload(span<const Cell> cells) noexcept {
-  auto * const map = reinterpret_cast<volatile uint16_t *>(BG_GFX_SUB + mapHalfwordOffset);
+  const auto copyRows = [cells](volatile uint16_t * map, size_t firstRow) noexcept {
+    for (size_t row = 0; row < screenRows; ++row) {
+      auto * const mapRow = map + row * mapColumns;
 
-  for (size_t row = 0; row < rows; ++row) {
-    auto * const mapRow = map + row * mapColumns;
+      for (size_t column = 0; column < columns; ++column)
+        mapRow[column] = cells[(firstRow + row) * columns + column];
+    }
+  };
 
-    for (size_t column = 0; column < columns; ++column)
-      mapRow[column] = cells[row * columns + column];
-  }
+  copyRows(BG_GFX + mapHalfwordOffset, 0);
+  copyRows(BG_GFX_SUB + mapHalfwordOffset, screenRows);
 }
 
 /// Shared terminal instance the public functions forward to.

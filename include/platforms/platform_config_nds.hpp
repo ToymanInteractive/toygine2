@@ -44,9 +44,9 @@ inline constexpr int64_t steadyClockPeriodDenominator = 523'655;
 // The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
 inline constexpr bool consoleSupportsUtf8 = false;
 
-// The tile console covers the bottom screen: 256x192 pixels over 8x8 cells.
+// The tile console spans both screens stacked top to bottom: 256x384 pixels over 8x8 cells.
 inline constexpr size_t consoleColumns = 32;
-inline constexpr size_t consoleRows    = 24;
+inline constexpr size_t consoleRows    = 48;
 
 } // namespace toy::platform::detail
 
