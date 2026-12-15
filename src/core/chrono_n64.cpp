@@ -45,6 +45,7 @@ SteadyClock::rep timestampOrigin = 0;
 /// Set by initialize(); gates the reading-side asserts
 bool initialized = false;
 
+/// Lifecycle of the one-shot RTC probe
 enum class RtcProbe : uint8_t {
   NotProbed,   ///< initialize() has not probed the hardware RTC yet.
   Available,   ///< The probe found a usable hardware RTC.
