@@ -24,7 +24,7 @@ cmake_minimum_required(VERSION 3.27.0 FATAL_ERROR)
 
 # MSVC Compiler Options https://learn.microsoft.com/en-nz/cpp/build/reference/compiler-options-listed-by-category
 # MSVC Linker Options   https://learn.microsoft.com/en-nz/cpp/build/reference/linker-options
-# last option:          /Ft<dir>
+# last option:          /X
 
 # DevKitPro based on GCC version: 16.2
 # GCC 16.2.0 documentation.                               https://gcc.gnu.org/onlinedocs/gcc-16.2.0/gcc/index.html
@@ -142,7 +142,9 @@ option(TOYGINE_ENABLE_ABI_OPTIMIZATIONS "Build opted-in targets with optimizatio
 
 add_library(toygine-compile-defines INTERFACE)
 add_library(toygine::compile::defines ALIAS toygine-compile-defines)
-target_compile_definitions(toygine-compile-defines INTERFACE $<$<CONFIG:Debug,RelWithDebInfo>:TOYGINE_DEBUG>)
+target_compile_definitions(toygine-compile-defines INTERFACE
+  $<$<CONFIG:Debug,RelWithDebInfo>:TOYGINE_DEBUG>
+  $<$<PLATFORM_ID:Windows>:NOMINMAX;WIN32_LEAN_AND_MEAN>)
 
 #-----------------------------------------------------------------------------------------------------------------------
 # Warning flags
