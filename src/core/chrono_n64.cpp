@@ -39,9 +39,6 @@ namespace toy::chrono {
 
 namespace {
 
-/// Tick rate of the counter, fixed by initialize(); now() scales readings through it
-SteadyClock::rep counterFrequency = 0;
-
 /// Raw tick count the Timestamp origin counts from, taken by initialize()
 SteadyClock::rep timestampOrigin = 0;
 
@@ -64,8 +61,6 @@ void initialize() noexcept {
   if (rtcProbeState == RtcProbe::NotProbed)
     rtcProbeState = ::rtc_init() ? RtcProbe::Available : RtcProbe::Unavailable;
 
-  counterFrequency = TICKS_PER_SECOND;
-
   // The counter runs free, so a repeated call only re-fixes the timestamp origin.
   timestampOrigin = SteadyClock::nowTicks();
   initialized     = true;
@@ -74,14 +69,15 @@ void initialize() noexcept {
 SteadyClock::time_point SteadyClock::now() noexcept {
   assert_message(initialized, "SteadyClock::now: initialize() has not run");
 
-  const auto ticks = nowTicks();
+  const auto ticks          = nowTicks();
+  const auto ticksPerSecond = frequency();
 
-  if (counterFrequency == steadyClockPeriodDenominator)
+  if (ticksPerSecond == steadyClockPeriodDenominator)
     return time_point{duration{ticks}};
 
   // Scale into period units in two terms so neither product exceeds 64 bits
-  const auto periodTicks = ticks / counterFrequency * steadyClockPeriodDenominator
-                           + ticks % counterFrequency * steadyClockPeriodDenominator / counterFrequency;
+  const auto periodTicks = ticks / ticksPerSecond * steadyClockPeriodDenominator
+                           + ticks % ticksPerSecond * steadyClockPeriodDenominator / ticksPerSecond;
 
   return time_point{duration{periodTicks}};
 }
@@ -118,7 +114,7 @@ Timestamp Timestamp::now() noexcept {
   assert_message(initialized, "Timestamp::now: initialize() has not run");
 
   const auto delta          = SteadyClock::nowTicks() - timestampOrigin;
-  const auto ticksPerSecond = counterFrequency;
+  const auto ticksPerSecond = SteadyClock::frequency();
 
   const int64_t milliseconds = delta / ticksPerSecond * 1000 + delta % ticksPerSecond * 1000 / ticksPerSecond;
 
