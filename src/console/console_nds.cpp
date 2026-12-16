@@ -220,6 +220,8 @@ void NdsBackend::initialize() noexcept {
   fillPalette(BG_PALETTE);
   fillPalette(BG_PALETTE_SUB);
 
+  ::setBrightness(3, 0);
+
   ::videoSetMode(mode0 | displayEnableBg0);
   ::videoSetModeSub(mode0 | displayEnableBg0);
 }
