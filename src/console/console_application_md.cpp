@@ -28,7 +28,7 @@
 namespace toy::application {
 
 bool ConsoleApplication::initializeSystemConsole() noexcept {
-  toy::console::initialize();
+  console::initialize();
 
   return true;
 }
@@ -38,11 +38,11 @@ void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, boo
     return;
 
   if (newLine)
-    toy::console::writeLine(text, isError);
+    console::writeLine(text, isError);
   else if (isError)
-    toy::console::writeError(text);
+    console::writeError(text);
   else
-    toy::console::write(text);
+    console::write(text);
 }
 
 void ConsoleApplication::idleSystemConsole() noexcept {

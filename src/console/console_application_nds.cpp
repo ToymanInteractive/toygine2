@@ -19,21 +19,19 @@
 //
 /*!
   \file   console_application_nds.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for Nintendo DS.
+  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Nintendo DS.
 */
 
 #include <nds.h>
 
 #include "application.hpp"
+#include "console.hpp"
 
 namespace toy::application {
 
 bool ConsoleApplication::initializeSystemConsole() noexcept {
-  auto * const console = ::consoleDemoInit();
-  if (console == nullptr || !console->consoleInitialised)
-    return false;
+  console::initialize();
 
-  ::consoleDebugInit(DebugDevice_CONSOLE);
   return true;
 }
 
@@ -41,13 +39,12 @@ void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, boo
   if (text.empty() && !newLine)
     return;
 
-  FILE * const stream = isError ? stderr : stdout;
-
-  if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stream);
-
   if (newLine)
-    ::fputc('\n', stream);
+    console::writeLine(text, isError);
+  else if (isError)
+    console::writeError(text);
+  else
+    console::write(text);
 }
 
 void ConsoleApplication::idleSystemConsole() noexcept {

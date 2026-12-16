@@ -32,7 +32,7 @@ namespace toy::application {
 
 // The VBlank interrupt stays enabled because idleSystemConsole() waits on it after run() returns.
 bool ConsoleApplication::initializeSystemConsole() noexcept {
-  toy::console::initialize();
+  console::initialize();
 
   ::irqEnable(IRQ_VBLANK);
 
@@ -44,11 +44,11 @@ void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, boo
     return;
 
   if (newLine)
-    toy::console::writeLine(text, isError);
+    console::writeLine(text, isError);
   else if (isError)
-    toy::console::writeError(text);
+    console::writeError(text);
   else
-    toy::console::write(text);
+    console::write(text);
 }
 
 void ConsoleApplication::idleSystemConsole() noexcept {
