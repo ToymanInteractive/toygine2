@@ -18,37 +18,40 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_md.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Sega Mega Drive.
+  \file   terminal_application.inl
+  \brief  Inline implementations for \ref toy::application::TerminalApplication construction and console output.
+
+  \note Included by application.hpp only; do not include this file directly.
 */
 
-#include "application.hpp"
-#include "console.hpp"
+#ifndef INCLUDE_APPLICATION_TERMINAL_APPLICATION_INL_
+#define INCLUDE_APPLICATION_TERMINAL_APPLICATION_INL_
 
 namespace toy::application {
 
-bool ConsoleApplication::initializeSystemConsole() noexcept {
-  console::initialize();
-
-  return true;
+void TerminalApplication::writeOutput(const StringLike auto & text) noexcept {
+  writeToSystemConsole(text, false, false);
 }
 
-void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
-  if (text.empty() && !newLine)
-    return;
-
-  if (newLine)
-    console::writeLine(text, isError);
-  else if (isError)
-    console::writeError(text);
-  else
-    console::write(text);
+void TerminalApplication::writeOutputLine(const StringLike auto & text) noexcept {
+  writeToSystemConsole(text, false, true);
 }
 
-void ConsoleApplication::idleSystemConsole() noexcept {
-  // WaitForInterrupt's "i" constraint fails at -O0 (parameter, not immediate); issue the same stop instruction here.
-  for (;;)
-    asm volatile("stop %0" : : "i"(0x2000 | (platform::detail::verticalInterruptMask << 8)) : "cc");
+void TerminalApplication::writeError(const StringLike auto & text) noexcept {
+  writeToSystemConsole(text, true, false);
 }
+
+void TerminalApplication::writeErrorLine(const StringLike auto & text) noexcept {
+  writeToSystemConsole(text, true, true);
+}
+
+constexpr bool TerminalApplication::supportsUtf8() noexcept {
+  return toy::platform::detail::consoleSupportsUtf8;
+}
+
+constexpr TerminalApplication::TerminalApplication(const Version & version) noexcept
+  : BaseApplication(version) {}
 
 } // namespace toy::application
+
+#endif // INCLUDE_APPLICATION_TERMINAL_APPLICATION_INL_

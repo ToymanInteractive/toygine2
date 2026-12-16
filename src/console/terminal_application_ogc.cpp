@@ -18,30 +18,26 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_3ds.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for Nintendo 3DS.
+  \file   terminal_application_ogc.cpp
+  \brief  Implementations of the toy::application::TerminalApplication system-console calls for GameCube and Wii.
 */
 
-// clang-format off
-#include <3ds.h>
-// clang-format on
+#include <gccore.h>
+#include <stdio.h>
 
 #include "application.hpp"
 
 namespace toy::application {
 
-bool ConsoleApplication::initializeSystemConsole() noexcept {
-  ::gfxInitDefault();
+bool TerminalApplication::initializeSystemConsole() noexcept {
+  ::VIDEO_Init();
 
-  auto * const console = ::consoleInit(GFX_BOTTOM, nullptr);
-  if (console == nullptr || !console->consoleInitialised)
-    return false;
+  auto * const console = ::consoleInit(nullptr);
 
-  ::consoleDebugInit(debugDevice_CONSOLE);
-  return true;
+  return console != nullptr && console->consoleInitialised;
 }
 
-void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
@@ -60,14 +56,11 @@ void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, boo
     ::fputs(CONSOLE_RESET, stream);
 }
 
-void ConsoleApplication::idleSystemConsole() noexcept {
-  while (::aptMainLoop()) {
-    ::gfxFlushBuffers();
-    ::gfxSwapBuffers();
-    ::gspWaitForVBlank();
-  }
+// libogc resets or powers off the console in its exit handler, which is why leaving the loop is not a return.
+void TerminalApplication::idleSystemConsole() noexcept {
+  while (::SYS_MainLoop())
+    ::VIDEO_WaitVSync();
 
-  ::gfxExit();
   ::exit(0);
 }
 

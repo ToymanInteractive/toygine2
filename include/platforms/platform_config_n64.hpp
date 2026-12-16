@@ -55,12 +55,12 @@ inline constexpr bool consoleSupportsUtf8 = false;
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines main() that builds a console application and runs it without command-line arguments.
+  \brief Defines main() that builds a terminal application and runs it without command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. After run() returns, the macro calls idleSystemConsole(), which never returns.
 
-  \param appClassName Application class derived from \ref toy::application::ConsoleApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
 #define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
@@ -73,7 +73,7 @@ inline constexpr bool consoleSupportsUtf8 = false;
                                                                                                                        \
     static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
-    toy::application::ConsoleApplication::idleSystemConsole();                                                         \
+    toy::application::TerminalApplication::idleSystemConsole();                                                        \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_N64_HPP_

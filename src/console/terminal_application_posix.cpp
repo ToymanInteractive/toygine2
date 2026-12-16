@@ -18,42 +18,33 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_gba.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Game Boy Advance.
+  \file   terminal_application_posix.cpp
+  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Linux and macOS.
 */
 
-#include <gba_interrupt.h>
-#include <gba_systemcalls.h>
-
 #include "application.hpp"
-#include "console.hpp"
 
 namespace toy::application {
 
-// The VBlank interrupt stays enabled because idleSystemConsole() waits on it after run() returns.
-bool ConsoleApplication::initializeSystemConsole() noexcept {
-  console::initialize();
-
-  ::irqEnable(IRQ_VBLANK);
-
+bool TerminalApplication::initializeSystemConsole() noexcept {
   return true;
 }
 
-void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
-  if (newLine)
-    console::writeLine(text, isError);
-  else if (isError)
-    console::writeError(text);
-  else
-    console::write(text);
-}
+  FILE * const stream = isError ? stderr : stdout;
 
-void ConsoleApplication::idleSystemConsole() noexcept {
-  for (;;)
-    ::VBlankIntrWait();
+  ::flockfile(stream);
+
+  if (!text.empty())
+    ::fwrite(text.c_str(), sizeof(char), text.size(), stream);
+
+  if (newLine)
+    ::fputc('\n', stream);
+
+  ::funlockfile(stream);
 }
 
 } // namespace toy::application

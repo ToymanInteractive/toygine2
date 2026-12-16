@@ -18,40 +18,42 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_n64.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for Nintendo 64.
+  \file   terminal_application_gba.cpp
+  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Game Boy Advance.
 */
 
-#include <console.h>
-#include <stdio.h>
-#include <vi.h>
+#include <gba_interrupt.h>
+#include <gba_systemcalls.h>
 
 #include "application.hpp"
+#include "console.hpp"
 
 namespace toy::application {
 
-bool ConsoleApplication::initializeSystemConsole() noexcept {
-  ::console_init();
+// The VBlank interrupt stays enabled because idleSystemConsole() waits on it after run() returns.
+bool TerminalApplication::initializeSystemConsole() noexcept {
+  console::initialize();
+
+  ::irqEnable(IRQ_VBLANK);
 
   return true;
 }
 
-void ConsoleApplication::writeToSystemConsole(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
-  if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stdout);
-
   if (newLine)
-    ::fputc('\n', stdout);
+    console::writeLine(text, isError);
+  else if (isError)
+    console::writeError(text);
+  else
+    console::write(text);
 }
 
-void ConsoleApplication::idleSystemConsole() noexcept {
-  ::fflush(stdout);
-
+void TerminalApplication::idleSystemConsole() noexcept {
   for (;;)
-    ::vi_wait_vblank();
+    ::VBlankIntrWait();
 }
 
 } // namespace toy::application

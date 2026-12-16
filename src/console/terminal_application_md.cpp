@@ -18,50 +18,37 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_ogc.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for GameCube and Wii.
+  \file   terminal_application_md.cpp
+  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Sega Mega Drive.
 */
 
-#include <gccore.h>
-#include <stdio.h>
-
 #include "application.hpp"
+#include "console.hpp"
 
 namespace toy::application {
 
-bool ConsoleApplication::initializeSystemConsole() noexcept {
-  ::VIDEO_Init();
+bool TerminalApplication::initializeSystemConsole() noexcept {
+  console::initialize();
 
-  auto * const console = ::consoleInit(nullptr);
-
-  return console != nullptr && console->consoleInitialised;
+  return true;
 }
 
-void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
-  FILE * const stream = isError ? stderr : stdout;
-
-  if (isError)
-    ::fputs(CONSOLE_RED, stream);
-
-  if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stream);
-
   if (newLine)
-    ::fputc('\n', stream);
-
-  if (isError)
-    ::fputs(CONSOLE_RESET, stream);
+    console::writeLine(text, isError);
+  else if (isError)
+    console::writeError(text);
+  else
+    console::write(text);
 }
 
-// libogc resets or powers off the console in its exit handler, which is why leaving the loop is not a return.
-void ConsoleApplication::idleSystemConsole() noexcept {
-  while (::SYS_MainLoop())
-    ::VIDEO_WaitVSync();
-
-  ::exit(0);
+void TerminalApplication::idleSystemConsole() noexcept {
+  // WaitForInterrupt's "i" constraint fails at -O0 (parameter, not immediate); issue the same stop instruction here.
+  for (;;)
+    asm volatile("stop %0" : : "i"(0x2000 | (platform::detail::verticalInterruptMask << 8)) : "cc");
 }
 
 } // namespace toy::application

@@ -61,12 +61,12 @@ inline constexpr bool consoleSupportsUtf8 = true;
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines main() that builds a console application and runs it with the command-line arguments.
+  \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. The process exits with \c EXIT_SUCCESS when run() returns \c true, \c EXIT_FAILURE otherwise.
 
-  \param appClassName Application class derived from \ref toy::application::ConsoleApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
 #define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \

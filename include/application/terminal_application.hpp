@@ -18,18 +18,18 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application.hpp
+  \file   terminal_application.hpp
   \brief  Application object that writes text to the output and error streams of the system console.
 
-  Defines \ref toy::application::ConsoleApplication, the application type for a program that reports to the user
+  Defines \ref toy::application::TerminalApplication, the application type for a program that reports to the user
   through console text. Adds static write calls for the output and error streams to
   \ref toy::application::BaseApplication.
 
   \note Included by application.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_APPLICATION_CONSOLE_APPLICATION_HPP_
-#define INCLUDE_APPLICATION_CONSOLE_APPLICATION_HPP_
+#ifndef INCLUDE_APPLICATION_TERMINAL_APPLICATION_HPP_
+#define INCLUDE_APPLICATION_TERMINAL_APPLICATION_HPP_
 
 #include <core.hpp>
 
@@ -38,14 +38,14 @@
 namespace toy::application {
 
 /*!
-  \class ConsoleApplication
+  \class TerminalApplication
   \brief Abstract application object for a program that reports through the system console.
 
   Extends \ref toy::application::BaseApplication with two pairs of write calls: one pair for the output stream, one for
   the error stream. In each pair, one call writes the text as is and the other ends the line after it. A program
   derives from it, implements runInternal(), and expands IMPLEMENT_CONSOLE_APP to get main().
 
-  \section console_application_features Key Features
+  \section terminal_application_features Key Features
 
   * **Derived-only construction**: the constructor is protected and runInternal() stays pure virtual, so only a
     derived application can exist.
@@ -61,15 +61,15 @@ namespace toy::application {
   * **Non-ASCII capability**: supportsUtf8() reports whether the console displays text beyond ASCII, so a program can
     skip the lines its console would garble.
 
-  \section console_application_usage Usage Example
+  \section terminal_application_usage Usage Example
 
   \code
   #include "application.hpp"
 
-  class ConsoleSampleApp final : public toy::application::ConsoleApplication {
+  class ConsoleSampleApp final : public toy::application::TerminalApplication {
   public:
     explicit ConsoleSampleApp(const toy::application::Version & version) noexcept
-      : ConsoleApplication(version) {}
+      : TerminalApplication(version) {}
 
   private:
     bool runInternal() noexcept override {
@@ -88,13 +88,13 @@ namespace toy::application {
   IMPLEMENT_CONSOLE_APP(ConsoleSampleApp)
   \endcode
 
-  \section console_application_performance Performance Characteristics
+  \section terminal_application_performance Performance Characteristics
 
   * **Construction**: O(1); copies the version, as \ref toy::application::BaseApplication does.
   * **Output**: O(1) to wrap the text in a \ref toy::StringView; the platform console does the rest.
   * **Memory usage**: the size of \ref toy::application::BaseApplication; the class adds no data members.
 
-  \section console_application_safety Safety Guarantees
+  \section terminal_application_safety Safety Guarantees
 
   * **Contracts**: the header checks none; the constructor accepts any version.
   * **Thread safety**: the write calls may run on several threads at once. Each call holds a lock while it writes the
@@ -103,7 +103,7 @@ namespace toy::application {
     or the audio callback.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
-  \section console_application_compatibility Compatibility
+  \section terminal_application_compatibility Compatibility
 
   * **Console output**: the write calls forward to a per-target console implementation; a call on a target without one
     fails to link.
@@ -114,7 +114,7 @@ namespace toy::application {
 
   \sa \ref toy::application::BaseApplication, \ref toy::StringLike
 */
-class ConsoleApplication : public BaseApplication {
+class TerminalApplication : public BaseApplication {
 public:
   /*!
     \brief Writes \a text to the console output stream without ending the line.
@@ -166,7 +166,7 @@ public:
   [[nodiscard]] static constexpr bool supportsUtf8() noexcept;
 
   /*!
-    \brief Idles the console application after run() returns.
+    \brief Idles the terminal application after run() returns.
 
     The entry point macro calls it on a console target, whose screen the write calls drew on; desktop targets define
     no body for it, so a direct call there fails to link.
@@ -179,7 +179,7 @@ public:
 
 protected:
   /*!
-    \brief Creates a console application that reports \a version.
+    \brief Creates a terminal application that reports \a version.
 
     \param version Version of the build to report.
 
@@ -187,17 +187,17 @@ protected:
 
     \sa version()
   */
-  explicit constexpr ConsoleApplication(const Version & version) noexcept;
+  explicit constexpr TerminalApplication(const Version & version) noexcept;
 
   /*!
-    \brief Destroys the console application.
+    \brief Destroys the terminal application.
 
     Only a derived application can destroy it: deleting an application through a pointer to this class does not
     compile, as with the base class.
 
     \sa \ref toy::application::BaseApplication
   */
-  ~ConsoleApplication() = default;
+  ~TerminalApplication() = default;
 
 private:
   /*!
@@ -235,4 +235,4 @@ private:
 
 } // namespace toy::application
 
-#endif // INCLUDE_APPLICATION_CONSOLE_APPLICATION_HPP_
+#endif // INCLUDE_APPLICATION_TERMINAL_APPLICATION_HPP_

@@ -18,8 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_winapi.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for Windows.
+  \file   terminal_application_winapi.cpp
+  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Windows.
 
   Also defines convertEntryPointArgs(), which IMPLEMENT_CONSOLE_APP calls to convert the wide-character command line
   to UTF-8.
@@ -53,11 +53,11 @@ bool convertEntryPointArgs(int argc, wchar_t ** argvw, char *** argv);
 
 namespace toy::application {
 
-bool ConsoleApplication::initializeSystemConsole() noexcept {
+bool TerminalApplication::initializeSystemConsole() noexcept {
   return true;
 }
 
-void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 

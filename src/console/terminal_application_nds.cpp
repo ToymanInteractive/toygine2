@@ -18,40 +18,38 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application.inl
-  \brief  Inline implementations for \ref toy::application::ConsoleApplication construction and console output.
-
-  \note Included by application.hpp only; do not include this file directly.
+  \file   terminal_application_nds.cpp
+  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Nintendo DS.
 */
 
-#ifndef INCLUDE_APPLICATION_CONSOLE_APPLICATION_INL_
-#define INCLUDE_APPLICATION_CONSOLE_APPLICATION_INL_
+#include <nds.h>
+
+#include "application.hpp"
+#include "console.hpp"
 
 namespace toy::application {
 
-void ConsoleApplication::writeOutput(const StringLike auto & text) noexcept {
-  writeToSystemConsole(text, false, false);
+bool TerminalApplication::initializeSystemConsole() noexcept {
+  console::initialize();
+
+  return true;
 }
 
-void ConsoleApplication::writeOutputLine(const StringLike auto & text) noexcept {
-  writeToSystemConsole(text, false, true);
+void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+  if (text.empty() && !newLine)
+    return;
+
+  if (newLine)
+    console::writeLine(text, isError);
+  else if (isError)
+    console::writeError(text);
+  else
+    console::write(text);
 }
 
-void ConsoleApplication::writeError(const StringLike auto & text) noexcept {
-  writeToSystemConsole(text, true, false);
+void TerminalApplication::idleSystemConsole() noexcept {
+  for (;;)
+    ::swiWaitForVBlank();
 }
-
-void ConsoleApplication::writeErrorLine(const StringLike auto & text) noexcept {
-  writeToSystemConsole(text, true, true);
-}
-
-constexpr bool ConsoleApplication::supportsUtf8() noexcept {
-  return toy::platform::detail::consoleSupportsUtf8;
-}
-
-constexpr ConsoleApplication::ConsoleApplication(const Version & version) noexcept
-  : BaseApplication(version) {}
 
 } // namespace toy::application
-
-#endif // INCLUDE_APPLICATION_CONSOLE_APPLICATION_INL_

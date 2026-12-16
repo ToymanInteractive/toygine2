@@ -18,33 +18,50 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_posix.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for Linux and macOS.
+  \file   terminal_application_wii_u.cpp
+  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo Wii U.
 */
+
+#include <coreinit/thread.h>
+#include <coreinit/time.h>
+#include <whb/log.h>
+#include <whb/log_console.h>
+#include <whb/proc.h>
 
 #include "application.hpp"
 
 namespace toy::application {
 
-bool ConsoleApplication::initializeSystemConsole() noexcept {
+bool TerminalApplication::initializeSystemConsole() noexcept {
+  ::WHBProcInit();
+  // WHBLogConsoleInit() returns FALSE even on success, so the return is ignored.
+  ::WHBLogConsoleInit();
+
   return true;
 }
 
-void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemConsole(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
-  FILE * const stream = isError ? stderr : stdout;
-
-  ::flockfile(stream);
-
   if (!text.empty())
-    ::fwrite(text.c_str(), sizeof(char), text.size(), stream);
+    ::WHBLogWrite(text.data());
 
   if (newLine)
-    ::fputc('\n', stream);
+    ::WHBLogWrite("\n");
 
-  ::funlockfile(stream);
+  ::WHBLogConsoleDraw();
+}
+
+void TerminalApplication::idleSystemConsole() noexcept {
+  while (::WHBProcIsRunning()) {
+    ::WHBLogConsoleDraw();
+    ::OSSleepTicks(OSMillisecondsToTicks(100));
+  }
+
+  ::WHBLogConsoleFree();
+  ::WHBProcShutdown();
+  ::exit(0);
 }
 
 } // namespace toy::application
