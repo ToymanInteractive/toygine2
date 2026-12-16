@@ -94,7 +94,7 @@ namespace toy::application {
   * **Memory safety**: nothing allocates; run() stores the argument pointer without copying the arguments.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
-  \sa \ref toy::application::Version, \ref toy::application::ConsoleApplication
+  \sa \ref toy::application::Version, \ref toy::application::TerminalApplication
 */
 class BaseApplication {
 public:

@@ -124,15 +124,15 @@ endif ()
 #-----------------------------------------------------------------------------------------------------------------------
 
 set(SRC_APPLICATION_LIST
-    src/application/console_application.cpp)
+    src/application/terminal_application.cpp)
 set(HDR_APPLICATION_LIST
     include/application.hpp
     include/application/base_application.hpp
-    include/application/console_application.hpp
+    include/application/terminal_application.hpp
     include/application/version.hpp)
 set(INL_APPLICATION_LIST
     include/application/base_application.inl
-    include/application/console_application.inl
+    include/application/terminal_application.inl
     include/application/version.inl)
 
 #-----------------------------------------------------------------------------------------------------------------------
@@ -234,7 +234,7 @@ if (TOYGINE_TARGET_PLATFORM STREQUAL "Windows Desktop")
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_winapi.cpp)
 
-  list(APPEND SRC_CONSOLE_LIST src/console/console_application_winapi.cpp)
+  list(APPEND SRC_CONSOLE_LIST src/console/terminal_application_winapi.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
 
@@ -243,7 +243,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_posix.cpp)
 
-  list(APPEND SRC_CONSOLE_LIST src/console/console_application_posix.cpp)
+  list(APPEND SRC_CONSOLE_LIST src/console/terminal_application_posix.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "macOS Desktop")
 
@@ -252,7 +252,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "macOS Desktop")
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_posix.cpp)
 
-  list(APPEND SRC_CONSOLE_LIST src/console/console_application_posix.cpp)
+  list(APPEND SRC_CONSOLE_LIST src/console/terminal_application_posix.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
 
@@ -264,7 +264,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
                             src/core/chrono_md.cpp)
 
   list(APPEND SRC_CONSOLE_LIST src/console/console_md.cpp
-                               src/console/console_application_md.cpp)
+                               src/console/terminal_application_md.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_md.cpp)
 
@@ -280,7 +280,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GBA")
                             src/core/chrono_gba.cpp)
 
   list(APPEND SRC_CONSOLE_LIST src/console/console_gba.cpp
-                               src/console/console_application_gba.cpp)
+                               src/console/terminal_application_gba.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_gba.cpp)
 
@@ -294,7 +294,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo DS")
                             src/core/chrono_nds.cpp)
 
   list(APPEND SRC_CONSOLE_LIST src/console/console_nds.cpp
-                               src/console/console_application_nds.cpp)
+                               src/console/terminal_application_nds.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
 
@@ -305,7 +305,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 3DS")
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_3ds.cpp)
 
-  list(APPEND SRC_CONSOLE_LIST src/console/console_application_3ds.cpp)
+  list(APPEND SRC_CONSOLE_LIST src/console/terminal_application_3ds.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Switch")
 
@@ -314,7 +314,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Switch")
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_switch.cpp)
 
-  list(APPEND SRC_CONSOLE_LIST src/console/console_application_switch.cpp)
+  list(APPEND SRC_CONSOLE_LIST src/console/terminal_application_switch.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 64")
 
@@ -323,7 +323,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 64")
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
 
-  list(APPEND SRC_CONSOLE_LIST src/console/console_application_n64.cpp)
+  list(APPEND SRC_CONSOLE_LIST src/console/terminal_application_n64.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GameCube")
 
@@ -332,7 +332,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GameCube")
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
 
-  list(APPEND SRC_CONSOLE_LIST src/console/console_application_ogc.cpp)
+  list(APPEND SRC_CONSOLE_LIST src/console/terminal_application_ogc.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii")
 
@@ -341,7 +341,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii")
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
 
-  list(APPEND SRC_CONSOLE_LIST src/console/console_application_ogc.cpp)
+  list(APPEND SRC_CONSOLE_LIST src/console/terminal_application_ogc.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii U")
 
@@ -350,7 +350,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii U")
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_wii_u.cpp)
 
-  list(APPEND SRC_CONSOLE_LIST src/console/console_application_wii_u.cpp)
+  list(APPEND SRC_CONSOLE_LIST src/console/terminal_application_wii_u.cpp)
 
 else ()
 

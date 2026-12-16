@@ -28,10 +28,10 @@
 
 #include "toygine.hpp"
 
-class ConsoleSampleApp final : public toy::application::ConsoleApplication {
+class ConsoleSampleApp final : public toy::application::TerminalApplication {
 public:
   constexpr explicit ConsoleSampleApp(const toy::application::Version & version) noexcept
-    : ConsoleApplication(version) {}
+    : TerminalApplication(version) {}
 
 private:
   bool runInternal() noexcept override;

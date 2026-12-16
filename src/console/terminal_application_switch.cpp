@@ -18,8 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_switch.cpp
-  \brief  Implementations of the toy::application::ConsoleApplication system-console calls for Nintendo Switch.
+  \file   terminal_application_switch.cpp
+  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo Switch.
 */
 
 #include <switch.h>
@@ -28,7 +28,7 @@
 
 namespace toy::application {
 
-bool ConsoleApplication::initializeSystemConsole() noexcept {
+bool TerminalApplication::initializeSystemConsole() noexcept {
   auto * const console = ::consoleInit(nullptr);
   if (console == nullptr || !console->consoleInitialised)
     return false;
@@ -37,7 +37,7 @@ bool ConsoleApplication::initializeSystemConsole() noexcept {
   return true;
 }
 
-void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
@@ -57,7 +57,7 @@ void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, boo
 }
 
 // appletMainLoop() ends when the applet asks the app to exit; exit(0) keeps [[noreturn]] honest (OGC precedent).
-void ConsoleApplication::idleSystemConsole() noexcept {
+void TerminalApplication::idleSystemConsole() noexcept {
   while (::appletMainLoop())
     ::consoleUpdate(nullptr);
 

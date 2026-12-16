@@ -39,13 +39,13 @@
 */
 
 #include "application/base_application.hpp"
-#include "application/console_application.hpp"
+#include "application/terminal_application.hpp"
 #include "application/version.hpp"
 
 //----------------------------------------------------------------------------------------------------------------------
 
 #include "application/base_application.inl"
-#include "application/console_application.inl"
+#include "application/terminal_application.inl"
 #include "application/version.inl"
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -73,14 +73,14 @@
 #if !defined(IMPLEMENT_CONSOLE_APP)
 
 /*!
-  \brief Fails the build on a target that has no console application entry point.
+  \brief Fails the build on a target that has no terminal application entry point.
 
   Takes effect only where the platform_config.hpp of the active target leaves the macro undefined.
 
-  \param appClassName Application class derived from \ref toy::application::ConsoleApplication.
+  \param appClassName Application class derived from \ref toy::application::TerminalApplication.
 */
 #define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
-  static_assert(false, "the target platform has no console application entry point");
+  static_assert(false, "the target platform has no terminal application entry point");
 
 #endif
 #endif // INCLUDE_APPLICATION_HPP_

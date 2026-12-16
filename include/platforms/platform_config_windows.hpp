@@ -56,13 +56,13 @@ inline constexpr bool consoleSupportsUtf8 = true;
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines wmain() that converts the command line to UTF-8, builds a console application, and runs it.
+  \brief Defines wmain() that converts the command line to UTF-8, builds a terminal application, and runs it.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. The process exits with \c EXIT_SUCCESS when run() returns \c true, \c EXIT_FAILURE otherwise.
   When the conversion fails, the process exits with \c EXIT_FAILURE before constructing the application.
 
-  \param appClassName Application class derived from \ref toy::application::ConsoleApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
 #define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \

@@ -64,13 +64,13 @@ inline constexpr unsigned int verticalInterruptMask = 5;
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines _EntryPoint(), which builds a console application and runs it without command-line arguments.
+  \brief Defines _EntryPoint(), which builds a terminal application and runs it without command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. After run() returns, the macro calls idleSystemConsole(), which never returns.
   The cartridge linker script sets the entry point to _EntryPoint; no C runtime on this target calls main().
 
-  \param appClassName Application class derived from \ref toy::application::ConsoleApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
 #define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
@@ -83,7 +83,7 @@ inline constexpr unsigned int verticalInterruptMask = 5;
                                                                                                                        \
     static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
-    toy::application::ConsoleApplication::idleSystemConsole();                                                         \
+    toy::application::TerminalApplication::idleSystemConsole();                                                        \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_MD_HPP_

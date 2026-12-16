@@ -18,8 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application.test.cpp
-  \brief  Unit tests for \ref toy::application::ConsoleApplication.
+  \file   terminal_application.test.cpp
+  \brief  Unit tests for \ref toy::application::TerminalApplication.
 */
 
 #include "application.hpp"
@@ -35,11 +35,11 @@ constexpr const char * revision = "f7e57d4";
 // The build every case hands to an application.
 constexpr Version build{26, 20, 0, revision};
 
-// Smallest concrete console application: the class is abstract and its constructor is protected.
-class StubConsoleApplication final : public ConsoleApplication {
+// Smallest concrete terminal application: the class is abstract and its constructor is protected.
+class StubTerminalApplication final : public TerminalApplication {
 public:
-  explicit constexpr StubConsoleApplication(const Version & version) noexcept
-    : ConsoleApplication(version) {}
+  explicit constexpr StubTerminalApplication(const Version & version) noexcept
+    : TerminalApplication(version) {}
 
 private:
   bool runInternal() noexcept override {
@@ -48,39 +48,40 @@ private:
 };
 
 // Built at compile time, so the cases can read version() in a constant expression.
-constexpr StubConsoleApplication compileTimeApplication{build};
+constexpr StubTerminalApplication compileTimeApplication{build};
 
 } // namespace
 
 // The class exists only as part of a derived application, and it passes the version on to the base.
-TEST_CASE("application/console_application/construction") {
-  const StubConsoleApplication application{build};
+TEST_CASE("application/terminal_application/construction") {
+  const StubTerminalApplication application{build};
 
   CHECK(application.version() == build);
 
-  static_assert(std::is_base_of_v<BaseApplication, ConsoleApplication>,
-                "a console application must provide the base application services");
-  static_assert(std::is_abstract_v<ConsoleApplication>,
-                "a console application must implement runInternal() before it can exist");
-  static_assert(!std::is_constructible_v<ConsoleApplication, const Version &>,
-                "only a derived application may construct a console application");
-  static_assert(!std::is_destructible_v<ConsoleApplication>,
-                "only a derived application may destroy a console application");
+  static_assert(std::is_base_of_v<BaseApplication, TerminalApplication>,
+                "a terminal application must provide the base application services");
+  static_assert(std::is_abstract_v<TerminalApplication>,
+                "a terminal application must implement runInternal() before it can exist");
+  static_assert(!std::is_constructible_v<TerminalApplication, const Version &>,
+                "only a derived application may construct a terminal application");
+  static_assert(!std::is_destructible_v<TerminalApplication>,
+                "only a derived application may destroy a terminal application");
 
-  static_assert(compileTimeApplication.version() == build, "a constexpr console application must report its version");
+  static_assert(compileTimeApplication.version() == build, "a constexpr terminal application must report its version");
 }
 
 // Every write call is static and non-throwing, and takes an owning string as well as a view.
-TEST_CASE("application/console_application/write_calls") {
-  static_assert(noexcept(ConsoleApplication::writeOutput(StringView{})), "writeOutput() must be declared non-throwing");
-  static_assert(noexcept(ConsoleApplication::writeOutputLine(StringView{})),
+TEST_CASE("application/terminal_application/write_calls") {
+  static_assert(noexcept(TerminalApplication::writeOutput(StringView{})),
+                "writeOutput() must be declared non-throwing");
+  static_assert(noexcept(TerminalApplication::writeOutputLine(StringView{})),
                 "writeOutputLine() must be declared non-throwing");
-  static_assert(noexcept(ConsoleApplication::writeError(StringView{})), "writeError() must be declared non-throwing");
-  static_assert(noexcept(ConsoleApplication::writeErrorLine(StringView{})),
+  static_assert(noexcept(TerminalApplication::writeError(StringView{})), "writeError() must be declared non-throwing");
+  static_assert(noexcept(TerminalApplication::writeErrorLine(StringView{})),
                 "writeErrorLine() must be declared non-throwing");
 
   static_assert(
-    requires(const FixedString<16> & text) { ConsoleApplication::writeOutput(text); },
+    requires(const FixedString<16> & text) { TerminalApplication::writeOutput(text); },
     "the write calls must accept an owning string as well as a view"
   );
 }

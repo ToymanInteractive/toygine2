@@ -18,22 +18,40 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application.cpp
-  \brief  Implementation of toy::application::ConsoleApplication::initialize().
+  \file   terminal_application_n64.cpp
+  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo 64.
 */
+
+#include <console.h>
+#include <stdio.h>
+#include <vi.h>
 
 #include "application.hpp"
 
 namespace toy::application {
 
-bool ConsoleApplication::initialize() noexcept {
-  if (!BaseApplication::initialize())
-    return false;
-
-  if (!initializeSystemConsole())
-    return false;
+bool TerminalApplication::initializeSystemConsole() noexcept {
+  ::console_init();
 
   return true;
+}
+
+void TerminalApplication::writeToSystemConsole(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
+  if (text.empty() && !newLine)
+    return;
+
+  if (!text.empty())
+    ::fwrite(text.data(), 1, text.size(), stdout);
+
+  if (newLine)
+    ::fputc('\n', stdout);
+}
+
+void TerminalApplication::idleSystemConsole() noexcept {
+  ::fflush(stdout);
+
+  for (;;)
+    ::vi_wait_vblank();
 }
 
 } // namespace toy::application
