@@ -18,9 +18,11 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_md.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Sega Mega Drive.
+  \file   console_application_nds.cpp
+  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Nintendo DS.
 */
+
+#include <nds.h>
 
 #include "application.hpp"
 #include "console.hpp"
@@ -28,7 +30,7 @@
 namespace toy::application {
 
 bool ConsoleApplication::initializeSystemConsole() noexcept {
-  toy::console::initialize();
+  console::initialize();
 
   return true;
 }
@@ -38,17 +40,16 @@ void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, boo
     return;
 
   if (newLine)
-    toy::console::writeLine(text, isError);
+    console::writeLine(text, isError);
   else if (isError)
-    toy::console::writeError(text);
+    console::writeError(text);
   else
-    toy::console::write(text);
+    console::write(text);
 }
 
 void ConsoleApplication::idleSystemConsole() noexcept {
-  // WaitForInterrupt's "i" constraint fails at -O0 (parameter, not immediate); issue the same stop instruction here.
   for (;;)
-    asm volatile("stop %0" : : "i"(0x2000 | (platform::detail::verticalInterruptMask << 8)) : "cc");
+    ::swiWaitForVBlank();
 }
 
 } // namespace toy::application

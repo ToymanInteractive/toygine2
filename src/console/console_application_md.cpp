@@ -18,23 +18,17 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_application_gba.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Game Boy Advance.
+  \file   console_application_md.cpp
+  \brief  Implementation of the system-console calls of \ref toy::application::ConsoleApplication for Sega Mega Drive.
 */
-
-#include <gba_interrupt.h>
-#include <gba_systemcalls.h>
 
 #include "application.hpp"
 #include "console.hpp"
 
 namespace toy::application {
 
-// The VBlank interrupt stays enabled because idleSystemConsole() waits on it after run() returns.
 bool ConsoleApplication::initializeSystemConsole() noexcept {
-  toy::console::initialize();
-
-  ::irqEnable(IRQ_VBLANK);
+  console::initialize();
 
   return true;
 }
@@ -44,16 +38,17 @@ void ConsoleApplication::writeToSystemConsole(StringView text, bool isError, boo
     return;
 
   if (newLine)
-    toy::console::writeLine(text, isError);
+    console::writeLine(text, isError);
   else if (isError)
-    toy::console::writeError(text);
+    console::writeError(text);
   else
-    toy::console::write(text);
+    console::write(text);
 }
 
 void ConsoleApplication::idleSystemConsole() noexcept {
+  // WaitForInterrupt's "i" constraint fails at -O0 (parameter, not immediate); issue the same stop instruction here.
   for (;;)
-    ::VBlankIntrWait();
+    asm volatile("stop %0" : : "i"(0x2000 | (platform::detail::verticalInterruptMask << 8)) : "cc");
 }
 
 } // namespace toy::application

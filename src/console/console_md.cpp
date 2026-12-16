@@ -42,8 +42,9 @@ constexpr unsigned int planeStrideBytes = 64 * 2;
 
 /// First font tile: index 0x300 at VRAM 0x6000, below the name table.
 constexpr unsigned int fontTileBase = 0x300;
+
 /// Byte address of the first font tile in VRAM.
-constexpr unsigned int fontAddress  = fontTileBase * vdp::VRAM::TILE_SIZE_IN_BYTES_NORMAL;
+constexpr unsigned int fontAddress = fontTileBase * vdp::VRAM::TILE_SIZE_IN_BYTES_NORMAL;
 
 /// Printable glyphs the font carries, U+0020..U+007E.
 constexpr size_t glyphCount = 0x7E - 0x20 + 1;
