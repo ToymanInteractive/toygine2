@@ -122,6 +122,9 @@ struct NdsBackend final {
 
   /*!
     \brief Prepares both displays, uploads the font to both engines, and fills both palettes.
+
+    \post Both engines display background 0: each map holds blank cells, and each engine's VRAM carries
+          the font tiles and the text palette.
   */
   static void initialize() noexcept;
 
@@ -130,7 +133,8 @@ struct NdsBackend final {
 
     \param cells Row-major buffer of rows * columns cells.
 
-    \note Rows below screenRows go to the top screen's map, the rest to the bottom screen's map.
+    \post The maps show \a cells: rows below screenRows on the top screen's map, the rest on the bottom
+          screen's map.
   */
   static void upload(span<const Cell> cells) noexcept;
 
