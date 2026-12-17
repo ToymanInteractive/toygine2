@@ -39,13 +39,13 @@ namespace toy::terminal {
   \brief Abstract application object for a program that reports through the system terminal.
 
   Extends \ref toy::application::BaseApplication with two pairs of write calls: one pair for the output stream, one for
-  the error stream. In each pair, one call writes the text as is and the other ends the line after it. A program
-  derives from it, implements runInternal(), and expands IMPLEMENT_TERMINAL_APP to get main().
+  the error stream. In each pair, one call writes the text as is and the other ends the line after it. A program derives
+  from it, implements runInternal(), and expands IMPLEMENT_TERMINAL_APP to get main().
 
   \section application_features Key Features
 
-  * **Derived-only construction**: the constructor is protected and runInternal() stays pure virtual, so only a
-    derived application can exist.
+  * **Derived-only construction**: the constructor is protected and runInternal() stays pure virtual, so only a derived
+    application can exist.
   * **Constexpr support**: construction evaluates in a constant expression, so a derived application can be a
     \c constexpr object.
   * **Separate streams**: writeOutput() and writeError() keep regular output apart from diagnostics.
@@ -96,8 +96,8 @@ namespace toy::terminal {
   * **Contracts**: the header checks none; the constructor accepts any version.
   * **Thread safety**: the write calls may run on several threads at once. Each call holds a lock while it writes the
     text and the line end, so two calls on the same stream never interleave their output.
-  * **Real-time use**: a write call waits for the lock and for the terminal, so it does not belong in the frame loop
-    or the audio callback.
+  * **Real-time use**: a write call waits for the lock and for the terminal, so it does not belong in the frame loop or
+    the audio callback.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
   \section application_compatibility Compatibility
@@ -152,8 +152,8 @@ public:
   /*!
     \brief Reports whether the system terminal displays text beyond ASCII written through the write calls.
 
-    \return \c true when non-ASCII UTF-8 text written through the write calls reaches the terminal intact,
-            \c false when the terminal cannot carry it.
+    \return \c true when non-ASCII UTF-8 text written through the write calls reaches the terminal intact, \c false when
+            the terminal cannot carry it.
 
     \note The guarantee covers delivery of the text; the terminal's font and encoding decide which characters render.
     \note The value is a per-platform constant, known at compile time.
@@ -165,8 +165,8 @@ public:
   /*!
     \brief Idles the terminal application after run() returns.
 
-    The entry point macro calls it on a terminal target, whose screen the write calls drew on; desktop targets define
-    no body for it, so a direct call there fails to link.
+    The entry point macro calls it on a terminal target, whose screen the write calls drew on; desktop targets define no
+    body for it, so a direct call there fails to link.
 
     \warning Never returns.
 
@@ -189,8 +189,8 @@ protected:
   /*!
     \brief Destroys the terminal application.
 
-    Only a derived application can destroy it: deleting an application through a pointer to this class does not
-    compile, as with the base class.
+    Only a derived application can destroy it: deleting an application through a pointer to this class does not compile,
+    as with the base class.
 
     \sa \ref toy::application::BaseApplication
   */
@@ -211,8 +211,8 @@ private:
   /*!
     \brief Makes the system terminal ready for the write calls.
 
-    On a terminal target the call sets up the screen the text lands on, and a second call clears what was printed
-    there. On desktop the two streams already exist and the call changes nothing.
+    On a terminal target the call sets up the screen the text lands on, and a second call clears what was printed there.
+    On desktop the two streams already exist and the call changes nothing.
 
     \return \c true when the terminal is ready for the write calls, \c false when the platform reports it is not.
 

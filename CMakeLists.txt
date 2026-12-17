@@ -128,11 +128,11 @@ set(HDR_APPLICATION_LIST
     include/application.hpp
     include/application/base_application.hpp
     include/application/version.hpp
-    include/terminal/application.hpp
+    include/terminal/application.hpp)
 set(INL_APPLICATION_LIST
     include/application/base_application.inl
-    include/terminal/application.inl
-    include/application/version.inl)
+    include/application/version.inl
+    include/terminal/application.inl)
 
 #-----------------------------------------------------------------------------------------------------------------------
 
