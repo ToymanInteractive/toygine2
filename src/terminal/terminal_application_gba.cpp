@@ -31,7 +31,7 @@ namespace toy::terminal {
 
 // The VBlank interrupt stays enabled because idleSystemTerminal() waits on it after run() returns.
 bool TerminalApplication::initializeSystemTerminal() noexcept {
-  initialize();
+  terminal::initialize();
 
   ::irqEnable(IRQ_VBLANK);
 
@@ -43,11 +43,11 @@ void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, b
     return;
 
   if (newLine)
-    writeLine(text, isError);
+    terminal::writeLine(text, isError);
   else if (isError)
-    writeError(text);
+    terminal::writeError(text);
   else
-    write(text);
+    terminal::write(text);
 }
 
 void TerminalApplication::idleSystemTerminal() noexcept {

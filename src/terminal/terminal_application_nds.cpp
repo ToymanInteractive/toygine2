@@ -29,7 +29,7 @@
 namespace toy::terminal {
 
 bool TerminalApplication::initializeSystemTerminal() noexcept {
-  initialize();
+  terminal::initialize();
 
   return true;
 }
@@ -39,11 +39,11 @@ void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, b
     return;
 
   if (newLine)
-    writeLine(text, isError);
+    terminal::writeLine(text, isError);
   else if (isError)
-    writeError(text);
+    terminal::writeError(text);
   else
-    write(text);
+    terminal::write(text);
 }
 
 void TerminalApplication::idleSystemTerminal() noexcept {
