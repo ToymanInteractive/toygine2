@@ -26,8 +26,8 @@
 #include <gba_base.h>
 #include <gba_video.h>
 
-#include "console.hpp"
 #include "platforms/platform_config.hpp"
+#include "terminal.hpp"
 #include "terminal/detail/font_tiles.hpp"
 
 namespace toy::terminal {

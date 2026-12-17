@@ -27,7 +27,7 @@
 
 #include "terminal.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
 // The VBlank interrupt stays enabled because idleSystemTerminal() waits on it after run() returns.
 bool TerminalApplication::initializeSystemTerminal() noexcept {
@@ -55,4 +55,4 @@ void TerminalApplication::idleSystemTerminal() noexcept {
     ::VBlankIntrWait();
 }
 
-} // namespace toy::application
+} // namespace toy::terminal

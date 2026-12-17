@@ -27,7 +27,7 @@
 
 #include "terminal.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
 bool TerminalApplication::initializeSystemTerminal() noexcept {
   ::VIDEO_Init();
@@ -64,4 +64,4 @@ void TerminalApplication::idleSystemTerminal() noexcept {
   ::exit(0);
 }
 
-} // namespace toy::application
+} // namespace toy::terminal

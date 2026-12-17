@@ -48,7 +48,7 @@ static_assert(sizeof(wchar_t) == sizeof(char16_t), "wchar_t must hold UTF-16 cod
 */
 bool convertEntryPointArgs(int argc, wchar_t ** argvw, char *** argv);
 
-namespace toy::application {
+namespace toy::terminal {
 
 bool TerminalApplication::initializeSystemTerminal() noexcept {
   return true;
@@ -106,7 +106,7 @@ void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, b
   ::ReleaseSRWLockExclusive(&lock);
 }
 
-} // namespace toy::application
+} // namespace toy::terminal
 
 namespace {
 

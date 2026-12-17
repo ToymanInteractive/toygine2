@@ -25,8 +25,8 @@
 #include <font8x8_basic.h>
 #include <nds.h>
 
-#include "console.hpp"
 #include "platforms/platform_config.hpp"
+#include "terminal.hpp"
 #include "terminal/detail/font_tiles.hpp"
 
 namespace toy::terminal {

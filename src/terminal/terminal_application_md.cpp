@@ -24,7 +24,7 @@
 
 #include "terminal.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
 bool TerminalApplication::initializeSystemTerminal() noexcept {
   console::initialize();
@@ -50,4 +50,4 @@ void TerminalApplication::idleSystemTerminal() noexcept {
     asm volatile("stop %0" : : "i"(0x2000 | (platform::detail::verticalInterruptMask << 8)) : "cc");
 }
 
-} // namespace toy::application
+} // namespace toy::terminal

@@ -30,7 +30,7 @@
 
 #include "terminal.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
 bool TerminalApplication::initializeSystemTerminal() noexcept {
   ::WHBProcInit();
@@ -64,4 +64,4 @@ void TerminalApplication::idleSystemTerminal() noexcept {
   ::exit(0);
 }
 
-} // namespace toy::application
+} // namespace toy::terminal

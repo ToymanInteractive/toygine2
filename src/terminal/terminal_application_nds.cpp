@@ -26,7 +26,7 @@
 
 #include "terminal.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
 bool TerminalApplication::initializeSystemTerminal() noexcept {
   console::initialize();
@@ -51,4 +51,4 @@ void TerminalApplication::idleSystemTerminal() noexcept {
     ::swiWaitForVBlank();
 }
 
-} // namespace toy::application
+} // namespace toy::terminal
