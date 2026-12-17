@@ -53,7 +53,6 @@
 //--------------------------------------------------------------------------------------------------------------------
 
 #include "terminal/application.hpp"
-#include "terminal/terminal_backend.hpp"
 #include "terminal/text_style.hpp"
 #include "terminal/tty.hpp"
 

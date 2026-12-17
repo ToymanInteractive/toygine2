@@ -28,8 +28,8 @@
 #ifndef INCLUDE_TERMINAL_DETAIL_TERMINAL_HPP_
 #define INCLUDE_TERMINAL_DETAIL_TERMINAL_HPP_
 
-#include "terminal/terminal_backend.hpp"
 #include "terminal/text_style.hpp"
+#include "terminal_backend.hpp"
 
 namespace toy::terminal {
 
