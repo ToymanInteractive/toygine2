@@ -18,37 +18,36 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_nds.cpp
-  \brief  Implementation of the system-console calls of \ref toy::terminal::TerminalApplication for Nintendo DS.
+  \file   application_md.cpp
+  \brief  Implementation of the system-console calls of \ref toy::terminal::Application for Sega Mega Drive.
 */
-
-#include <nds.h>
 
 #include "terminal.hpp"
 
 namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemTerminal() noexcept {
+bool Application::initializeSystemTerminal() noexcept {
   terminal::initialize();
 
   return true;
 }
 
-void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
   if (newLine)
-    terminal::writeLine(text, isError);
+    terminal::writeLine(text, isError ? TextStyle::Error : TextStyle::Normal);
   else if (isError)
     terminal::writeError(text);
   else
     terminal::write(text);
 }
 
-void TerminalApplication::idleSystemTerminal() noexcept {
+void Application::idleSystemTerminal() noexcept {
+  // WaitForInterrupt's "i" constraint fails at -O0 (parameter, not immediate); issue the same stop instruction here.
   for (;;)
-    ::swiWaitForVBlank();
+    asm volatile("stop %0" : : "i"(0x2000 | (platform::detail::verticalInterruptMask << 8)) : "cc");
 }
 
 } // namespace toy::terminal

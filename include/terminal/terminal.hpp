@@ -21,9 +21,8 @@
   \file   terminal.hpp
   \brief  Platform-independent terminal core of the terminal module.
 
-  Defines \ref toy::terminal::Terminal, the cell buffer and cursor logic every platform shares, and
-  \ref toy::terminal::ConsoleBackend, the contract a screen backend satisfies. Used by the platform backend
-  translation units and by the desktop unit tests.
+  Defines \ref toy::terminal::Terminal, the cell buffer and cursor logic every platform shares. Used by the platform
+  backend translation units and the unit tests.
 
   \note Included by terminal.hpp only; do not include this file directly.
 */
@@ -31,70 +30,20 @@
 #ifndef INCLUDE_TERMINAL_TERMINAL_HPP_
 #define INCLUDE_TERMINAL_TERMINAL_HPP_
 
+#include "terminal/terminal_backend.hpp"
+#include "terminal/text_style.hpp"
+
 namespace toy::terminal {
-
-/*!
-  \concept ConsoleBackend
-  \brief Concept satisfied when \a Backend describes a screen the terminal can draw on.
-
-  Constrains the \ref toy::terminal::Terminal template parameter. The backend owns the geometry, the cell encoding,
-  and the upload, so the terminal core stays platform-independent.
-
-  \section console_backend_requirements Requirements
-
-  \a Backend satisfies ConsoleBackend if and only if:
-  * \a Backend::Cell names the screen cell type; it is trivially copyable, default-constructible, and
-    copy-assignable, because the scroll moves rows bytewise and initialize() fills the buffer.
-  * \a Backend::columns and \a Backend::rows are integral, convert to \c const \c size_t, and give the active
-    geometry, fixed before the first write().
-  * \a Backend::capacityColumns and \a Backend::capacityRows are integral constant expressions convertible to
-    \c const \c size_t, at least the active columns and rows; they bound the cell buffer.
-  * \a Backend::columns and \a Backend::rows are positive and fit the capacities; initialize() checks this with
-    assert_message in debug builds.
-  * \a Backend::initialize() returns \c void and prepares the screen.
-  * \a Backend::blankCell() returns the empty \a Backend::Cell.
-  * \a Backend::encodeCharacter(char) returns the \a Backend::Cell for a byte in \c 0x20..\c 0x7E.
-  * \a Backend::encodeErrorCharacter(char) returns the error \a Backend::Cell for a byte in \c 0x20..\c 0x7E;
-    the backend decides how errors look.
-  * \a Backend::upload(span<const Backend::Cell>) returns \c void and draws a row-major buffer of rows * columns
-    cells.
-
-  All calls are static and take their arguments by value; the concept checks them with prvalues, so a callback
-  taking a reference fails the contract.
-
-  \sa \ref toy::terminal::Terminal
-*/
-template <typename Backend>
-concept ConsoleBackend = requires {
-  typename Backend::Cell;
-  requires std::is_trivially_copyable_v<typename Backend::Cell>;
-  requires std::is_default_constructible_v<typename Backend::Cell>;
-  requires std::is_copy_assignable_v<typename Backend::Cell>;
-  requires std::integral<decltype(Backend::columns)>;
-  requires std::integral<decltype(Backend::rows)>;
-  requires std::integral<decltype(Backend::capacityColumns)>;
-  requires std::integral<decltype(Backend::capacityRows)>;
-  { Backend::columns } -> std::convertible_to<const size_t>;
-  { Backend::rows } -> std::convertible_to<const size_t>;
-  { Backend::capacityColumns } -> std::convertible_to<const size_t>;
-  { Backend::capacityRows } -> std::convertible_to<const size_t>;
-} && requires {
-  { Backend::initialize() } -> std::same_as<void>;
-  { Backend::blankCell() } -> std::same_as<typename Backend::Cell>;
-  { Backend::encodeCharacter(char{}) } -> std::same_as<typename Backend::Cell>;
-  { Backend::encodeErrorCharacter(char{}) } -> std::same_as<typename Backend::Cell>;
-  { Backend::upload(std::span<const typename Backend::Cell>{}) } -> std::same_as<void>;
-};
 
 /*!
   \class Terminal
   \brief Platform-independent TTY terminal over a screen backend.
 
-  Keeps a fixed-capacity cell buffer, a cursor, and the wrap, scroll, and control-byte logic, so every platform
-  shares one implementation. The backend supplies the geometry, the cell encoding, and the upload; the core knows
-  nothing about the hardware.
+  Keeps a fixed-capacity cell buffer, a cursor, and the wrap, scroll, and control-byte logic, so every platform shares
+  one implementation. The backend supplies the geometry, the cell encoding, and the upload; the core knows nothing about
+  the hardware.
 
-  \tparam Backend Screen backend; satisfies \ref toy::terminal::ConsoleBackend.
+  \tparam Backend Screen backend; satisfies \ref toy::terminal::TerminalBackend.
 
   \section terminal_features Key Features
 
@@ -137,8 +86,8 @@ concept ConsoleBackend = requires {
   \section terminal_performance Performance Characteristics
 
   * **initialize()**: O(capacityRows * capacityColumns) to blank the buffer.
-  * **write()**: O(n + s * rows * columns) terminal work, where \a n is the byte count and \a s the number of
-    scrolls, plus one backend upload of rows * columns cells.
+  * **write()**: O(n + s * rows * columns) terminal work, where \a n is the byte count and \a s the number of scrolls,
+    plus one backend upload of rows * columns cells.
   * **Memory usage**: capacityRows * capacityColumns cells, two cursor indices, and a flag.
 
   \section terminal_safety Safety Guarantees
@@ -151,13 +100,12 @@ concept ConsoleBackend = requires {
   * Allocates nothing and calls no platform API, so the core suits embedded and retro targets; the backend sets the
     platform reach.
 
-  \note Two terminals can coexist in one process, but instances of the same backend share its static geometry.
-        Keep that geometry fixed while any instance is live; the coexistence guarantee covers terminals over
-        different backends.
+  \note Two terminals can coexist in one process, but instances of the same backend share its static geometry. Keep that
+        geometry fixed while any instance is live; the coexistence guarantee covers terminals over different backends.
 
-  \sa \ref toy::terminal::ConsoleBackend
+  \sa \ref toy::terminal::TerminalBackend
 */
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 class Terminal final {
 public:
   /// Screen cell type the backend draws.
@@ -204,8 +152,8 @@ public:
 
     \param text Bytes to print; need not be null-terminated.
 
-    \pre initialize() has run; checked by assert_message in debug builds. A shipping build skips the check and
-         writes into the uninitialized buffer.
+    \pre initialize() has run; checked by assert_message in debug builds. A shipping build skips the check and writes
+         into the uninitialized buffer.
     \post The buffer reflects \a text and the backend has drawn it.
 
     \sa toy::terminal::write()
@@ -217,8 +165,8 @@ public:
 
     \param text Bytes to print; need not be null-terminated.
 
-    \pre initialize() has run; checked by assert_message in debug builds. A shipping build skips the check and
-         writes into the uninitialized buffer.
+    \pre initialize() has run; checked by assert_message in debug builds. A shipping build skips the check and writes
+         into the uninitialized buffer.
     \post The buffer reflects \a text in the backend's error encoding and the backend has drawn it.
 
     \sa toy::terminal::writeError()
@@ -228,25 +176,25 @@ public:
   /*!
     \brief Prints \a text and a trailing newline, then uploads the buffer once.
 
-    \param text    Bytes to print; need not be null-terminated.
-    \param isError \c true for the error encoding.
+    \param text  Bytes to print; need not be null-terminated.
+    \param style Appearance of the text; \ref toy::terminal::TextStyle::Error selects the error encoding.
 
-    \pre initialize() has run; checked by assert_message in debug builds. A shipping build skips the check and
-         writes into the uninitialized buffer.
+    \pre initialize() has run; checked by assert_message in debug builds. A shipping build skips the check and writes
+         into the uninitialized buffer.
     \post The buffer reflects \a text followed by a line advance, and the backend has drawn it once.
 
     \sa toy::terminal::writeLine()
   */
-  void writeLine(StringView text, bool isError) noexcept;
+  void writeLine(StringView text, TextStyle style) noexcept;
 
 private:
   /*!
-    \brief Shared byte loop of the write methods; \a isError picks the backend encoder. Does not upload.
+    \brief Shared byte loop of the write methods; \a style picks the backend encoder. Does not upload.
 
-    \param text    Bytes to print.
-    \param isError \c true for the error encoding.
+    \param text  Bytes to print.
+    \param style Appearance of the text; \ref toy::terminal::TextStyle::Error selects the error encoding.
   */
-  void writeText(StringView text, bool isError) noexcept;
+  void writeText(StringView text, TextStyle style) noexcept;
 
   /// Draws the active rows through the backend.
   void upload() noexcept;

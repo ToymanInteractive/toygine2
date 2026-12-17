@@ -18,51 +18,33 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_switch.cpp
-  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo Switch.
+  \file   application_posix.cpp
+  \brief  Implementations of the toy::terminal::Application system-terminal calls for Linux and macOS.
 */
-
-#include <switch.h>
 
 #include "terminal.hpp"
 
 namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemTerminal() noexcept {
-  auto * const console = ::consoleInit(nullptr);
-  if (console == nullptr || !console->consoleInitialised)
-    return false;
-
-  ::consoleDebugInit(debugDevice_CONSOLE);
+bool Application::initializeSystemTerminal() noexcept {
   return true;
 }
 
-void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
   FILE * const stream = isError ? stderr : stdout;
 
-  if (isError)
-    ::fputs(CONSOLE_RED, stream);
+  ::flockfile(stream);
 
   if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stream);
+    ::fwrite(text.c_str(), sizeof(char), text.size(), stream);
 
   if (newLine)
     ::fputc('\n', stream);
 
-  if (isError)
-    ::fputs(CONSOLE_RESET, stream);
-}
-
-// appletMainLoop() ends when the applet asks the app to exit; exit(0) keeps [[noreturn]] honest (OGC precedent).
-void TerminalApplication::idleSystemTerminal() noexcept {
-  while (::appletMainLoop())
-    ::consoleUpdate(nullptr);
-
-  ::consoleExit(nullptr);
-  ::exit(0);
+  ::funlockfile(stream);
 }
 
 } // namespace toy::terminal

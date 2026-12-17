@@ -18,8 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application.test.cpp
-  \brief  Unit tests for \ref toy::terminal::TerminalApplication.
+  \file   application.test.cpp
+  \brief  Unit tests for \ref toy::terminal::Application.
 */
 
 #include "terminal.hpp"
@@ -36,10 +36,10 @@ constexpr const char * revision = "f7e57d4";
 constexpr application::Version build{26, 20, 0, revision};
 
 // Smallest concrete terminal application: the class is abstract and its constructor is protected.
-class StubTerminalApplication final : public TerminalApplication {
+class StubTerminalApplication final : public Application {
 public:
   explicit constexpr StubTerminalApplication(const application::Version & version) noexcept
-    : TerminalApplication(version) {}
+    : Application(version) {}
 
 private:
   bool runInternal() noexcept override {
@@ -53,35 +53,32 @@ constexpr StubTerminalApplication compileTimeApplication{build};
 } // namespace
 
 // The class exists only as part of a derived application, and it passes the version on to the base.
-TEST_CASE("terminal/terminal_application/construction") {
+TEST_CASE("terminal/application/construction") {
   const StubTerminalApplication application{build};
 
   CHECK(application.version() == build);
 
-  static_assert(std::is_base_of_v<application::BaseApplication, TerminalApplication>,
+  static_assert(std::is_base_of_v<application::BaseApplication, Application>,
                 "a terminal application must provide the base application services");
-  static_assert(std::is_abstract_v<TerminalApplication>,
+  static_assert(std::is_abstract_v<Application>,
                 "a terminal application must implement runInternal() before it can exist");
-  static_assert(!std::is_constructible_v<TerminalApplication, const application::Version &>,
+  static_assert(!std::is_constructible_v<Application, const application::Version &>,
                 "only a derived application may construct a terminal application");
-  static_assert(!std::is_destructible_v<TerminalApplication>,
-                "only a derived application may destroy a terminal application");
+  static_assert(!std::is_destructible_v<Application>, "only a derived application may destroy a terminal application");
 
   static_assert(compileTimeApplication.version() == build, "a constexpr terminal application must report its version");
 }
 
 // Every write call is static and non-throwing, and takes an owning string as well as a view.
-TEST_CASE("terminal/terminal_application/write_calls") {
-  static_assert(noexcept(TerminalApplication::writeOutput(StringView{})),
-                "writeOutput() must be declared non-throwing");
-  static_assert(noexcept(TerminalApplication::writeOutputLine(StringView{})),
+TEST_CASE("terminal/application/write_calls") {
+  static_assert(noexcept(Application::writeOutput(StringView{})), "writeOutput() must be declared non-throwing");
+  static_assert(noexcept(Application::writeOutputLine(StringView{})),
                 "writeOutputLine() must be declared non-throwing");
-  static_assert(noexcept(TerminalApplication::writeError(StringView{})), "writeError() must be declared non-throwing");
-  static_assert(noexcept(TerminalApplication::writeErrorLine(StringView{})),
-                "writeErrorLine() must be declared non-throwing");
+  static_assert(noexcept(Application::writeError(StringView{})), "writeError() must be declared non-throwing");
+  static_assert(noexcept(Application::writeErrorLine(StringView{})), "writeErrorLine() must be declared non-throwing");
 
   static_assert(
-    requires(const FixedString<16> & text) { TerminalApplication::writeOutput(text); },
+    requires(const FixedString<16> & text) { Application::writeOutput(text); },
     "the write calls must accept an owning string as well as a view"
   );
 }

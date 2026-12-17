@@ -37,8 +37,8 @@ namespace toy::terminal::detail {
   \enum  PixelOrder
   \brief Nibble that holds the left pixel of a 4bpp pair.
 
-  A 4bpp tile byte carries two pixels. The Sega Mega Drive reads the left pixel from the high nibble, the Nintendo
-  Game Boy Advance and the Nintendo DS from the low nibble.
+  A 4bpp tile byte carries two pixels. The Sega Mega Drive reads the left pixel from the high nibble,
+  the Nintendo Game Boy Advance and the Nintendo DS from the low nibble.
 */
 enum class PixelOrder {
   leftHigh, ///< Left pixel in the high nibble: the Sega Mega Drive layout.

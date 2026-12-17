@@ -18,57 +18,34 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_3ds.cpp
-  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo 3DS.
+  \file   text_style.hpp
+  \brief  Text appearance selector of the terminal module.
+
+  Defines \ref toy::terminal::TextStyle, the appearance a write call gives its text. Used by the terminal core,
+  the free-function TTY API, and the platform screen backends.
+
+  \note Included by terminal.hpp only; do not include this file directly.
 */
 
-// clang-format off
-#include <3ds.h>
-// clang-format on
-
-#include "terminal.hpp"
+#ifndef INCLUDE_TERMINAL_TEXT_STYLE_HPP_
+#define INCLUDE_TERMINAL_TEXT_STYLE_HPP_
 
 namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemTerminal() noexcept {
-  ::gfxInitDefault();
+/*!
+  \enum  TextStyle
+  \brief Appearance a write call gives the text it prints.
 
-  auto * const console = ::consoleInit(GFX_BOTTOM, nullptr);
-  if (console == nullptr || !console->consoleInitialised)
-    return false;
+  Selects the backend encoding: ordinary text or error text. The backend decides how errors look, including color where
+  the screen supports it.
 
-  ::consoleDebugInit(debugDevice_CONSOLE);
-  return true;
-}
-
-void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
-  if (text.empty() && !newLine)
-    return;
-
-  FILE * const stream = isError ? stderr : stdout;
-
-  if (isError)
-    ::fputs(CONSOLE_RED, stream);
-
-  if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stream);
-
-  if (newLine)
-    ::fputc('\n', stream);
-
-  if (isError)
-    ::fputs(CONSOLE_RESET, stream);
-}
-
-void TerminalApplication::idleSystemTerminal() noexcept {
-  while (::aptMainLoop()) {
-    ::gfxFlushBuffers();
-    ::gfxSwapBuffers();
-    ::gspWaitForVBlank();
-  }
-
-  ::gfxExit();
-  ::exit(0);
-}
+  \sa \ref toy::terminal::Terminal
+*/
+enum class TextStyle : uint8_t {
+  Normal, ///< Ordinary encoding: the backend's encodeCharacter().
+  Error,  ///< Error encoding: the backend's encodeErrorCharacter().
+};
 
 } // namespace toy::terminal
+
+#endif // INCLUDE_TERMINAL_TEXT_STYLE_HPP_

@@ -29,7 +29,7 @@
 
 namespace toy::terminal {
 
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 void Terminal<Backend>::initialize() noexcept {
   _cursorX = 0;
   _cursorY = 0;
@@ -47,17 +47,17 @@ void Terminal<Backend>::initialize() noexcept {
   _initialized = true;
 }
 
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 size_t Terminal<Backend>::columns() noexcept {
   return Backend::columns;
 }
 
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 size_t Terminal<Backend>::rows() noexcept {
   return Backend::rows;
 }
 
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 void Terminal<Backend>::setTabSize(size_t tabSize) noexcept {
   assert_message(tabSize > 0, "terminal::setTabSize: tab size must be positive");
 
@@ -67,27 +67,27 @@ void Terminal<Backend>::setTabSize(size_t tabSize) noexcept {
   _tabSize = tabSize;
 }
 
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 void Terminal<Backend>::write(StringView text) noexcept {
-  writeText(text, false);
+  writeText(text, TextStyle::Normal);
   upload();
 }
 
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 void Terminal<Backend>::writeError(StringView text) noexcept {
-  writeText(text, true);
+  writeText(text, TextStyle::Error);
   upload();
 }
 
-template <ConsoleBackend Backend>
-void Terminal<Backend>::writeLine(StringView text, bool isError) noexcept {
-  writeText(text, isError);
-  writeText(StringView{"\n"}, isError);
+template <TerminalBackend Backend>
+void Terminal<Backend>::writeLine(StringView text, TextStyle style) noexcept {
+  writeText(text, style);
+  writeText(StringView{"\n"}, style);
   upload();
 }
 
-template <ConsoleBackend Backend>
-void Terminal<Backend>::writeText(StringView text, bool isError) noexcept {
+template <TerminalBackend Backend>
+void Terminal<Backend>::writeText(StringView text, TextStyle style) noexcept {
   assert_message(_initialized, "terminal::write: initialize() has not run");
 
   for (size_t index = 0; index < text.size(); ++index) {
@@ -112,20 +112,20 @@ void Terminal<Backend>::writeText(StringView text, bool isError) noexcept {
     } else if (character == '\v')
       lineAdvance();
     else if (character >= 0x80)
-      writeCharacter(isError ? Backend::encodeErrorCharacter('?') : Backend::encodeCharacter('?'));
+      writeCharacter(style == TextStyle::Error ? Backend::encodeErrorCharacter('?') : Backend::encodeCharacter('?'));
     else if (character >= 0x20 && character <= 0x7E)
-      writeCharacter(isError ? Backend::encodeErrorCharacter(static_cast<char>(character))
-                             : Backend::encodeCharacter(static_cast<char>(character)));
+      writeCharacter(style == TextStyle::Error ? Backend::encodeErrorCharacter(static_cast<char>(character))
+                                               : Backend::encodeCharacter(static_cast<char>(character)));
     // Control bytes the terminal does not handle are dropped.
   }
 }
 
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 void Terminal<Backend>::upload() noexcept {
   Backend::upload(span<const Cell>(_buffer, Backend::rows * Backend::columns));
 }
 
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 void Terminal<Backend>::writeCharacter(Cell cell) noexcept {
   if (_cursorX == Backend::columns) {
     _cursorX = 0;
@@ -136,7 +136,7 @@ void Terminal<Backend>::writeCharacter(Cell cell) noexcept {
   ++_cursorX;
 }
 
-template <ConsoleBackend Backend>
+template <TerminalBackend Backend>
 void Terminal<Backend>::lineAdvance() noexcept {
   ++_cursorY;
 

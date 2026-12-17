@@ -18,40 +18,41 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application.inl
-  \brief  Inline implementations for \ref toy::terminal::TerminalApplication construction and terminal output.
-
-  \note Included by terminal.hpp only; do not include this file directly.
+  \file   application_gba.cpp
+  \brief  Implementation of the system-console calls of \ref toy::terminal::Application for Game Boy Advance.
 */
 
-#ifndef INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
-#define INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
+#include <gba_interrupt.h>
+#include <gba_systemcalls.h>
+
+#include "terminal.hpp"
 
 namespace toy::terminal {
 
-void TerminalApplication::writeOutput(const StringLike auto & text) noexcept {
-  writeToSystemTerminal(text, false, false);
+// The VBlank interrupt stays enabled because idleSystemTerminal() waits on it after run() returns.
+bool Application::initializeSystemTerminal() noexcept {
+  terminal::initialize();
+
+  ::irqEnable(IRQ_VBLANK);
+
+  return true;
 }
 
-void TerminalApplication::writeOutputLine(const StringLike auto & text) noexcept {
-  writeToSystemTerminal(text, false, true);
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
+  if (text.empty() && !newLine)
+    return;
+
+  if (newLine)
+    terminal::writeLine(text, isError ? TextStyle::Error : TextStyle::Normal);
+  else if (isError)
+    terminal::writeError(text);
+  else
+    terminal::write(text);
 }
 
-void TerminalApplication::writeError(const StringLike auto & text) noexcept {
-  writeToSystemTerminal(text, true, false);
+void Application::idleSystemTerminal() noexcept {
+  for (;;)
+    ::VBlankIntrWait();
 }
-
-void TerminalApplication::writeErrorLine(const StringLike auto & text) noexcept {
-  writeToSystemTerminal(text, true, true);
-}
-
-constexpr bool TerminalApplication::supportsUtf8() noexcept {
-  return toy::platform::detail::terminalSupportsUtf8;
-}
-
-constexpr TerminalApplication::TerminalApplication(const application::Version & version) noexcept
-  : BaseApplication(version) {}
 
 } // namespace toy::terminal
-
-#endif // INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_

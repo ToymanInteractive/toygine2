@@ -18,8 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_windows.cpp
-  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Windows.
+  \file   application_windows.cpp
+  \brief  Implementations of the toy::terminal::Application system-console calls for Windows.
 */
 
 #include "terminal.hpp"
@@ -50,11 +50,11 @@ bool convertEntryPointArgs(int argc, wchar_t ** argvw, char *** argv);
 
 namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemTerminal() noexcept {
+bool Application::initializeSystemTerminal() noexcept {
   return true;
 }
 
-void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 

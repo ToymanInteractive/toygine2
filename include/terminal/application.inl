@@ -18,22 +18,40 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application.cpp
-  \brief  Implementation of toy::terminal::TerminalApplication::initialize().
+  \file   application.inl
+  \brief  Inline implementations for \ref toy::terminal::Application construction and terminal output.
+
+  \note Included by terminal.hpp only; do not include this file directly.
 */
 
-#include "terminal.hpp"
+#ifndef INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
+#define INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
 
 namespace toy::terminal {
 
-bool TerminalApplication::initialize() noexcept {
-  if (!BaseApplication::initialize())
-    return false;
-
-  if (!initializeSystemTerminal())
-    return false;
-
-  return true;
+void Application::writeOutput(const StringLike auto & text) noexcept {
+  writeToSystemTerminal(text, false, false);
 }
 
+void Application::writeOutputLine(const StringLike auto & text) noexcept {
+  writeToSystemTerminal(text, false, true);
+}
+
+void Application::writeError(const StringLike auto & text) noexcept {
+  writeToSystemTerminal(text, true, false);
+}
+
+void Application::writeErrorLine(const StringLike auto & text) noexcept {
+  writeToSystemTerminal(text, true, true);
+}
+
+constexpr bool Application::supportsUtf8() noexcept {
+  return toy::platform::detail::terminalSupportsUtf8;
+}
+
+constexpr Application::Application(const application::Version & version) noexcept
+  : BaseApplication(version) {}
+
 } // namespace toy::terminal
+
+#endif // INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_

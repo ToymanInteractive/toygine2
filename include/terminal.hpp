@@ -42,24 +42,26 @@
 /*!
   \namespace toy::terminal::detail
 
-  \brief Implementation helpers the terminal module shares across its screen backends: the 4bpp tile packing that
-         turns the 1bpp font rows into the tiles the Sega Mega Drive, the Nintendo Game Boy Advance, and the Nintendo
-         DS store in VRAM.
+  \brief Implementation helpers the terminal module shares across its screen backends: the 4bpp tile packing that turns
+         the 1bpp font rows into the tiles the Sega Mega Drive, the Nintendo Game Boy Advance, and the Nintendo DS store
+         in VRAM.
 
-  Every function is \c constexpr and allocates nothing. PixelOrder selects the nibble layout: the Sega Mega Drive
-  keeps the left pixel of a pair in the high nibble, the Nintendo Game Boy Advance and Nintendo DS in the low nibble.
+  Every function is \c constexpr and allocates nothing. PixelOrder selects the nibble layout: the Sega Mega Drive keeps
+  the left pixel of a pair in the high nibble, the Nintendo Game Boy Advance and Nintendo DS in the low nibble.
 */
 
 //--------------------------------------------------------------------------------------------------------------------
 
-#include "terminal/console.hpp"
+#include "terminal/application.hpp"
 #include "terminal/terminal.hpp"
-#include "terminal/terminal_application.hpp"
+#include "terminal/terminal_backend.hpp"
+#include "terminal/text_style.hpp"
+#include "terminal/tty.hpp"
 
 //----------------------------------------------------------------------------------------------------------------------
 
+#include "terminal/application.inl"
 #include "terminal/terminal.inl"
-#include "terminal/terminal_application.inl"
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -70,7 +72,7 @@
 
   Takes effect only where the platform_config.hpp of the active target leaves the macro undefined.
 
-  \param appClassName Application class derived from \ref toy::terminal::TerminalApplication.
+  \param appClassName Application class derived from \ref toy::terminal::Application.
 */
 #define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
   static_assert(false, "the target platform has no terminal application entry point");

@@ -18,26 +18,26 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_ogc.cpp
-  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for GameCube and Wii.
+  \file   application_switch.cpp
+  \brief  Implementations of the toy::terminal::Application system-console calls for Nintendo Switch.
 */
 
-#include <gccore.h>
-#include <stdio.h>
+#include <switch.h>
 
 #include "terminal.hpp"
 
 namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemTerminal() noexcept {
-  ::VIDEO_Init();
-
+bool Application::initializeSystemTerminal() noexcept {
   auto * const console = ::consoleInit(nullptr);
+  if (console == nullptr || !console->consoleInitialised)
+    return false;
 
-  return console != nullptr && console->consoleInitialised;
+  ::consoleDebugInit(debugDevice_CONSOLE);
+  return true;
 }
 
-void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
@@ -56,11 +56,12 @@ void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, b
     ::fputs(CONSOLE_RESET, stream);
 }
 
-// libogc resets or powers off the console in its exit handler, which is why leaving the loop is not a return.
-void TerminalApplication::idleSystemTerminal() noexcept {
-  while (::SYS_MainLoop())
-    ::VIDEO_WaitVSync();
+// appletMainLoop() ends when the applet asks the app to exit; exit(0) keeps [[noreturn]] honest (OGC precedent).
+void Application::idleSystemTerminal() noexcept {
+  while (::appletMainLoop())
+    ::consoleUpdate(nullptr);
 
+  ::consoleExit(nullptr);
   ::exit(0);
 }
 

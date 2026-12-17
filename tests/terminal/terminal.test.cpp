@@ -85,7 +85,7 @@ struct FakeBackend final {
 
 using TestTerminal = toy::terminal::Terminal<FakeBackend>;
 
-static_assert(toy::terminal::ConsoleBackend<FakeBackend>, "FakeBackend must satisfy the backend contract");
+static_assert(toy::terminal::TerminalBackend<FakeBackend>, "FakeBackend must satisfy the backend contract");
 
 // The padding makes the type exactly eight bytes, so MSVC does not warn about implicit tail padding.
 struct alignas(8) OverAlignedCell {
@@ -159,7 +159,7 @@ struct NonTrivialBackend final {
   }
 };
 
-static_assert(!toy::terminal::ConsoleBackend<NonTrivialBackend>,
+static_assert(!toy::terminal::TerminalBackend<NonTrivialBackend>,
               "the scroll moves cells bytewise, so non-trivially-copyable cells must not satisfy the contract");
 
 struct IntGeometryBackend final {
@@ -489,7 +489,7 @@ TEST_CASE("terminal/terminal/write_line_uploads_once") {
   TestTerminal terminal;
   terminal.initialize();
 
-  terminal.writeLine("AB", false);
+  terminal.writeLine("AB", TextStyle::Normal);
 
   CHECK(FakeBackend::uploadCount == 1);
   CHECK(FakeBackend::lastUpload[0] == 'A');
@@ -499,6 +499,19 @@ TEST_CASE("terminal/terminal/write_line_uploads_once") {
 
   CHECK(FakeBackend::lastUpload[16] == 'C');
   CHECK(FakeBackend::uploadCount == 2);
+}
+
+// The error style flags every cell of the line in the backend's error encoding, in one upload.
+TEST_CASE("terminal/terminal/write_line_error_style_uses_error_encoding") {
+  FakeBackend::reset();
+  TestTerminal terminal;
+  terminal.initialize();
+
+  terminal.writeLine("AB", TextStyle::Error);
+
+  CHECK(FakeBackend::uploadCount == 1);
+  CHECK(FakeBackend::lastUpload[0] == ('A' | 0x8000));
+  CHECK(FakeBackend::lastUpload[1] == ('B' | 0x8000));
 }
 
 } // namespace toy::terminal

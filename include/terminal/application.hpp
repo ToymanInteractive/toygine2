@@ -18,12 +18,11 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application.hpp
+  \file   application.hpp
   \brief  Application object that writes text to the output and error streams of the system terminal.
 
-  Defines \ref toy::terminal::TerminalApplication, the application type for a program that reports to the user
-  through terminal text. Adds static write calls for the output and error streams to
-  \ref toy::application::BaseApplication.
+  Defines \ref toy::terminal::Application, the application type for a program that reports to the user through terminal
+  text. Adds static write calls for the output and error streams to \ref toy::application::BaseApplication.
 
   \note Included by terminal.hpp only; do not include this file directly.
 */
@@ -36,17 +35,17 @@
 namespace toy::terminal {
 
 /*!
-  \class TerminalApplication
+  \class Application
   \brief Abstract application object for a program that reports through the system terminal.
 
   Extends \ref toy::application::BaseApplication with two pairs of write calls: one pair for the output stream, one for
-  the error stream. In each pair, one call writes the text as is and the other ends the line after it. A program
-  derives from it, implements runInternal(), and expands IMPLEMENT_TERMINAL_APP to get main().
+  the error stream. In each pair, one call writes the text as is and the other ends the line after it. A program derives
+  from it, implements runInternal(), and expands IMPLEMENT_TERMINAL_APP to get main().
 
-  \section terminal_application_features Key Features
+  \section application_features Key Features
 
-  * **Derived-only construction**: the constructor is protected and runInternal() stays pure virtual, so only a
-    derived application can exist.
+  * **Derived-only construction**: the constructor is protected and runInternal() stays pure virtual, so only a derived
+    application can exist.
   * **Constexpr support**: construction evaluates in a constant expression, so a derived application can be a
     \c constexpr object.
   * **Separate streams**: writeOutput() and writeError() keep regular output apart from diagnostics.
@@ -59,15 +58,15 @@ namespace toy::terminal {
   * **Non-ASCII capability**: supportsUtf8() reports whether the terminal displays text beyond ASCII, so a program can
     skip the lines its terminal would garble.
 
-  \section terminal_application_usage Usage Example
+  \section application_usage Usage Example
 
   \code
   #include "terminal.hpp"
 
-  class TerminalSampleApp final : public toy::terminal::TerminalApplication {
+  class TerminalSampleApp final : public toy::terminal::Application {
   public:
     explicit TerminalSampleApp(const toy::application::Version & version) noexcept
-      : TerminalApplication(version) {}
+      : Application(version) {}
 
   private:
     bool runInternal() noexcept override {
@@ -86,22 +85,22 @@ namespace toy::terminal {
   IMPLEMENT_TERMINAL_APP(TerminalSampleApp)
   \endcode
 
-  \section terminal_application_performance Performance Characteristics
+  \section application_performance Performance Characteristics
 
   * **Construction**: O(1); copies the version, as \ref toy::application::BaseApplication does.
   * **Output**: O(1) to wrap the text in a \ref toy::StringView; the platform terminal does the rest.
   * **Memory usage**: the size of \ref toy::application::BaseApplication; the class adds no data members.
 
-  \section terminal_application_safety Safety Guarantees
+  \section application_safety Safety Guarantees
 
   * **Contracts**: the header checks none; the constructor accepts any version.
   * **Thread safety**: the write calls may run on several threads at once. Each call holds a lock while it writes the
     text and the line end, so two calls on the same stream never interleave their output.
-  * **Real-time use**: a write call waits for the lock and for the terminal, so it does not belong in the frame loop
-    or the audio callback.
+  * **Real-time use**: a write call waits for the lock and for the terminal, so it does not belong in the frame loop or
+    the audio callback.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
-  \section terminal_application_compatibility Compatibility
+  \section application_compatibility Compatibility
 
   * **Terminal output**: the write calls forward to a per-target terminal implementation; a call on a target without one
     fails to link.
@@ -112,7 +111,7 @@ namespace toy::terminal {
 
   \sa \ref toy::application::BaseApplication, \ref toy::StringLike
 */
-class TerminalApplication : public application::BaseApplication {
+class Application : public application::BaseApplication {
 public:
   /*!
     \brief Writes \a text to the terminal output stream without ending the line.
@@ -153,8 +152,8 @@ public:
   /*!
     \brief Reports whether the system terminal displays text beyond ASCII written through the write calls.
 
-    \return \c true when non-ASCII UTF-8 text written through the write calls reaches the terminal intact,
-            \c false when the terminal cannot carry it.
+    \return \c true when non-ASCII UTF-8 text written through the write calls reaches the terminal intact, \c false when
+            the terminal cannot carry it.
 
     \note The guarantee covers delivery of the text; the terminal's font and encoding decide which characters render.
     \note The value is a per-platform constant, known at compile time.
@@ -166,8 +165,8 @@ public:
   /*!
     \brief Idles the terminal application after run() returns.
 
-    The entry point macro calls it on a terminal target, whose screen the write calls drew on; desktop targets define
-    no body for it, so a direct call there fails to link.
+    The entry point macro calls it on a terminal target, whose screen the write calls drew on; desktop targets define no
+    body for it, so a direct call there fails to link.
 
     \warning Never returns.
 
@@ -185,17 +184,17 @@ protected:
 
     \sa version()
   */
-  explicit constexpr TerminalApplication(const application::Version & version) noexcept;
+  explicit constexpr Application(const application::Version & version) noexcept;
 
   /*!
     \brief Destroys the terminal application.
 
-    Only a derived application can destroy it: deleting an application through a pointer to this class does not
-    compile, as with the base class.
+    Only a derived application can destroy it: deleting an application through a pointer to this class does not compile,
+    as with the base class.
 
     \sa \ref toy::application::BaseApplication
   */
-  ~TerminalApplication() = default;
+  ~Application() = default;
 
 private:
   /*!
@@ -212,8 +211,8 @@ private:
   /*!
     \brief Makes the system terminal ready for the write calls.
 
-    On a terminal target the call sets up the screen the text lands on, and a second call clears what was printed
-    there. On desktop the two streams already exist and the call changes nothing.
+    On a terminal target the call sets up the screen the text lands on, and a second call clears what was printed there.
+    On desktop the two streams already exist and the call changes nothing.
 
     \return \c true when the terminal is ready for the write calls, \c false when the platform reports it is not.
 

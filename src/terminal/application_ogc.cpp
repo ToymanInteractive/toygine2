@@ -18,49 +18,49 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_wii_u.cpp
-  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo Wii U.
+  \file   application_ogc.cpp
+  \brief  Implementations of the toy::terminal::Application system-console calls for GameCube and Wii.
 */
 
-#include <coreinit/thread.h>
-#include <coreinit/time.h>
-#include <whb/log.h>
-#include <whb/log_console.h>
-#include <whb/proc.h>
+#include <gccore.h>
+#include <stdio.h>
 
 #include "terminal.hpp"
 
 namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemTerminal() noexcept {
-  ::WHBProcInit();
-  // WHBLogConsoleInit() returns FALSE even on success, so the return is ignored.
-  ::WHBLogConsoleInit();
+bool Application::initializeSystemTerminal() noexcept {
+  ::VIDEO_Init();
 
-  return true;
+  auto * const console = ::consoleInit(nullptr);
+
+  return console != nullptr && console->consoleInitialised;
 }
 
-void TerminalApplication::writeToSystemTerminal(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
+  FILE * const stream = isError ? stderr : stdout;
+
+  if (isError)
+    ::fputs(CONSOLE_RED, stream);
+
   if (!text.empty())
-    ::WHBLogWrite(text.data());
+    ::fwrite(text.data(), 1, text.size(), stream);
 
   if (newLine)
-    ::WHBLogWrite("\n");
+    ::fputc('\n', stream);
 
-  ::WHBLogConsoleDraw();
+  if (isError)
+    ::fputs(CONSOLE_RESET, stream);
 }
 
-void TerminalApplication::idleSystemTerminal() noexcept {
-  while (::WHBProcIsRunning()) {
-    ::WHBLogConsoleDraw();
-    ::OSSleepTicks(OSMillisecondsToTicks(100));
-  }
+// libogc resets or powers off the console in its exit handler, which is why leaving the loop is not a return.
+void Application::idleSystemTerminal() noexcept {
+  while (::SYS_MainLoop())
+    ::VIDEO_WaitVSync();
 
-  ::WHBLogConsoleFree();
-  ::WHBProcShutdown();
   ::exit(0);
 }
 
