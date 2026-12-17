@@ -28,7 +28,7 @@
 #include <whb/log_console.h>
 #include <whb/proc.h>
 
-#include "application.hpp"
+#include "terminal.hpp"
 
 namespace toy::application {
 

@@ -25,8 +25,7 @@
 #include <gba_interrupt.h>
 #include <gba_systemcalls.h>
 
-#include "application.hpp"
-#include "console.hpp"
+#include "terminal.hpp"
 
 namespace toy::application {
 

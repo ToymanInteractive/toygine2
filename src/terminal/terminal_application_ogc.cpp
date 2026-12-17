@@ -25,7 +25,7 @@
 #include <gccore.h>
 #include <stdio.h>
 
-#include "application.hpp"
+#include "terminal.hpp"
 
 namespace toy::application {
 

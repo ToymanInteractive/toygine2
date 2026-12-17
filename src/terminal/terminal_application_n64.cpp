@@ -26,7 +26,7 @@
 #include <stdio.h>
 #include <vi.h>
 
-#include "application.hpp"
+#include "terminal.hpp"
 
 namespace toy::application {
 

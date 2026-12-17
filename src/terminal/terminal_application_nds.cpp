@@ -24,8 +24,7 @@
 
 #include <nds.h>
 
-#include "application.hpp"
-#include "console.hpp"
+#include "terminal.hpp"
 
 namespace toy::application {
 

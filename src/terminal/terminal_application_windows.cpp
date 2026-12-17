@@ -22,7 +22,7 @@
   \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Windows.
 */
 
-#include "application.hpp"
+#include "terminal.hpp"
 
 // The console API and wmain() hold UTF-16 in wchar_t, so a unit-by-unit copy to char16_t keeps the text intact.
 static_assert(sizeof(wchar_t) == sizeof(char16_t), "wchar_t must hold UTF-16 code units on Windows");

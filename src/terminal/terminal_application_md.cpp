@@ -22,8 +22,7 @@
   \brief  Implementation of the system-console calls of \ref toy::terminal::TerminalApplication for Sega Mega Drive.
 */
 
-#include "application.hpp"
-#include "console.hpp"
+#include "terminal.hpp"
 
 namespace toy::application {
 

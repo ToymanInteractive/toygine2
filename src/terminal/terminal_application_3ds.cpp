@@ -26,7 +26,7 @@
 #include <3ds.h>
 // clang-format on
 
-#include "application.hpp"
+#include "terminal.hpp"
 
 namespace toy::application {
 
