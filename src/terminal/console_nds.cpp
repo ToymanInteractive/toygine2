@@ -26,8 +26,8 @@
 #include <nds.h>
 
 #include "console.hpp"
-#include "terminal/detail/font_tiles.hpp"
 #include "platforms/platform_config.hpp"
+#include "terminal/detail/font_tiles.hpp"
 
 namespace toy::terminal {
 
