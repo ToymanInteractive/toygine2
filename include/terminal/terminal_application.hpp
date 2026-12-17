@@ -25,7 +25,7 @@
   through terminal text. Adds static write calls for the output and error streams to
   \ref toy::application::BaseApplication.
 
-  \note Included by application.hpp only; do not include this file directly.
+  \note Included by terminal.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_TERMINAL_TERMINAL_APPLICATION_HPP_
@@ -62,7 +62,7 @@ namespace toy::terminal {
   \section terminal_application_usage Usage Example
 
   \code
-  #include "application.hpp"
+  #include "terminal.hpp"
 
   class TerminalSampleApp final : public toy::terminal::TerminalApplication {
   public:

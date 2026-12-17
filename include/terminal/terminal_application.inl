@@ -21,7 +21,7 @@
   \file   terminal_application.inl
   \brief  Inline implementations for \ref toy::terminal::TerminalApplication construction and terminal output.
 
-  \note Included by console.hpp only; do not include this file directly.
+  \note Included by terminal.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_

@@ -53,7 +53,7 @@ constexpr StubTerminalApplication compileTimeApplication{build};
 } // namespace
 
 // The class exists only as part of a derived application, and it passes the version on to the base.
-TEST_CASE("application/terminal_application/construction") {
+TEST_CASE("terminal/terminal_application/construction") {
   const StubTerminalApplication application{build};
 
   CHECK(application.version() == build);
@@ -71,7 +71,7 @@ TEST_CASE("application/terminal_application/construction") {
 }
 
 // Every write call is static and non-throwing, and takes an owning string as well as a view.
-TEST_CASE("application/terminal_application/write_calls") {
+TEST_CASE("terminal/terminal_application/write_calls") {
   static_assert(noexcept(TerminalApplication::writeOutput(StringView{})),
                 "writeOutput() must be declared non-throwing");
   static_assert(noexcept(TerminalApplication::writeOutputLine(StringView{})),
