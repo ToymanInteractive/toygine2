@@ -36,7 +36,6 @@ using SetTabSizeFunction = void (*)(size_t) noexcept;
 
 } // namespace
 
-// The free functions keep their non-throwing signatures, and writeLine() selects the encoding with TextStyle.
 TEST_CASE("terminal/tty/signatures") {
   static_assert(std::is_same_v<decltype(&toy::terminal::initialize), InitializeFunction>,
                 "initialize() must take no arguments and be non-throwing");

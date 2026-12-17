@@ -21,8 +21,8 @@
   \file   terminal.hpp
   \brief  Platform-independent terminal core of the terminal module.
 
-  Defines \ref toy::terminal::Terminal, the cell buffer and cursor logic every platform shares, the appearance a write
-  call gives its text. Used by the platform backend translation units and the unit tests.
+  Defines \ref toy::terminal::Terminal, the cell buffer and cursor logic every platform shares. Used by the platform
+  backend translation units and the unit tests.
 
   \note Included by terminal.hpp only; do not include this file directly.
 */

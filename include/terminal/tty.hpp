@@ -36,7 +36,7 @@ namespace toy::terminal {
 /*!
   \brief Prepares the default terminal screen and clears it.
 
-  Same contract as toy::terminal::Terminal::initialize(), applied to the default instance.
+  Same contract as toy::terminal::Terminal::initialize().
 
   \sa toy::terminal::write()
 */
@@ -45,7 +45,7 @@ void initialize() noexcept;
 /*!
   \brief Prints \a text to the default terminal screen, interpreting the terminal control bytes.
 
-  Same contract as toy::terminal::Terminal::write(), applied to the default instance.
+  Same contract as toy::terminal::Terminal::write().
 
   \param text Bytes to print; need not be null-terminated.
 
@@ -56,7 +56,7 @@ void write(StringView text) noexcept;
 /*!
   \brief Prints \a text to the default terminal screen in the error encoding.
 
-  Same contract as toy::terminal::Terminal::writeError(), applied to the default instance.
+  Same contract as toy::terminal::Terminal::writeError().
 
   \param text Bytes to print; need not be null-terminated.
 
@@ -67,7 +67,7 @@ void writeError(StringView text) noexcept;
 /*!
   \brief Prints \a text and a trailing newline to the default terminal screen in one upload.
 
-  Same contract as toy::terminal::Terminal::writeLine(), applied to the default instance.
+  Same contract as toy::terminal::Terminal::writeLine().
 
   \param text  Bytes to print; need not be null-terminated.
   \param style Appearance of the text; \ref toy::terminal::TextStyle::Error selects the error encoding.
@@ -79,7 +79,7 @@ void writeLine(StringView text, TextStyle style) noexcept;
 /*!
   \brief Sets the tab stop interval of the default terminal for subsequent write() calls.
 
-  Same contract as toy::terminal::Terminal::setTabSize(), applied to the default instance.
+  Same contract as toy::terminal::Terminal::setTabSize().
 
   \param tabSize Columns between tab stops; \c 2 by default.
 
