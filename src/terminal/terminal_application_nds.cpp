@@ -19,7 +19,7 @@
 //
 /*!
   \file   terminal_application_nds.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Nintendo DS.
+  \brief  Implementation of the system-console calls of \ref toy::terminal::TerminalApplication for Nintendo DS.
 */
 
 #include <nds.h>

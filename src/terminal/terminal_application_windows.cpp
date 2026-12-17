@@ -18,11 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_winapi.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Windows.
-
-  Also defines convertEntryPointArgs(), which IMPLEMENT_TERMINAL_APP calls to convert the wide-character command line
-  to UTF-8.
+  \file   terminal_application_windows.cpp
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Windows.
 */
 
 #include "application.hpp"

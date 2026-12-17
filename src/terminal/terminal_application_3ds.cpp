@@ -19,7 +19,7 @@
 //
 /*!
   \file   terminal_application_3ds.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo 3DS.
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo 3DS.
 */
 
 // clang-format off

@@ -19,7 +19,7 @@
 //
 /*!
   \file   terminal_application.test.cpp
-  \brief  Unit tests for \ref toy::application::TerminalApplication.
+  \brief  Unit tests for \ref toy::terminal::TerminalApplication.
 */
 
 #include "terminal.hpp"

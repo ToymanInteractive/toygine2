@@ -65,7 +65,7 @@ inline constexpr size_t consoleRows    = 20;
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
 
-  \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::terminal::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
 #define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
@@ -78,7 +78,7 @@ inline constexpr size_t consoleRows    = 20;
                                                                                                                        \
     static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
-    toy::application::TerminalApplication::idleSystemTerminal();                                                       \
+    toy::terminal::TerminalApplication::idleSystemTerminal();                                                          \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_

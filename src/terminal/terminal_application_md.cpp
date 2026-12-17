@@ -19,7 +19,7 @@
 //
 /*!
   \file   terminal_application_md.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Sega Mega Drive.
+  \brief  Implementation of the system-console calls of \ref toy::terminal::TerminalApplication for Sega Mega Drive.
 */
 
 #include "application.hpp"

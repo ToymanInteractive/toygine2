@@ -68,17 +68,4 @@
 #define APP_VERSION_REVISION ""
 #endif // APP_VERSION_REVISION
 
-#if !defined(IMPLEMENT_TERMINAL_APP)
-
-/*!
-  \brief Fails the build on a target that has no terminal application entry point.
-
-  Takes effect only where the platform_config.hpp of the active target leaves the macro undefined.
-
-  \param appClassName Application class derived from \ref toy::application::TerminalApplication.
-*/
-#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
-  static_assert(false, "the target platform has no terminal application entry point");
-
-#endif
 #endif // INCLUDE_APPLICATION_HPP_

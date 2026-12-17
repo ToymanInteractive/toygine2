@@ -19,7 +19,7 @@
 //
 /*!
   \file   terminal_application_n64.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo 64.
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo 64.
 */
 
 #include <console.h>

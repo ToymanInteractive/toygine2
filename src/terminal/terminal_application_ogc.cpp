@@ -19,7 +19,7 @@
 //
 /*!
   \file   terminal_application_ogc.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for GameCube and Wii.
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for GameCube and Wii.
 */
 
 #include <gccore.h>

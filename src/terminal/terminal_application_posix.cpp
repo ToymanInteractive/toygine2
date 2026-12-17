@@ -19,7 +19,7 @@
 //
 /*!
   \file   terminal_application_posix.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-terminal calls for Linux and macOS.
+  \brief  Implementations of the toy::terminal::TerminalApplication system-terminal calls for Linux and macOS.
 */
 
 #include "terminal.hpp"

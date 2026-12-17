@@ -232,9 +232,9 @@ if (TOYGINE_TARGET_PLATFORM STREQUAL "Windows Desktop")
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_windows.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_winapi.cpp)
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_windows.cpp)
 
-  list(APPEND SRC_TERMINAL_LIST src/terminal/terminal_application_winapi.cpp)
+  list(APPEND SRC_TERMINAL_LIST src/terminal/terminal_application_windows.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
 

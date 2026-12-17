@@ -19,7 +19,7 @@
 //
 /*!
   \file   terminal_application_wii_u.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo Wii U.
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo Wii U.
 */
 
 #include <coreinit/thread.h>

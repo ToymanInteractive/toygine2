@@ -19,7 +19,7 @@
 //
 /*!
   \file   terminal_application_switch.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo Switch.
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo Switch.
 */
 
 #include <switch.h>
