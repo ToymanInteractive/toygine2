@@ -22,7 +22,7 @@
   \brief  Implementation of toy::terminal::TerminalApplication::initialize().
 */
 
-#include "console.hpp"
+#include "terminal.hpp"
 
 namespace toy::terminal {
 

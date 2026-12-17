@@ -25,19 +25,19 @@
   \ref toy::terminal::ConsoleBackend, the contract a screen backend satisfies. Used by the platform backend
   translation units and by the desktop unit tests.
 
-  \note Included by console.hpp only; do not include this file directly.
+  \note Included by terminal.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_TERMINAL_TERMINAL_HPP_
 #define INCLUDE_TERMINAL_TERMINAL_HPP_
 
-namespace toy::console {
+namespace toy::terminal {
 
 /*!
   \concept ConsoleBackend
   \brief Concept satisfied when \a Backend describes a screen the terminal can draw on.
 
-  Constrains the \ref toy::console::Terminal template parameter. The backend owns the geometry, the cell encoding,
+  Constrains the \ref toy::terminal::Terminal template parameter. The backend owns the geometry, the cell encoding,
   and the upload, so the terminal core stays platform-independent.
 
   \section console_backend_requirements Requirements
@@ -62,7 +62,7 @@ namespace toy::console {
   All calls are static and take their arguments by value; the concept checks them with prvalues, so a callback
   taking a reference fails the contract.
 
-  \sa \ref toy::console::Terminal
+  \sa \ref toy::terminal::Terminal
 */
 template <typename Backend>
 concept ConsoleBackend = requires {
@@ -94,7 +94,7 @@ concept ConsoleBackend = requires {
   shares one implementation. The backend supplies the geometry, the cell encoding, and the upload; the core knows
   nothing about the hardware.
 
-  \tparam Backend Screen backend; satisfies \ref toy::console::ConsoleBackend.
+  \tparam Backend Screen backend; satisfies \ref toy::terminal::ConsoleBackend.
 
   \section terminal_features Key Features
 
@@ -110,7 +110,7 @@ concept ConsoleBackend = requires {
   \section terminal_usage Usage Example
 
   \code
-  #include "console.hpp"
+  #include "terminal.hpp"
 
   struct ScreenBackend final {
     using Cell = std::uint16_t;
@@ -128,7 +128,7 @@ concept ConsoleBackend = requires {
   };
 
   void run() {
-    toy::console::Terminal<ScreenBackend> terminal;
+    toy::terminal::Terminal<ScreenBackend> terminal;
     terminal.initialize();
     terminal.write("Hello\n");
   }
@@ -155,7 +155,7 @@ concept ConsoleBackend = requires {
         Keep that geometry fixed while any instance is live; the coexistence guarantee covers terminals over
         different backends.
 
-  \sa \ref toy::console::ConsoleBackend
+  \sa \ref toy::terminal::ConsoleBackend
 */
 template <ConsoleBackend Backend>
 class Terminal final {
@@ -208,7 +208,7 @@ public:
          writes into the uninitialized buffer.
     \post The buffer reflects \a text and the backend has drawn it.
 
-    \sa toy::console::write()
+    \sa toy::terminal::write()
   */
   void write(StringView text) noexcept;
 
@@ -221,7 +221,7 @@ public:
          writes into the uninitialized buffer.
     \post The buffer reflects \a text in the backend's error encoding and the backend has drawn it.
 
-    \sa toy::console::writeError()
+    \sa toy::terminal::writeError()
   */
   void writeError(StringView text) noexcept;
 
@@ -235,7 +235,7 @@ public:
          writes into the uninitialized buffer.
     \post The buffer reflects \a text followed by a line advance, and the backend has drawn it once.
 
-    \sa toy::console::writeLine()
+    \sa toy::terminal::writeLine()
   */
   void writeLine(StringView text, bool isError) noexcept;
 
@@ -279,6 +279,6 @@ private:
   size_t _tabSize     = 2;
 };
 
-} // namespace toy::console
+} // namespace toy::terminal
 
 #endif // INCLUDE_TERMINAL_TERMINAL_HPP_

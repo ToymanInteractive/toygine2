@@ -19,15 +19,15 @@
 //
 /*!
   \file   terminal.inl
-  \brief  Inline implementations for \ref toy::console::Terminal initialize, write, and the cursor helpers.
+  \brief  Inline implementations for \ref toy::terminal::Terminal initialize, write, and the cursor helpers.
 
-  \note Included by console.hpp only; do not include this file directly.
+  \note Included by terminal.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_TERMINAL_TERMINAL_INL_
 #define INCLUDE_TERMINAL_TERMINAL_INL_
 
-namespace toy::console {
+namespace toy::terminal {
 
 template <ConsoleBackend Backend>
 void Terminal<Backend>::initialize() noexcept {
@@ -37,9 +37,9 @@ void Terminal<Backend>::initialize() noexcept {
   Backend::initialize();
 
   assert_message(Backend::columns > 0 && Backend::rows > 0,
-                 "console::initialize: active columns and rows must be positive");
+                 "terminal::initialize: active columns and rows must be positive");
   assert_message(Backend::columns <= Backend::capacityColumns && Backend::rows <= Backend::capacityRows,
-                 "console::initialize: active geometry must fit the buffer capacity");
+                 "terminal::initialize: active geometry must fit the buffer capacity");
 
   // The blank cell may depend on the backend setup, so fill after initialize().
   std::ranges::fill(_buffer, Backend::blankCell());
@@ -59,7 +59,7 @@ size_t Terminal<Backend>::rows() noexcept {
 
 template <ConsoleBackend Backend>
 void Terminal<Backend>::setTabSize(size_t tabSize) noexcept {
-  assert_message(tabSize > 0, "console::setTabSize: tab size must be positive");
+  assert_message(tabSize > 0, "terminal::setTabSize: tab size must be positive");
 
   if (tabSize == 0)
     return;
@@ -88,7 +88,7 @@ void Terminal<Backend>::writeLine(StringView text, bool isError) noexcept {
 
 template <ConsoleBackend Backend>
 void Terminal<Backend>::writeText(StringView text, bool isError) noexcept {
-  assert_message(_initialized, "console::write: initialize() has not run");
+  assert_message(_initialized, "terminal::write: initialize() has not run");
 
   for (size_t index = 0; index < text.size(); ++index) {
     const auto character = static_cast<unsigned char>(text[index]);
@@ -148,6 +148,6 @@ void Terminal<Backend>::lineAdvance() noexcept {
   }
 }
 
-} // namespace toy::console
+} // namespace toy::terminal
 
 #endif // INCLUDE_TERMINAL_TERMINAL_INL_

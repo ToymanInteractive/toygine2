@@ -218,7 +218,7 @@ set(INL_VIDEO_LIST )
 set(SRC_TERMINAL_LIST
     src/terminal/terminal_application.cpp)
 set(HDR_TERMINAL_LIST
-    include/console.hpp
+    include/terminal.hpp
     include/terminal/console.hpp
     include/terminal/detail/font_tiles.hpp
     include/terminal/terminal.hpp)

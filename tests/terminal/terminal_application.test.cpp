@@ -22,7 +22,7 @@
   \brief  Unit tests for \ref toy::application::TerminalApplication.
 */
 
-#include "console.hpp"
+#include "terminal.hpp"
 #include "toy_test.hpp"
 
 namespace toy::terminal {

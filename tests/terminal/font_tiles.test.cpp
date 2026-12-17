@@ -19,10 +19,10 @@
 //
 /*!
   \file   font_tiles.test.cpp
-  \brief  Unit tests for the 4bpp tile packing in toy::console::detail.
+  \brief  Unit tests for the 4bpp tile packing in toy::terminal::detail.
 */
 
-#include "console.hpp"
+#include "terminal.hpp"
 #include "terminal/detail/font_tiles.hpp"
 #include "toy_test.hpp"
 

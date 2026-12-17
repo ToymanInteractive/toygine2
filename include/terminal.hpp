@@ -18,11 +18,11 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console.hpp
-  \brief  Umbrella header for the engine console module.
+  \file   terminal.hpp
+  \brief  Umbrella header for the engine terminal module.
 
-  Single public entry point for the console module: aggregates its public headers into namespace
-  \ref toy::console.
+  Single public entry point for the terminal module: aggregates its public headers into namespace
+  \ref toy::terminal.
 
   \note Include this header only; do not include internal headers directly.
 */

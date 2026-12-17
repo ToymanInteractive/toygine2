@@ -22,7 +22,7 @@
   \brief  Implementations of the toy::application::TerminalApplication system-terminal calls for Linux and macOS.
 */
 
-#include "console.hpp"
+#include "terminal.hpp"
 
 namespace toy::terminal {
 
