@@ -18,50 +18,40 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_wii_u.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo Wii U.
+  \file   terminal_application_n64.cpp
+  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo 64.
 */
 
-#include <coreinit/thread.h>
-#include <coreinit/time.h>
-#include <whb/log.h>
-#include <whb/log_console.h>
-#include <whb/proc.h>
+#include <console.h>
+#include <stdio.h>
+#include <vi.h>
 
 #include "application.hpp"
 
 namespace toy::application {
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  ::WHBProcInit();
-  // WHBLogConsoleInit() returns FALSE even on success, so the return is ignored.
-  ::WHBLogConsoleInit();
+bool TerminalApplication::initializeSystemTerminal() noexcept {
+  ::console_init();
 
   return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
   if (!text.empty())
-    ::WHBLogWrite(text.data());
+    ::fwrite(text.data(), 1, text.size(), stdout);
 
   if (newLine)
-    ::WHBLogWrite("\n");
-
-  ::WHBLogConsoleDraw();
+    ::fputc('\n', stdout);
 }
 
-void TerminalApplication::idleSystemConsole() noexcept {
-  while (::WHBProcIsRunning()) {
-    ::WHBLogConsoleDraw();
-    ::OSSleepTicks(OSMillisecondsToTicks(100));
-  }
+void TerminalApplication::idleSystemTerminal() noexcept {
+  ::fflush(stdout);
 
-  ::WHBLogConsoleFree();
-  ::WHBProcShutdown();
-  ::exit(0);
+  for (;;)
+    ::vi_wait_vblank();
 }
 
 } // namespace toy::application

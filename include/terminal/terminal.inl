@@ -24,8 +24,8 @@
   \note Included by console.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_CONSOLE_TERMINAL_INL_
-#define INCLUDE_CONSOLE_TERMINAL_INL_
+#ifndef INCLUDE_TERMINAL_TERMINAL_INL_
+#define INCLUDE_TERMINAL_TERMINAL_INL_
 
 namespace toy::console {
 
@@ -150,4 +150,4 @@ void Terminal<Backend>::lineAdvance() noexcept {
 
 } // namespace toy::console
 
-#endif // INCLUDE_CONSOLE_TERMINAL_INL_
+#endif // INCLUDE_TERMINAL_TERMINAL_INL_

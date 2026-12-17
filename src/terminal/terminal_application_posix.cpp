@@ -19,18 +19,18 @@
 //
 /*!
   \file   terminal_application_posix.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Linux and macOS.
+  \brief  Implementations of the toy::application::TerminalApplication system-terminal calls for Linux and macOS.
 */
 
-#include "application.hpp"
+#include "console.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
+bool TerminalApplication::initializeSystemTerminal() noexcept {
   return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
@@ -47,4 +47,4 @@ void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bo
   ::funlockfile(stream);
 }
 
-} // namespace toy::application
+} // namespace toy::terminal

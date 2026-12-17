@@ -23,20 +23,20 @@
 */
 
 #include "console.hpp"
-#include "console/detail/font_tiles.hpp"
+#include "terminal/detail/font_tiles.hpp"
 #include "toy_test.hpp"
 
-namespace toy::console::detail {
+namespace toy::terminal::detail {
 
 // A wrong pair order still looks like text at a glance, so the nibble placement is pinned here.
-TEST_CASE("console/detail/pixel_order/places_the_left_pixel_in_the_chosen_nibble") {
+TEST_CASE("terminal/detail/pixel_order/places_the_left_pixel_in_the_chosen_nibble") {
   static_assert(packRow(0b00000001, PixelOrder::leftLow) == array<uint8_t, 4>{0x01, 0x00, 0x00, 0x00},
                 "the left pixel of a 4bpp pair belongs to the low nibble");
   static_assert(packRow(0b00000001, PixelOrder::leftHigh) == array<uint8_t, 4>{0x10, 0x00, 0x00, 0x00},
                 "the left pixel of a 4bpp pair belongs to the high nibble");
 }
 
-TEST_CASE("console/detail/pixel_order/keeps_the_row_bit_order_leftmost") {
+TEST_CASE("terminal/detail/pixel_order/keeps_the_row_bit_order_leftmost") {
   static_assert(packRow(0b10000000, PixelOrder::leftLow) == array<uint8_t, 4>{0x00, 0x00, 0x00, 0x10},
                 "the row bit order keeps pixel 0 leftmost");
   static_assert(packRow(0b10000000, PixelOrder::leftHigh) == array<uint8_t, 4>{0x00, 0x00, 0x00, 0x01},
@@ -44,7 +44,7 @@ TEST_CASE("console/detail/pixel_order/keeps_the_row_bit_order_leftmost") {
 }
 
 // A wrong row stride scrambles the glyph even with the pair order right.
-TEST_CASE("console/detail/tile_layout/keeps_each_row_in_its_four_bytes") {
+TEST_CASE("terminal/detail/tile_layout/keeps_each_row_in_its_four_bytes") {
   constexpr array<uint8_t, 8> rows{0b00000001, 0b10000000, 0, 0, 0, 0, 0, 0b00000001};
 
   constexpr auto tileLow  = packTile(rows, PixelOrder::leftLow);
@@ -60,4 +60,4 @@ TEST_CASE("console/detail/tile_layout/keeps_each_row_in_its_four_bytes") {
   static_assert(tileHigh[0] == 0x10 && tileHigh[7] == 0x01, "the whole tile keeps the requested nibble order");
 }
 
-} // namespace toy::console::detail
+} // namespace toy::terminal::detail

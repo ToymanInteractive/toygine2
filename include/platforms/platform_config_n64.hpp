@@ -43,7 +43,7 @@ inline constexpr bool assertIgnoreAlways = false;
 inline constexpr int64_t steadyClockPeriodDenominator = 46'875'000;
 
 // The libdragon console font covers ASCII only, so non-ASCII text renders as garbage tiles.
-inline constexpr bool consoleSupportsUtf8 = false;
+inline constexpr bool terminalSupportsUtf8 = false;
 
 } // namespace toy::platform::detail
 
@@ -58,12 +58,12 @@ inline constexpr bool consoleSupportsUtf8 = false;
   \brief Defines main() that builds a terminal application and runs it without command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
-  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemConsole(), which never returns.
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
 
   \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   int main() {                                                                                                         \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
@@ -73,7 +73,7 @@ inline constexpr bool consoleSupportsUtf8 = false;
                                                                                                                        \
     static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
-    toy::application::TerminalApplication::idleSystemConsole();                                                        \
+    toy::application::TerminalApplication::idleSystemTerminal();                                                       \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_N64_HPP_

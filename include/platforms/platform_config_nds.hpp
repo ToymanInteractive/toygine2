@@ -41,8 +41,8 @@ inline constexpr bool assertIgnoreAlways = false;
 // The calico tick counter counts at 523655 Hz (Timer 2 at BUS_CLOCK/64); the clock reads it directly.
 inline constexpr int64_t steadyClockPeriodDenominator = 523'655;
 
-// The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
-inline constexpr bool consoleSupportsUtf8 = false;
+// The tile backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
+inline constexpr bool terminalSupportsUtf8 = false;
 
 // The tile console spans both screens stacked top to bottom: 256x384 pixels over 8x8 cells.
 inline constexpr size_t consoleColumns = 32;
@@ -61,12 +61,12 @@ inline constexpr size_t consoleRows    = 48;
   \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
-  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemConsole(), which never returns.
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
 
   \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   int main(int argc, char * argv[]) {                                                                                  \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
@@ -76,7 +76,7 @@ inline constexpr size_t consoleRows    = 48;
                                                                                                                        \
     static_cast<void>(app.run(static_cast<size_t>(toy::max(0, argc)), argv));                                          \
                                                                                                                        \
-    toy::application::TerminalApplication::idleSystemConsole();                                                        \
+    toy::application::TerminalApplication::idleSystemTerminal();                                                       \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_NDS_HPP_

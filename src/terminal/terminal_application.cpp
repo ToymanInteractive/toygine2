@@ -18,50 +18,22 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_ogc.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for GameCube and Wii.
+  \file   terminal_application.cpp
+  \brief  Implementation of toy::terminal::TerminalApplication::initialize().
 */
 
-#include <gccore.h>
-#include <stdio.h>
+#include "console.hpp"
 
-#include "application.hpp"
+namespace toy::terminal {
 
-namespace toy::application {
+bool TerminalApplication::initialize() noexcept {
+  if (!BaseApplication::initialize())
+    return false;
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  ::VIDEO_Init();
+  if (!initializeSystemTerminal())
+    return false;
 
-  auto * const console = ::consoleInit(nullptr);
-
-  return console != nullptr && console->consoleInitialised;
+  return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
-  if (text.empty() && !newLine)
-    return;
-
-  FILE * const stream = isError ? stderr : stdout;
-
-  if (isError)
-    ::fputs(CONSOLE_RED, stream);
-
-  if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stream);
-
-  if (newLine)
-    ::fputc('\n', stream);
-
-  if (isError)
-    ::fputs(CONSOLE_RESET, stream);
-}
-
-// libogc resets or powers off the console in its exit handler, which is why leaving the loop is not a return.
-void TerminalApplication::idleSystemConsole() noexcept {
-  while (::SYS_MainLoop())
-    ::VIDEO_WaitVSync();
-
-  ::exit(0);
-}
-
-} // namespace toy::application
+} // namespace toy::terminal

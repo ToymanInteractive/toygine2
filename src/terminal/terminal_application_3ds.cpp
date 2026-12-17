@@ -18,40 +18,57 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_n64.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo 64.
+  \file   terminal_application_3ds.cpp
+  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo 3DS.
 */
 
-#include <console.h>
-#include <stdio.h>
-#include <vi.h>
+// clang-format off
+#include <3ds.h>
+// clang-format on
 
 #include "application.hpp"
 
 namespace toy::application {
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  ::console_init();
+bool TerminalApplication::initializeSystemTerminal() noexcept {
+  ::gfxInitDefault();
 
+  auto * const console = ::consoleInit(GFX_BOTTOM, nullptr);
+  if (console == nullptr || !console->consoleInitialised)
+    return false;
+
+  ::consoleDebugInit(debugDevice_CONSOLE);
   return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
+  FILE * const stream = isError ? stderr : stdout;
+
+  if (isError)
+    ::fputs(CONSOLE_RED, stream);
+
   if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stdout);
+    ::fwrite(text.data(), 1, text.size(), stream);
 
   if (newLine)
-    ::fputc('\n', stdout);
+    ::fputc('\n', stream);
+
+  if (isError)
+    ::fputs(CONSOLE_RESET, stream);
 }
 
-void TerminalApplication::idleSystemConsole() noexcept {
-  ::fflush(stdout);
+void TerminalApplication::idleSystemTerminal() noexcept {
+  while (::aptMainLoop()) {
+    ::gfxFlushBuffers();
+    ::gfxSwapBuffers();
+    ::gspWaitForVBlank();
+  }
 
-  for (;;)
-    ::vi_wait_vblank();
+  ::gfxExit();
+  ::exit(0);
 }
 
 } // namespace toy::application

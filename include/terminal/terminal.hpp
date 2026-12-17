@@ -19,17 +19,17 @@
 //
 /*!
   \file   terminal.hpp
-  \brief  Platform-independent terminal core of the console module.
+  \brief  Platform-independent terminal core of the terminal module.
 
-  Defines \ref toy::console::Terminal, the cell buffer and cursor logic every platform shares, and
-  \ref toy::console::ConsoleBackend, the contract a screen backend satisfies. Used by the platform backend
+  Defines \ref toy::terminal::Terminal, the cell buffer and cursor logic every platform shares, and
+  \ref toy::terminal::ConsoleBackend, the contract a screen backend satisfies. Used by the platform backend
   translation units and by the desktop unit tests.
 
   \note Included by console.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_CONSOLE_TERMINAL_HPP_
-#define INCLUDE_CONSOLE_TERMINAL_HPP_
+#ifndef INCLUDE_TERMINAL_TERMINAL_HPP_
+#define INCLUDE_TERMINAL_TERMINAL_HPP_
 
 namespace toy::console {
 
@@ -281,4 +281,4 @@ private:
 
 } // namespace toy::console
 
-#endif // INCLUDE_CONSOLE_TERMINAL_HPP_
+#endif // INCLUDE_TERMINAL_TERMINAL_HPP_

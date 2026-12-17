@@ -44,7 +44,7 @@ inline constexpr bool assertIgnoreAlways = true;
 inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 
 // The write calls emit UTF-8 bytes: WriteConsoleW carries the full Unicode range; redirected streams write them as is.
-inline constexpr bool consoleSupportsUtf8 = true;
+inline constexpr bool terminalSupportsUtf8 = true;
 
 } // namespace toy::platform::detail
 
@@ -65,7 +65,7 @@ inline constexpr bool consoleSupportsUtf8 = true;
   \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   bool convertEntryPointArgs(int argc, wchar_t ** argvw, char *** argv);                                               \
                                                                                                                        \

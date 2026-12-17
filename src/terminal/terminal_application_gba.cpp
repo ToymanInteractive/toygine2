@@ -18,57 +18,42 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_3ds.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo 3DS.
+  \file   terminal_application_gba.cpp
+  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Game Boy Advance.
 */
 
-// clang-format off
-#include <3ds.h>
-// clang-format on
+#include <gba_interrupt.h>
+#include <gba_systemcalls.h>
 
 #include "application.hpp"
+#include "console.hpp"
 
 namespace toy::application {
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  ::gfxInitDefault();
+// The VBlank interrupt stays enabled because idleSystemTerminal() waits on it after run() returns.
+bool TerminalApplication::initializeSystemTerminal() noexcept {
+  console::initialize();
 
-  auto * const console = ::consoleInit(GFX_BOTTOM, nullptr);
-  if (console == nullptr || !console->consoleInitialised)
-    return false;
+  ::irqEnable(IRQ_VBLANK);
 
-  ::consoleDebugInit(debugDevice_CONSOLE);
   return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
-  FILE * const stream = isError ? stderr : stdout;
-
-  if (isError)
-    ::fputs(CONSOLE_RED, stream);
-
-  if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stream);
-
   if (newLine)
-    ::fputc('\n', stream);
-
-  if (isError)
-    ::fputs(CONSOLE_RESET, stream);
+    console::writeLine(text, isError);
+  else if (isError)
+    console::writeError(text);
+  else
+    console::write(text);
 }
 
-void TerminalApplication::idleSystemConsole() noexcept {
-  while (::aptMainLoop()) {
-    ::gfxFlushBuffers();
-    ::gfxSwapBuffers();
-    ::gspWaitForVBlank();
-  }
-
-  ::gfxExit();
-  ::exit(0);
+void TerminalApplication::idleSystemTerminal() noexcept {
+  for (;;)
+    ::VBlankIntrWait();
 }
 
 } // namespace toy::application

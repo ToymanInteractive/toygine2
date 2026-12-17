@@ -19,39 +19,39 @@
 //
 /*!
   \file   terminal_application.inl
-  \brief  Inline implementations for \ref toy::application::TerminalApplication construction and console output.
+  \brief  Inline implementations for \ref toy::terminal::TerminalApplication construction and terminal output.
 
-  \note Included by application.hpp only; do not include this file directly.
+  \note Included by console.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_APPLICATION_TERMINAL_APPLICATION_INL_
-#define INCLUDE_APPLICATION_TERMINAL_APPLICATION_INL_
+#ifndef INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
+#define INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
 
-namespace toy::application {
+namespace toy::terminal {
 
 void TerminalApplication::writeOutput(const StringLike auto & text) noexcept {
-  writeToSystemConsole(text, false, false);
+  writeToSystemTerminal(text, false, false);
 }
 
 void TerminalApplication::writeOutputLine(const StringLike auto & text) noexcept {
-  writeToSystemConsole(text, false, true);
+  writeToSystemTerminal(text, false, true);
 }
 
 void TerminalApplication::writeError(const StringLike auto & text) noexcept {
-  writeToSystemConsole(text, true, false);
+  writeToSystemTerminal(text, true, false);
 }
 
 void TerminalApplication::writeErrorLine(const StringLike auto & text) noexcept {
-  writeToSystemConsole(text, true, true);
+  writeToSystemTerminal(text, true, true);
 }
 
 constexpr bool TerminalApplication::supportsUtf8() noexcept {
-  return toy::platform::detail::consoleSupportsUtf8;
+  return toy::platform::detail::terminalSupportsUtf8;
 }
 
-constexpr TerminalApplication::TerminalApplication(const Version & version) noexcept
+constexpr TerminalApplication::TerminalApplication(const application::Version & version) noexcept
   : BaseApplication(version) {}
 
-} // namespace toy::application
+} // namespace toy::terminal
 
-#endif // INCLUDE_APPLICATION_TERMINAL_APPLICATION_INL_
+#endif // INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_

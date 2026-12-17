@@ -18,37 +18,50 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_md.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Sega Mega Drive.
+  \file   terminal_application_wii_u.cpp
+  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo Wii U.
 */
 
+#include <coreinit/thread.h>
+#include <coreinit/time.h>
+#include <whb/log.h>
+#include <whb/log_console.h>
+#include <whb/proc.h>
+
 #include "application.hpp"
-#include "console.hpp"
 
 namespace toy::application {
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  console::initialize();
+bool TerminalApplication::initializeSystemTerminal() noexcept {
+  ::WHBProcInit();
+  // WHBLogConsoleInit() returns FALSE even on success, so the return is ignored.
+  ::WHBLogConsoleInit();
 
   return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
+  if (!text.empty())
+    ::WHBLogWrite(text.data());
+
   if (newLine)
-    console::writeLine(text, isError);
-  else if (isError)
-    console::writeError(text);
-  else
-    console::write(text);
+    ::WHBLogWrite("\n");
+
+  ::WHBLogConsoleDraw();
 }
 
-void TerminalApplication::idleSystemConsole() noexcept {
-  // WaitForInterrupt's "i" constraint fails at -O0 (parameter, not immediate); issue the same stop instruction here.
-  for (;;)
-    asm volatile("stop %0" : : "i"(0x2000 | (platform::detail::verticalInterruptMask << 8)) : "cc");
+void TerminalApplication::idleSystemTerminal() noexcept {
+  while (::WHBProcIsRunning()) {
+    ::WHBLogConsoleDraw();
+    ::OSSleepTicks(OSMillisecondsToTicks(100));
+  }
+
+  ::WHBLogConsoleFree();
+  ::WHBProcShutdown();
+  ::exit(0);
 }
 
 } // namespace toy::application

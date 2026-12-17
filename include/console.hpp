@@ -27,22 +27,25 @@
   \note Include this header only; do not include internal headers directly.
 */
 
-#ifndef INCLUDE_CONSOLE_HPP_
-#define INCLUDE_CONSOLE_HPP_
+#ifndef INCLUDE_TERMINAL_HPP_
+#define INCLUDE_TERMINAL_HPP_
 
+#include "application.hpp"
 #include "core.hpp"
 
 /*!
-  \namespace toy::console
+  \namespace toy::terminal
 
-  \brief Console module: the TTY terminal core and the platform screen backends that draw its output.
+  \brief Terminal module: the TTY terminal core and the platform screen backends that draw its output.
 */
 
-#include "console/console.hpp"
-#include "console/terminal.hpp"
+#include "terminal/console.hpp"
+#include "terminal/terminal.hpp"
+#include "terminal/terminal_application.hpp"
 
 //----------------------------------------------------------------------------------------------------------------------
 
-#include "console/terminal.inl"
+#include "terminal/terminal.inl"
+#include "terminal/terminal_application.inl"
 
-#endif // INCLUDE_CONSOLE_HPP_
+#endif // INCLUDE_TERMINAL_HPP_

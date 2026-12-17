@@ -19,24 +19,24 @@
 //
 /*!
   \file   console.hpp
-  \brief  Free-function screen TTY API of the engine console module.
+  \brief  Free-function screen TTY API of the engine terminal module.
 
-  Declares the free-function screen API over \ref toy::console::Terminal. The Mega Drive and Game Boy Advance
-  backends define the functions; other targets leave them undefined at link time, and the template remains the
-  portable core.
+  Declares the free-function screen API over \ref toy::terminal::Terminal. The Mega Drive, Game Boy Advance and
+  Nintendo DS backends define the functions; other targets leave them undefined at link time, and the template remains
+  the portable core.
 */
 
-#ifndef INCLUDE_CONSOLE_CONSOLE_HPP_
-#define INCLUDE_CONSOLE_CONSOLE_HPP_
+#ifndef INCLUDE_TERMINAL_CONSOLE_HPP_
+#define INCLUDE_TERMINAL_CONSOLE_HPP_
 
-namespace toy::console {
+namespace toy::terminal {
 
 /*!
-  \brief Prepares the screen as a console and clears it.
+  \brief Prepares the screen as a terminal and clears it.
 
   \post The screen is empty and the cursor is at the origin; a repeated call is equivalent to clearing the screen.
 
-  \sa toy::console::write()
+  \sa toy::terminal::write()
 */
 void initialize() noexcept;
 
@@ -53,7 +53,7 @@ void initialize() noexcept;
        into an unconfigured screen.
   \post The screen reflects \a text.
 
-  \sa toy::console::initialize()
+  \sa toy::terminal::initialize()
 */
 void write(StringView text) noexcept;
 
@@ -69,7 +69,7 @@ void write(StringView text) noexcept;
        into an unconfigured screen.
   \post The screen reflects \a text in the error encoding.
 
-  \sa toy::console::write()
+  \sa toy::terminal::write()
 */
 void writeError(StringView text) noexcept;
 
@@ -83,7 +83,7 @@ void writeError(StringView text) noexcept;
        into an unconfigured screen.
   \post The screen reflects \a text followed by a line advance.
 
-  \sa toy::console::write()
+  \sa toy::terminal::write()
 */
 void writeLine(StringView text, bool isError) noexcept;
 
@@ -96,10 +96,10 @@ void writeLine(StringView text, bool isError) noexcept;
        interval when \a tabSize is \c 0.
   \post Tab stops sit at multiples of \a tabSize, clamped to the last column.
 
-  \sa toy::console::write()
+  \sa toy::terminal::write()
 */
 void setTabSize(size_t tabSize) noexcept;
 
-} // namespace toy::console
+} // namespace toy::terminal
 
-#endif // INCLUDE_CONSOLE_CONSOLE_HPP_
+#endif // INCLUDE_TERMINAL_CONSOLE_HPP_

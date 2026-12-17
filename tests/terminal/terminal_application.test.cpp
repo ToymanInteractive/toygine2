@@ -22,10 +22,10 @@
   \brief  Unit tests for \ref toy::application::TerminalApplication.
 */
 
-#include "application.hpp"
+#include "console.hpp"
 #include "toy_test.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
 namespace {
 
@@ -33,12 +33,12 @@ namespace {
 constexpr const char * revision = "f7e57d4";
 
 // The build every case hands to an application.
-constexpr Version build{26, 20, 0, revision};
+constexpr application::Version build{26, 20, 0, revision};
 
 // Smallest concrete terminal application: the class is abstract and its constructor is protected.
 class StubTerminalApplication final : public TerminalApplication {
 public:
-  explicit constexpr StubTerminalApplication(const Version & version) noexcept
+  explicit constexpr StubTerminalApplication(const application::Version & version) noexcept
     : TerminalApplication(version) {}
 
 private:
@@ -58,11 +58,11 @@ TEST_CASE("application/terminal_application/construction") {
 
   CHECK(application.version() == build);
 
-  static_assert(std::is_base_of_v<BaseApplication, TerminalApplication>,
+  static_assert(std::is_base_of_v<application::BaseApplication, TerminalApplication>,
                 "a terminal application must provide the base application services");
   static_assert(std::is_abstract_v<TerminalApplication>,
                 "a terminal application must implement runInternal() before it can exist");
-  static_assert(!std::is_constructible_v<TerminalApplication, const Version &>,
+  static_assert(!std::is_constructible_v<TerminalApplication, const application::Version &>,
                 "only a derived application may construct a terminal application");
   static_assert(!std::is_destructible_v<TerminalApplication>,
                 "only a derived application may destroy a terminal application");
@@ -86,4 +86,4 @@ TEST_CASE("application/terminal_application/write_calls") {
   );
 }
 
-} // namespace toy::application
+} // namespace toy::terminal
