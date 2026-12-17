@@ -18,22 +18,41 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application.cpp
-  \brief  Implementation of toy::terminal::TerminalApplication::initialize().
+  \file   application_gba.cpp
+  \brief  Implementation of the system-console calls of \ref toy::terminal::Application for Game Boy Advance.
 */
+
+#include <gba_interrupt.h>
+#include <gba_systemcalls.h>
 
 #include "terminal.hpp"
 
 namespace toy::terminal {
 
-bool TerminalApplication::initialize() noexcept {
-  if (!BaseApplication::initialize())
-    return false;
+// The VBlank interrupt stays enabled because idleSystemTerminal() waits on it after run() returns.
+bool Application::initializeSystemTerminal() noexcept {
+  terminal::initialize();
 
-  if (!initializeSystemTerminal())
-    return false;
+  ::irqEnable(IRQ_VBLANK);
 
   return true;
+}
+
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
+  if (text.empty() && !newLine)
+    return;
+
+  if (newLine)
+    terminal::writeLine(text, isError ? TextStyle::Error : TextStyle::Normal);
+  else if (isError)
+    terminal::writeError(text);
+  else
+    terminal::write(text);
+}
+
+void Application::idleSystemTerminal() noexcept {
+  for (;;)
+    ::VBlankIntrWait();
 }
 
 } // namespace toy::terminal

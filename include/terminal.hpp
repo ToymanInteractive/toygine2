@@ -52,14 +52,15 @@
 
 //--------------------------------------------------------------------------------------------------------------------
 
-#include "terminal/console.hpp"
+#include "terminal/application.hpp"
 #include "terminal/terminal.hpp"
-#include "terminal/terminal_application.hpp"
+#include "terminal/text_style.hpp"
+#include "terminal/tty.hpp"
 
 //----------------------------------------------------------------------------------------------------------------------
 
+#include "terminal/application.inl"
 #include "terminal/terminal.inl"
-#include "terminal/terminal_application.inl"
 
 //----------------------------------------------------------------------------------------------------------------------
 
@@ -70,7 +71,7 @@
 
   Takes effect only where the platform_config.hpp of the active target leaves the macro undefined.
 
-  \param appClassName Application class derived from \ref toy::terminal::TerminalApplication.
+  \param appClassName Application class derived from \ref toy::terminal::Application.
 */
 #define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
   static_assert(false, "the target platform has no terminal application entry point");

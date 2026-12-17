@@ -18,12 +18,11 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application.hpp
+  \file   application.hpp
   \brief  Application object that writes text to the output and error streams of the system terminal.
 
-  Defines \ref toy::terminal::TerminalApplication, the application type for a program that reports to the user
-  through terminal text. Adds static write calls for the output and error streams to
-  \ref toy::application::BaseApplication.
+  Defines \ref toy::terminal::Application, the application type for a program that reports to the user through terminal
+  text. Adds static write calls for the output and error streams to \ref toy::application::BaseApplication.
 
   \note Included by terminal.hpp only; do not include this file directly.
 */
@@ -36,14 +35,14 @@
 namespace toy::terminal {
 
 /*!
-  \class TerminalApplication
+  \class Application
   \brief Abstract application object for a program that reports through the system terminal.
 
   Extends \ref toy::application::BaseApplication with two pairs of write calls: one pair for the output stream, one for
   the error stream. In each pair, one call writes the text as is and the other ends the line after it. A program
   derives from it, implements runInternal(), and expands IMPLEMENT_TERMINAL_APP to get main().
 
-  \section terminal_application_features Key Features
+  \section application_features Key Features
 
   * **Derived-only construction**: the constructor is protected and runInternal() stays pure virtual, so only a
     derived application can exist.
@@ -59,15 +58,15 @@ namespace toy::terminal {
   * **Non-ASCII capability**: supportsUtf8() reports whether the terminal displays text beyond ASCII, so a program can
     skip the lines its terminal would garble.
 
-  \section terminal_application_usage Usage Example
+  \section application_usage Usage Example
 
   \code
   #include "terminal.hpp"
 
-  class TerminalSampleApp final : public toy::terminal::TerminalApplication {
+  class TerminalSampleApp final : public toy::terminal::Application {
   public:
     explicit TerminalSampleApp(const toy::application::Version & version) noexcept
-      : TerminalApplication(version) {}
+      : Application(version) {}
 
   private:
     bool runInternal() noexcept override {
@@ -86,13 +85,13 @@ namespace toy::terminal {
   IMPLEMENT_TERMINAL_APP(TerminalSampleApp)
   \endcode
 
-  \section terminal_application_performance Performance Characteristics
+  \section application_performance Performance Characteristics
 
   * **Construction**: O(1); copies the version, as \ref toy::application::BaseApplication does.
   * **Output**: O(1) to wrap the text in a \ref toy::StringView; the platform terminal does the rest.
   * **Memory usage**: the size of \ref toy::application::BaseApplication; the class adds no data members.
 
-  \section terminal_application_safety Safety Guarantees
+  \section application_safety Safety Guarantees
 
   * **Contracts**: the header checks none; the constructor accepts any version.
   * **Thread safety**: the write calls may run on several threads at once. Each call holds a lock while it writes the
@@ -101,7 +100,7 @@ namespace toy::terminal {
     or the audio callback.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
-  \section terminal_application_compatibility Compatibility
+  \section application_compatibility Compatibility
 
   * **Terminal output**: the write calls forward to a per-target terminal implementation; a call on a target without one
     fails to link.
@@ -112,7 +111,7 @@ namespace toy::terminal {
 
   \sa \ref toy::application::BaseApplication, \ref toy::StringLike
 */
-class TerminalApplication : public application::BaseApplication {
+class Application : public application::BaseApplication {
 public:
   /*!
     \brief Writes \a text to the terminal output stream without ending the line.
@@ -185,7 +184,7 @@ protected:
 
     \sa version()
   */
-  explicit constexpr TerminalApplication(const application::Version & version) noexcept;
+  explicit constexpr Application(const application::Version & version) noexcept;
 
   /*!
     \brief Destroys the terminal application.
@@ -195,7 +194,7 @@ protected:
 
     \sa \ref toy::application::BaseApplication
   */
-  ~TerminalApplication() = default;
+  ~Application() = default;
 
 private:
   /*!

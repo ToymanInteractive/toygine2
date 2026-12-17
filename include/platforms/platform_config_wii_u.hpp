@@ -59,7 +59,7 @@ inline constexpr bool terminalSupportsUtf8 = false;
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
 
-  \param appClassName Application class derived from \ref toy::terminal::TerminalApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::terminal::Application and constructible from a
                       \ref toy::application::Version.
 */
 #define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
@@ -72,7 +72,7 @@ inline constexpr bool terminalSupportsUtf8 = false;
                                                                                                                        \
     static_cast<void>(app.run(static_cast<size_t>(toy::max(0, argc)), argv));                                          \
                                                                                                                        \
-    toy::terminal::TerminalApplication::idleSystemTerminal();                                                          \
+    toy::terminal::Application::idleSystemTerminal();                                                                  \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_U_HPP_

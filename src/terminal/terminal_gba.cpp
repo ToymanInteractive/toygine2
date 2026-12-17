@@ -221,8 +221,8 @@ void writeError(StringView text) noexcept {
   terminal.writeError(text);
 }
 
-void writeLine(StringView text, bool isError) noexcept {
-  terminal.writeLine(text, isError);
+void writeLine(StringView text, TextStyle style) noexcept {
+  terminal.writeLine(text, style);
 }
 
 void setTabSize(size_t tabSize) noexcept {

@@ -21,15 +21,17 @@
   \file   terminal.hpp
   \brief  Platform-independent terminal core of the terminal module.
 
-  Defines \ref toy::terminal::Terminal, the cell buffer and cursor logic every platform shares, and
-  \ref toy::terminal::ConsoleBackend, the contract a screen backend satisfies. Used by the platform backend
-  translation units and by the desktop unit tests.
+  Defines \ref toy::terminal::Terminal, the cell buffer and cursor logic every platform shares,
+  \ref toy::terminal::ConsoleBackend, the contract a screen backend satisfies, and \ref toy::terminal::TextStyle, the
+  appearance a write call gives its text. Used by the platform backend translation units and the unit tests.
 
   \note Included by terminal.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_TERMINAL_TERMINAL_HPP_
 #define INCLUDE_TERMINAL_TERMINAL_HPP_
+
+#include "terminal/text_style.hpp"
 
 namespace toy::terminal {
 
@@ -228,8 +230,8 @@ public:
   /*!
     \brief Prints \a text and a trailing newline, then uploads the buffer once.
 
-    \param text    Bytes to print; need not be null-terminated.
-    \param isError \c true for the error encoding.
+    \param text  Bytes to print; need not be null-terminated.
+    \param style Appearance of the text; \ref toy::terminal::TextStyle::Error selects the error encoding.
 
     \pre initialize() has run; checked by assert_message in debug builds. A shipping build skips the check and
          writes into the uninitialized buffer.
@@ -237,16 +239,16 @@ public:
 
     \sa toy::terminal::writeLine()
   */
-  void writeLine(StringView text, bool isError) noexcept;
+  void writeLine(StringView text, TextStyle style) noexcept;
 
 private:
   /*!
-    \brief Shared byte loop of the write methods; \a isError picks the backend encoder. Does not upload.
+    \brief Shared byte loop of the write methods; \a style picks the backend encoder. Does not upload.
 
-    \param text    Bytes to print.
-    \param isError \c true for the error encoding.
+    \param text  Bytes to print.
+    \param style Appearance of the text; \ref toy::terminal::TextStyle::Error selects the error encoding.
   */
-  void writeText(StringView text, bool isError) noexcept;
+  void writeText(StringView text, TextStyle style) noexcept;
 
   /// Draws the active rows through the backend.
   void upload() noexcept;

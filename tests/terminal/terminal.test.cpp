@@ -489,7 +489,7 @@ TEST_CASE("terminal/terminal/write_line_uploads_once") {
   TestTerminal terminal;
   terminal.initialize();
 
-  terminal.writeLine("AB", false);
+  terminal.writeLine("AB", TextStyle::Normal);
 
   CHECK(FakeBackend::uploadCount == 1);
   CHECK(FakeBackend::lastUpload[0] == 'A');
@@ -499,6 +499,19 @@ TEST_CASE("terminal/terminal/write_line_uploads_once") {
 
   CHECK(FakeBackend::lastUpload[16] == 'C');
   CHECK(FakeBackend::uploadCount == 2);
+}
+
+// The error style flags every cell of the line in the backend's error encoding, in one upload.
+TEST_CASE("terminal/terminal/write_line_error_style_uses_error_encoding") {
+  FakeBackend::reset();
+  TestTerminal terminal;
+  terminal.initialize();
+
+  terminal.writeLine("AB", TextStyle::Error);
+
+  CHECK(FakeBackend::uploadCount == 1);
+  CHECK(FakeBackend::lastUpload[0] == ('A' | 0x8000));
+  CHECK(FakeBackend::lastUpload[1] == ('B' | 0x8000));
 }
 
 } // namespace toy::terminal

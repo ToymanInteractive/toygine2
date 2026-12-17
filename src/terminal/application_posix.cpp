@@ -18,40 +18,33 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_n64.cpp
-  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo 64.
+  \file   application_posix.cpp
+  \brief  Implementations of the toy::terminal::Application system-terminal calls for Linux and macOS.
 */
-
-#include <console.h>
-#include <stdio.h>
-#include <vi.h>
 
 #include "terminal.hpp"
 
 namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemTerminal() noexcept {
-  ::console_init();
-
+bool Application::initializeSystemTerminal() noexcept {
   return true;
 }
 
-void TerminalApplication::writeToSystemTerminal(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
+  FILE * const stream = isError ? stderr : stdout;
+
+  ::flockfile(stream);
+
   if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stdout);
+    ::fwrite(text.c_str(), sizeof(char), text.size(), stream);
 
   if (newLine)
-    ::fputc('\n', stdout);
-}
+    ::fputc('\n', stream);
 
-void TerminalApplication::idleSystemTerminal() noexcept {
-  ::fflush(stdout);
-
-  for (;;)
-    ::vi_wait_vblank();
+  ::funlockfile(stream);
 }
 
 } // namespace toy::terminal

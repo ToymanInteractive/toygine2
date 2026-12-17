@@ -70,7 +70,7 @@ inline constexpr unsigned int verticalInterruptMask = 5;
   APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
   The cartridge linker script sets the entry point to _EntryPoint; no C runtime on this target calls main().
 
-  \param appClassName Application class derived from \ref toy::terminal::TerminalApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::terminal::Application and constructible from a
                       \ref toy::application::Version.
 */
 #define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
@@ -83,7 +83,7 @@ inline constexpr unsigned int verticalInterruptMask = 5;
                                                                                                                        \
     static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
-    toy::terminal::TerminalApplication::idleSystemTerminal();                                                          \
+    toy::terminal::Application::idleSystemTerminal();                                                                  \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_MD_HPP_

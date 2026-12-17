@@ -18,50 +18,40 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_ogc.cpp
-  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for GameCube and Wii.
+  \file   application.inl
+  \brief  Inline implementations for \ref toy::terminal::Application construction and terminal output.
+
+  \note Included by terminal.hpp only; do not include this file directly.
 */
 
-#include <gccore.h>
-#include <stdio.h>
-
-#include "terminal.hpp"
+#ifndef INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
+#define INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
 
 namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemTerminal() noexcept {
-  ::VIDEO_Init();
-
-  auto * const console = ::consoleInit(nullptr);
-
-  return console != nullptr && console->consoleInitialised;
+void Application::writeOutput(const StringLike auto & text) noexcept {
+  writeToSystemTerminal(text, false, false);
 }
 
-void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
-  if (text.empty() && !newLine)
-    return;
-
-  FILE * const stream = isError ? stderr : stdout;
-
-  if (isError)
-    ::fputs(CONSOLE_RED, stream);
-
-  if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stream);
-
-  if (newLine)
-    ::fputc('\n', stream);
-
-  if (isError)
-    ::fputs(CONSOLE_RESET, stream);
+void Application::writeOutputLine(const StringLike auto & text) noexcept {
+  writeToSystemTerminal(text, false, true);
 }
 
-// libogc resets or powers off the console in its exit handler, which is why leaving the loop is not a return.
-void TerminalApplication::idleSystemTerminal() noexcept {
-  while (::SYS_MainLoop())
-    ::VIDEO_WaitVSync();
-
-  ::exit(0);
+void Application::writeError(const StringLike auto & text) noexcept {
+  writeToSystemTerminal(text, true, false);
 }
+
+void Application::writeErrorLine(const StringLike auto & text) noexcept {
+  writeToSystemTerminal(text, true, true);
+}
+
+constexpr bool Application::supportsUtf8() noexcept {
+  return toy::platform::detail::terminalSupportsUtf8;
+}
+
+constexpr Application::Application(const application::Version & version) noexcept
+  : BaseApplication(version) {}
 
 } // namespace toy::terminal
+
+#endif // INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_

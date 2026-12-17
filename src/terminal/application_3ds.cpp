@@ -18,8 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_3ds.cpp
-  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo 3DS.
+  \file   application_3ds.cpp
+  \brief  Implementations of the toy::terminal::Application system-console calls for Nintendo 3DS.
 */
 
 // clang-format off
@@ -30,7 +30,7 @@
 
 namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemTerminal() noexcept {
+bool Application::initializeSystemTerminal() noexcept {
   ::gfxInitDefault();
 
   auto * const console = ::consoleInit(GFX_BOTTOM, nullptr);
@@ -41,7 +41,7 @@ bool TerminalApplication::initializeSystemTerminal() noexcept {
   return true;
 }
 
-void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
@@ -60,7 +60,7 @@ void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, b
     ::fputs(CONSOLE_RESET, stream);
 }
 
-void TerminalApplication::idleSystemTerminal() noexcept {
+void Application::idleSystemTerminal() noexcept {
   while (::aptMainLoop()) {
     ::gfxFlushBuffers();
     ::gfxSwapBuffers();

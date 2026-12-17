@@ -18,41 +18,51 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_gba.cpp
-  \brief  Implementation of the system-console calls of \ref toy::terminal::TerminalApplication for Game Boy Advance.
+  \file   application_switch.cpp
+  \brief  Implementations of the toy::terminal::Application system-console calls for Nintendo Switch.
 */
 
-#include <gba_interrupt.h>
-#include <gba_systemcalls.h>
+#include <switch.h>
 
 #include "terminal.hpp"
 
 namespace toy::terminal {
 
-// The VBlank interrupt stays enabled because idleSystemTerminal() waits on it after run() returns.
-bool TerminalApplication::initializeSystemTerminal() noexcept {
-  terminal::initialize();
+bool Application::initializeSystemTerminal() noexcept {
+  auto * const console = ::consoleInit(nullptr);
+  if (console == nullptr || !console->consoleInitialised)
+    return false;
 
-  ::irqEnable(IRQ_VBLANK);
-
+  ::consoleDebugInit(debugDevice_CONSOLE);
   return true;
 }
 
-void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
+void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
+  FILE * const stream = isError ? stderr : stdout;
+
+  if (isError)
+    ::fputs(CONSOLE_RED, stream);
+
+  if (!text.empty())
+    ::fwrite(text.data(), 1, text.size(), stream);
+
   if (newLine)
-    terminal::writeLine(text, isError);
-  else if (isError)
-    terminal::writeError(text);
-  else
-    terminal::write(text);
+    ::fputc('\n', stream);
+
+  if (isError)
+    ::fputs(CONSOLE_RESET, stream);
 }
 
-void TerminalApplication::idleSystemTerminal() noexcept {
-  for (;;)
-    ::VBlankIntrWait();
+// appletMainLoop() ends when the applet asks the app to exit; exit(0) keeps [[noreturn]] honest (OGC precedent).
+void Application::idleSystemTerminal() noexcept {
+  while (::appletMainLoop())
+    ::consoleUpdate(nullptr);
+
+  ::consoleExit(nullptr);
+  ::exit(0);
 }
 
 } // namespace toy::terminal

@@ -18,40 +18,34 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application.inl
-  \brief  Inline implementations for \ref toy::terminal::TerminalApplication construction and terminal output.
+  \file   text_style.hpp
+  \brief  Text appearance selector of the terminal module.
+
+  Defines \ref toy::terminal::TextStyle, the appearance a write call gives its text. Used by the terminal core,
+  the free-function TTY API, and the platform screen backends.
 
   \note Included by terminal.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
-#define INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
+#ifndef INCLUDE_TERMINAL_TEXT_STYLE_HPP_
+#define INCLUDE_TERMINAL_TEXT_STYLE_HPP_
 
 namespace toy::terminal {
 
-void TerminalApplication::writeOutput(const StringLike auto & text) noexcept {
-  writeToSystemTerminal(text, false, false);
-}
+/*!
+  \enum  TextStyle
+  \brief Appearance a write call gives the text it prints.
 
-void TerminalApplication::writeOutputLine(const StringLike auto & text) noexcept {
-  writeToSystemTerminal(text, false, true);
-}
+  Selects the backend encoding: ordinary text or error text. The backend decides how errors look, including color
+  where the screen supports it.
 
-void TerminalApplication::writeError(const StringLike auto & text) noexcept {
-  writeToSystemTerminal(text, true, false);
-}
-
-void TerminalApplication::writeErrorLine(const StringLike auto & text) noexcept {
-  writeToSystemTerminal(text, true, true);
-}
-
-constexpr bool TerminalApplication::supportsUtf8() noexcept {
-  return toy::platform::detail::terminalSupportsUtf8;
-}
-
-constexpr TerminalApplication::TerminalApplication(const application::Version & version) noexcept
-  : BaseApplication(version) {}
+  \sa \ref toy::terminal::Terminal
+*/
+enum class TextStyle : uint8_t {
+  Normal, ///< Ordinary encoding: the backend's encodeCharacter().
+  Error,  ///< Error encoding: the backend's encodeErrorCharacter().
+};
 
 } // namespace toy::terminal
 
-#endif // INCLUDE_TERMINAL_TERMINAL_APPLICATION_INL_
+#endif // INCLUDE_TERMINAL_TEXT_STYLE_HPP_
