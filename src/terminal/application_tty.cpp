@@ -19,10 +19,7 @@
 //
 /*!
   \file   application_tty.cpp
-  \brief  Implementation of the system-console calls of \ref toy::terminal::Application for the tile-screen terminals.
-
-  Shared by the Sega Mega Drive, Nintendo Game Boy Advance, and Nintendo DS targets, whose terminal output goes through
-  the tty free functions.
+  \brief  Implementation of the system-console calls of \ref toy::terminal::Application over the tty free functions.
 */
 
 #include "terminal.hpp"
