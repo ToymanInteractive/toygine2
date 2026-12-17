@@ -127,12 +127,10 @@ set(SRC_APPLICATION_LIST )
 set(HDR_APPLICATION_LIST
     include/application.hpp
     include/application/base_application.hpp
-    include/application/version.hpp
-    include/terminal/application.hpp)
+    include/application/version.hpp)
 set(INL_APPLICATION_LIST
     include/application/base_application.inl
-    include/application/version.inl
-    include/terminal/application.inl)
+    include/application/version.inl)
 
 #-----------------------------------------------------------------------------------------------------------------------
 
@@ -219,12 +217,14 @@ set(SRC_TERMINAL_LIST
     src/terminal/application.cpp)
 set(HDR_TERMINAL_LIST
     include/terminal.hpp
+    include/terminal/application.hpp
     include/terminal/detail/font_tiles.hpp
     include/terminal/detail/terminal.hpp
-    include/terminal/terminal_backend.hpp
+    include/terminal/detail/terminal_backend.hpp
     include/terminal/text_style.hpp
     include/terminal/tty.hpp)
 set(INL_TERMINAL_LIST
+    include/terminal/application.inl
     include/terminal/detail/terminal.inl)
 
 #-----------------------------------------------------------------------------------------------------------------------
