@@ -85,7 +85,7 @@ struct FakeBackend final {
 
 using TestTerminal = toy::terminal::Terminal<FakeBackend>;
 
-static_assert(toy::terminal::ConsoleBackend<FakeBackend>, "FakeBackend must satisfy the backend contract");
+static_assert(toy::terminal::TerminalBackend<FakeBackend>, "FakeBackend must satisfy the backend contract");
 
 // The padding makes the type exactly eight bytes, so MSVC does not warn about implicit tail padding.
 struct alignas(8) OverAlignedCell {
@@ -159,7 +159,7 @@ struct NonTrivialBackend final {
   }
 };
 
-static_assert(!toy::terminal::ConsoleBackend<NonTrivialBackend>,
+static_assert(!toy::terminal::TerminalBackend<NonTrivialBackend>,
               "the scroll moves cells bytewise, so non-trivially-copyable cells must not satisfy the contract");
 
 struct IntGeometryBackend final {

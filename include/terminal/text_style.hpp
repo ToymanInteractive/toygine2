@@ -36,8 +36,8 @@ namespace toy::terminal {
   \enum  TextStyle
   \brief Appearance a write call gives the text it prints.
 
-  Selects the backend encoding: ordinary text or error text. The backend decides how errors look, including color
-  where the screen supports it.
+  Selects the backend encoding: ordinary text or error text. The backend decides how errors look, including color where
+  the screen supports it.
 
   \sa \ref toy::terminal::Terminal
 */
