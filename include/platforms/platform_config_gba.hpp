@@ -30,6 +30,9 @@
 #ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
 #define INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
 
+#include <cstddef>
+#include <cstdint>
+
 #include <gba_interrupt.h>
 
 namespace toy::platform::detail {
