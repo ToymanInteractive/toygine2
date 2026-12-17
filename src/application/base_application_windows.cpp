@@ -18,7 +18,7 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   base_application_winapi.cpp
+  \file   base_application_windows.cpp
   \brief  Implementation of \ref toy::application::BaseApplication for Windows.
 */
 
