@@ -220,12 +220,12 @@ set(SRC_TERMINAL_LIST
 set(HDR_TERMINAL_LIST
     include/terminal.hpp
     include/terminal/detail/font_tiles.hpp
-    include/terminal/terminal.hpp
+    include/terminal/detail/terminal.hpp
     include/terminal/terminal_backend.hpp
     include/terminal/text_style.hpp
     include/terminal/tty.hpp)
 set(INL_TERMINAL_LIST
-    include/terminal/terminal.inl)
+    include/terminal/detail/terminal.inl)
 
 #-----------------------------------------------------------------------------------------------------------------------
 

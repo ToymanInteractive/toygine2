@@ -23,12 +23,10 @@
 
   Defines \ref toy::terminal::Terminal, the cell buffer and cursor logic every platform shares. Used by the platform
   backend translation units and the unit tests.
-
-  \note Included by terminal.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_TERMINAL_TERMINAL_HPP_
-#define INCLUDE_TERMINAL_TERMINAL_HPP_
+#ifndef INCLUDE_TERMINAL_DETAIL_TERMINAL_HPP_
+#define INCLUDE_TERMINAL_DETAIL_TERMINAL_HPP_
 
 #include "terminal/terminal_backend.hpp"
 #include "terminal/text_style.hpp"
@@ -229,4 +227,6 @@ private:
 
 } // namespace toy::terminal
 
-#endif // INCLUDE_TERMINAL_TERMINAL_HPP_
+#include "terminal.inl"
+
+#endif // INCLUDE_TERMINAL_DETAIL_TERMINAL_HPP_

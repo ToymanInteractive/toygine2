@@ -53,7 +53,6 @@
 //--------------------------------------------------------------------------------------------------------------------
 
 #include "terminal/application.hpp"
-#include "terminal/terminal.hpp"
 #include "terminal/terminal_backend.hpp"
 #include "terminal/text_style.hpp"
 #include "terminal/tty.hpp"
@@ -61,7 +60,6 @@
 //----------------------------------------------------------------------------------------------------------------------
 
 #include "terminal/application.inl"
-#include "terminal/terminal.inl"
 
 //----------------------------------------------------------------------------------------------------------------------
 
