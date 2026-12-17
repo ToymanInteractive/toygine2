@@ -18,38 +18,33 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_nds.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Nintendo DS.
+  \file   terminal_application_posix.cpp
+  \brief  Implementations of the toy::terminal::TerminalApplication system-terminal calls for Linux and macOS.
 */
 
-#include <nds.h>
+#include "terminal.hpp"
 
-#include "application.hpp"
-#include "console.hpp"
+namespace toy::terminal {
 
-namespace toy::application {
-
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  console::initialize();
-
+bool TerminalApplication::initializeSystemTerminal() noexcept {
   return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
+  FILE * const stream = isError ? stderr : stdout;
+
+  ::flockfile(stream);
+
+  if (!text.empty())
+    ::fwrite(text.c_str(), sizeof(char), text.size(), stream);
+
   if (newLine)
-    console::writeLine(text, isError);
-  else if (isError)
-    console::writeError(text);
-  else
-    console::write(text);
+    ::fputc('\n', stream);
+
+  ::funlockfile(stream);
 }
 
-void TerminalApplication::idleSystemConsole() noexcept {
-  for (;;)
-    ::swiWaitForVBlank();
-}
-
-} // namespace toy::application
+} // namespace toy::terminal

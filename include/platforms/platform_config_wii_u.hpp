@@ -42,7 +42,7 @@ inline constexpr bool assertIgnoreAlways = false;
 inline constexpr int64_t steadyClockPeriodDenominator = 62'156'250;
 
 // The WHB log console font covers ASCII only, so non-ASCII text renders as garbage tiles.
-inline constexpr bool consoleSupportsUtf8 = false;
+inline constexpr bool terminalSupportsUtf8 = false;
 
 } // namespace toy::platform::detail
 
@@ -57,12 +57,12 @@ inline constexpr bool consoleSupportsUtf8 = false;
   \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
-  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemConsole(), which never returns.
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
 
-  \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::terminal::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   int main(int argc, char * argv[]) {                                                                                  \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
@@ -72,7 +72,7 @@ inline constexpr bool consoleSupportsUtf8 = false;
                                                                                                                        \
     static_cast<void>(app.run(static_cast<size_t>(toy::max(0, argc)), argv));                                          \
                                                                                                                        \
-    toy::application::TerminalApplication::idleSystemConsole();                                                        \
+    toy::terminal::TerminalApplication::idleSystemTerminal();                                                          \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_U_HPP_

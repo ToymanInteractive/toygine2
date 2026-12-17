@@ -18,18 +18,18 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_nds.cpp
-  \brief  Implementations of the console free functions over the Nintendo DS two-screen tile background backend.
+  \file   terminal_nds.cpp
+  \brief  Implementations of the terminal free functions over the Nintendo DS two-screen tile background backend.
 */
 
 #include <font8x8_basic.h>
 #include <nds.h>
 
-#include "console.hpp"
-#include "console/detail/font_tiles.hpp"
 #include "platforms/platform_config.hpp"
+#include "terminal.hpp"
+#include "terminal/detail/font_tiles.hpp"
 
-namespace toy::console {
+namespace toy::terminal {
 
 namespace {
 
@@ -49,9 +49,9 @@ constexpr size_t tileHalfwords = 32 / sizeof(uint16_t);
 constexpr size_t mapColumns = 32;
 
 /// Rows one screen shows; the buffer stacks the two screens, the top one first.
-constexpr size_t screenRows = platform::detail::consoleRows / 2;
+constexpr size_t screenRows = platform::detail::terminalRows / 2;
 
-static_assert(platform::detail::consoleRows % 2 == 0, "consoleRows must split evenly between the two screens");
+static_assert(platform::detail::terminalRows % 2 == 0, "terminalRows must split evenly between the two screens");
 
 /// Palette number of the ordinary text.
 constexpr uint16_t normalPalette = 0;
@@ -81,13 +81,13 @@ struct NdsBackend final {
   using Cell = uint16_t;
 
   /// Buffer columns: the screen width over 8-pixel cells.
-  static constexpr size_t capacityColumns = platform::detail::consoleColumns;
+  static constexpr size_t capacityColumns = platform::detail::terminalColumns;
   /// Buffer rows: both screens' height over 8-pixel cells.
-  static constexpr size_t capacityRows    = platform::detail::consoleRows;
+  static constexpr size_t capacityRows    = platform::detail::terminalRows;
   /// Active columns: the whole screen width.
-  static constexpr size_t columns         = platform::detail::consoleColumns;
+  static constexpr size_t columns         = platform::detail::terminalColumns;
   /// Active rows: both screens.
-  static constexpr size_t rows            = platform::detail::consoleRows;
+  static constexpr size_t rows            = platform::detail::terminalRows;
 
   /*!
     \brief Returns the cell the buffer clears to.
@@ -265,4 +265,4 @@ void setTabSize(size_t tabSize) noexcept {
   terminal.setTabSize(tabSize);
 }
 
-} // namespace toy::console
+} // namespace toy::terminal

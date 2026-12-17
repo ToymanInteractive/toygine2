@@ -18,31 +18,50 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console.hpp
-  \brief  Umbrella header for the engine console module.
-
-  Single public entry point for the console module: aggregates its public headers into namespace
-  \ref toy::console.
-
-  \note Include this header only; do not include internal headers directly.
+  \file   terminal_application_wii_u.cpp
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo Wii U.
 */
 
-#ifndef INCLUDE_CONSOLE_HPP_
-#define INCLUDE_CONSOLE_HPP_
+#include <coreinit/thread.h>
+#include <coreinit/time.h>
+#include <whb/log.h>
+#include <whb/log_console.h>
+#include <whb/proc.h>
 
-#include "core.hpp"
+#include "terminal.hpp"
 
-/*!
-  \namespace toy::console
+namespace toy::terminal {
 
-  \brief Console module: the TTY terminal core and the platform screen backends that draw its output.
-*/
+bool TerminalApplication::initializeSystemTerminal() noexcept {
+  ::WHBProcInit();
+  // WHBLogConsoleInit() returns FALSE even on success, so the return is ignored.
+  ::WHBLogConsoleInit();
 
-#include "console/console.hpp"
-#include "console/terminal.hpp"
+  return true;
+}
 
-//----------------------------------------------------------------------------------------------------------------------
+void TerminalApplication::writeToSystemTerminal(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
+  if (text.empty() && !newLine)
+    return;
 
-#include "console/terminal.inl"
+  if (!text.empty())
+    ::WHBLogWrite(text.data());
 
-#endif // INCLUDE_CONSOLE_HPP_
+  if (newLine)
+    ::WHBLogWrite("\n");
+
+  ::WHBLogConsoleDraw();
+}
+
+void TerminalApplication::idleSystemTerminal() noexcept {
+  while (::WHBProcIsRunning()) {
+    ::WHBLogConsoleDraw();
+    ::OSSleepTicks(OSMillisecondsToTicks(100));
+  }
+
+  ::WHBLogConsoleFree();
+  ::WHBProcShutdown();
+  ::exit(0);
+}
+
+} // namespace toy::terminal

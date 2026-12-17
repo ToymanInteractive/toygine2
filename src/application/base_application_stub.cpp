@@ -19,7 +19,7 @@
 //
 /*!
   \file   base_application_stub.cpp
-  \brief  Stubs of \ref toy::application::BaseApplication for targets without a platform implementation.
+  \brief  Implementation of \ref toy::application::BaseApplication for targets without a platform implementation.
 */
 
 #include "application.hpp"

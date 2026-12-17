@@ -19,19 +19,19 @@
 //
 /*!
   \file   font_tiles.hpp
-  \brief  The 4bpp tile packing shared by the console backends.
+  \brief  The 4bpp tile packing shared by the terminal backends.
 
   Defines PixelOrder and the packing functions that turn the 1bpp font rows into the 4bpp tiles the Sega Mega Drive,
   the Nintendo Game Boy Advance, and the Nintendo DS store in VRAM. The Mega Drive orders the pixels of a pair
   differently from the two Nintendo targets, so the order is a parameter of the packing.
 
-  \note Internal header of the console module: the platform backends include it, consumers do not.
+  \note Internal header of the terminal module: the platform backends include it, consumers do not.
 */
 
-#ifndef INCLUDE_CONSOLE_DETAIL_FONT_TILES_HPP_
-#define INCLUDE_CONSOLE_DETAIL_FONT_TILES_HPP_
+#ifndef INCLUDE_TERMINAL_DETAIL_FONT_TILES_HPP_
+#define INCLUDE_TERMINAL_DETAIL_FONT_TILES_HPP_
 
-namespace toy::console::detail {
+namespace toy::terminal::detail {
 
 /*!
   \enum  PixelOrder
@@ -88,6 +88,6 @@ constexpr array<uint8_t, 32> packTile(span<const uint8_t, 8> rows, PixelOrder or
   return tile;
 }
 
-} // namespace toy::console::detail
+} // namespace toy::terminal::detail
 
-#endif // INCLUDE_CONSOLE_DETAIL_FONT_TILES_HPP_
+#endif // INCLUDE_TERMINAL_DETAIL_FONT_TILES_HPP_

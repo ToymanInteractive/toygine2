@@ -18,19 +18,19 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_gba.cpp
-  \brief  Implementations of the console free functions over the Game Boy Advance tile screen backend.
+  \file   terminal_gba.cpp
+  \brief  Implementations of the terminal free functions over the Game Boy Advance tile screen backend.
 */
 
 #include <font8x8_basic.h>
 #include <gba_base.h>
 #include <gba_video.h>
 
-#include "console.hpp"
-#include "console/detail/font_tiles.hpp"
 #include "platforms/platform_config.hpp"
+#include "terminal.hpp"
+#include "terminal/detail/font_tiles.hpp"
 
-namespace toy::console {
+namespace toy::terminal {
 
 namespace {
 
@@ -75,13 +75,13 @@ struct GbaBackend final {
   using Cell = uint16_t;
 
   /// Buffer columns: the screen width over 8-pixel cells.
-  static constexpr size_t capacityColumns = platform::detail::consoleColumns;
+  static constexpr size_t capacityColumns = platform::detail::terminalColumns;
   /// Buffer rows: the screen height over 8-pixel cells.
-  static constexpr size_t capacityRows    = platform::detail::consoleRows;
+  static constexpr size_t capacityRows    = platform::detail::terminalRows;
   /// Active columns: the whole screen width.
-  static constexpr size_t columns         = platform::detail::consoleColumns;
+  static constexpr size_t columns         = platform::detail::terminalColumns;
   /// Active rows: the whole screen height.
-  static constexpr size_t rows            = platform::detail::consoleRows;
+  static constexpr size_t rows            = platform::detail::terminalRows;
 
   /*!
     \brief Returns the cell the buffer clears to.
@@ -229,4 +229,4 @@ void setTabSize(size_t tabSize) noexcept {
   terminal.setTabSize(tabSize);
 }
 
-} // namespace toy::console
+} // namespace toy::terminal

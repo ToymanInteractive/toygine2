@@ -47,7 +47,7 @@ inline constexpr bool assertIgnoreAlways = true;
 inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 
 // The write calls emit UTF-8 bytes, and desktop terminals render them as written.
-inline constexpr bool consoleSupportsUtf8 = true;
+inline constexpr bool terminalSupportsUtf8 = true;
 
 } // namespace toy::platform::detail
 
@@ -66,10 +66,10 @@ inline constexpr bool consoleSupportsUtf8 = true;
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. The process exits with \c EXIT_SUCCESS when run() returns \c true, \c EXIT_FAILURE otherwise.
 
-  \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::terminal::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   int main(int argc, char * argv[]) {                                                                                  \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \

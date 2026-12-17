@@ -30,6 +30,9 @@
 #ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
 #define INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
 
+#include <cstddef>
+#include <cstdint>
+
 #include <gba_interrupt.h>
 
 namespace toy::platform::detail {
@@ -44,11 +47,11 @@ inline constexpr bool assertIgnoreAlways = false;
 inline constexpr int64_t steadyClockPeriodDenominator = 16'777'216;
 
 // The tile backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
-inline constexpr bool consoleSupportsUtf8 = false;
+inline constexpr bool terminalSupportsUtf8 = false;
 
-// The tile console covers the whole screen: 240x160 pixels over 8x8 cells.
-inline constexpr size_t consoleColumns = 30;
-inline constexpr size_t consoleRows    = 20;
+// The tile terminal covers the whole screen: 240x160 pixels over 8x8 cells.
+inline constexpr size_t terminalColumns = 30;
+inline constexpr size_t terminalRows    = 20;
 
 } // namespace toy::platform::detail
 
@@ -63,12 +66,12 @@ inline constexpr size_t consoleRows    = 20;
   \brief Defines main() that builds a terminal application and runs it without command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
-  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemConsole(), which never returns.
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
 
-  \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::terminal::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   int main() {                                                                                                         \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
@@ -78,7 +81,7 @@ inline constexpr size_t consoleRows    = 20;
                                                                                                                        \
     static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
-    toy::application::TerminalApplication::idleSystemConsole();                                                        \
+    toy::terminal::TerminalApplication::idleSystemTerminal();                                                          \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_

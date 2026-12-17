@@ -18,42 +18,50 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_gba.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Game Boy Advance.
+  \file   terminal_application_ogc.cpp
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for GameCube and Wii.
 */
 
-#include <gba_interrupt.h>
-#include <gba_systemcalls.h>
+#include <gccore.h>
+#include <stdio.h>
 
-#include "application.hpp"
-#include "console.hpp"
+#include "terminal.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
-// The VBlank interrupt stays enabled because idleSystemConsole() waits on it after run() returns.
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  console::initialize();
+bool TerminalApplication::initializeSystemTerminal() noexcept {
+  ::VIDEO_Init();
 
-  ::irqEnable(IRQ_VBLANK);
+  auto * const console = ::consoleInit(nullptr);
 
-  return true;
+  return console != nullptr && console->consoleInitialised;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
+  FILE * const stream = isError ? stderr : stdout;
+
+  if (isError)
+    ::fputs(CONSOLE_RED, stream);
+
+  if (!text.empty())
+    ::fwrite(text.data(), 1, text.size(), stream);
+
   if (newLine)
-    console::writeLine(text, isError);
-  else if (isError)
-    console::writeError(text);
-  else
-    console::write(text);
+    ::fputc('\n', stream);
+
+  if (isError)
+    ::fputs(CONSOLE_RESET, stream);
 }
 
-void TerminalApplication::idleSystemConsole() noexcept {
-  for (;;)
-    ::VBlankIntrWait();
+// libogc resets or powers off the console in its exit handler, which is why leaving the loop is not a return.
+void TerminalApplication::idleSystemTerminal() noexcept {
+  while (::SYS_MainLoop())
+    ::VIDEO_WaitVSync();
+
+  ::exit(0);
 }
 
-} // namespace toy::application
+} // namespace toy::terminal

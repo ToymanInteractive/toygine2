@@ -18,37 +18,40 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_md.cpp
-  \brief  Implementation of the system-console calls of \ref toy::application::TerminalApplication for Sega Mega Drive.
+  \file   terminal_application_n64.cpp
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo 64.
 */
 
-#include "application.hpp"
-#include "console.hpp"
+#include <console.h>
+#include <stdio.h>
+#include <vi.h>
 
-namespace toy::application {
+#include "terminal.hpp"
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  console::initialize();
+namespace toy::terminal {
+
+bool TerminalApplication::initializeSystemTerminal() noexcept {
+  ::console_init();
 
   return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
+  if (!text.empty())
+    ::fwrite(text.data(), 1, text.size(), stdout);
+
   if (newLine)
-    console::writeLine(text, isError);
-  else if (isError)
-    console::writeError(text);
-  else
-    console::write(text);
+    ::fputc('\n', stdout);
 }
 
-void TerminalApplication::idleSystemConsole() noexcept {
-  // WaitForInterrupt's "i" constraint fails at -O0 (parameter, not immediate); issue the same stop instruction here.
+void TerminalApplication::idleSystemTerminal() noexcept {
+  ::fflush(stdout);
+
   for (;;)
-    asm volatile("stop %0" : : "i"(0x2000 | (platform::detail::verticalInterruptMask << 8)) : "cc");
+    ::vi_wait_vblank();
 }
 
-} // namespace toy::application
+} // namespace toy::terminal

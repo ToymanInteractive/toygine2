@@ -1136,7 +1136,7 @@ EXCLUDE                = ./benchmarks/ \
                          ./out/ \
                          ./samples/ \
                          ./tests/ \
-                         ./include/console/detail/ \
+                         ./include/terminal/detail/ \
                          ./include/core/detail/ \
                          ./src/core/detail/ \
                          ./include/platforms/ \

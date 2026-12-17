@@ -33,9 +33,9 @@
 
 #include "application.hpp"
 #include "audio.hpp"
-#include "console.hpp"
 #include "core.hpp"
 #include "network.hpp"
+#include "terminal.hpp"
 #include "video.hpp"
 
 #endif // INCLUDE_TOYGINE_HPP_

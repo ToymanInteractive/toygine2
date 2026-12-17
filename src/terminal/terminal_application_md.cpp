@@ -18,40 +18,36 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   base_application_winapi.cpp
-  \brief  Implementation of \ref toy::application::BaseApplication for Windows.
+  \file   terminal_application_md.cpp
+  \brief  Implementation of the system-console calls of \ref toy::terminal::TerminalApplication for Sega Mega Drive.
 */
 
-#include "application.hpp"
+#include "terminal.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
-uint32_t BaseApplication::pid() noexcept {
-  static_assert(sizeof(uint32_t) == sizeof(DWORD), "uint32_t must hold a Windows process ID");
-
-  return bit_cast<uint32_t>(::GetCurrentProcessId());
-}
-
-void BaseApplication::sleep(size_t milliseconds) noexcept {
-  constexpr size_t maxSleepDuration = INFINITE - 1;
-
-  do {
-    const auto interval = min(milliseconds, maxSleepDuration);
-
-    ::Sleep(static_cast<DWORD>(interval));
-
-    milliseconds -= interval;
-  } while (milliseconds > 0);
-}
-
-void BaseApplication::yield() noexcept {
-  ::SwitchToThread();
-}
-
-bool BaseApplication::initialize() noexcept {
-  chrono::initialize();
+bool TerminalApplication::initializeSystemTerminal() noexcept {
+  terminal::initialize();
 
   return true;
 }
 
-} // namespace toy::application
+void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
+  if (text.empty() && !newLine)
+    return;
+
+  if (newLine)
+    terminal::writeLine(text, isError);
+  else if (isError)
+    terminal::writeError(text);
+  else
+    terminal::write(text);
+}
+
+void TerminalApplication::idleSystemTerminal() noexcept {
+  // WaitForInterrupt's "i" constraint fails at -O0 (parameter, not immediate); issue the same stop instruction here.
+  for (;;)
+    asm volatile("stop %0" : : "i"(0x2000 | (platform::detail::verticalInterruptMask << 8)) : "cc");
+}
+
+} // namespace toy::terminal

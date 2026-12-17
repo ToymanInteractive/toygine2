@@ -18,14 +18,11 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_winapi.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Windows.
-
-  Also defines convertEntryPointArgs(), which IMPLEMENT_CONSOLE_APP calls to convert the wide-character command line
-  to UTF-8.
+  \file   terminal_application_windows.cpp
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Windows.
 */
 
-#include "application.hpp"
+#include "terminal.hpp"
 
 // The console API and wmain() hold UTF-16 in wchar_t, so a unit-by-unit copy to char16_t keeps the text intact.
 static_assert(sizeof(wchar_t) == sizeof(char16_t), "wchar_t must hold UTF-16 code units on Windows");
@@ -51,13 +48,13 @@ static_assert(sizeof(wchar_t) == sizeof(char16_t), "wchar_t must hold UTF-16 cod
 */
 bool convertEntryPointArgs(int argc, wchar_t ** argvw, char *** argv);
 
-namespace toy::application {
+namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
+bool TerminalApplication::initializeSystemTerminal() noexcept {
   return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
@@ -109,7 +106,7 @@ void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bo
   ::ReleaseSRWLockExclusive(&lock);
 }
 
-} // namespace toy::application
+} // namespace toy::terminal
 
 namespace {
 

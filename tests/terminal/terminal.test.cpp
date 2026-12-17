@@ -19,13 +19,13 @@
 //
 /*!
   \file   terminal.test.cpp
-  \brief  Unit tests for \ref toy::console::Terminal.
+  \brief  Unit tests for \ref toy::terminal::Terminal.
 */
 
-#include "console.hpp"
+#include "terminal.hpp"
 #include "toy_test.hpp"
 
-namespace toy::console {
+namespace toy::terminal {
 
 namespace {
 
@@ -83,9 +83,9 @@ struct FakeBackend final {
   }
 };
 
-using TestTerminal = toy::console::Terminal<FakeBackend>;
+using TestTerminal = toy::terminal::Terminal<FakeBackend>;
 
-static_assert(toy::console::ConsoleBackend<FakeBackend>, "FakeBackend must satisfy the backend contract");
+static_assert(toy::terminal::ConsoleBackend<FakeBackend>, "FakeBackend must satisfy the backend contract");
 
 // The padding makes the type exactly eight bytes, so MSVC does not warn about implicit tail padding.
 struct alignas(8) OverAlignedCell {
@@ -120,7 +120,7 @@ struct AlignedBackend final {
   }
 };
 
-static_assert(alignof(toy::console::Terminal<AlignedBackend>) >= alignof(OverAlignedCell),
+static_assert(alignof(toy::terminal::Terminal<AlignedBackend>) >= alignof(OverAlignedCell),
               "the buffer must keep the alignment the cell requires");
 
 struct NonTrivialCell {
@@ -159,7 +159,7 @@ struct NonTrivialBackend final {
   }
 };
 
-static_assert(!toy::console::ConsoleBackend<NonTrivialBackend>,
+static_assert(!toy::terminal::ConsoleBackend<NonTrivialBackend>,
               "the scroll moves cells bytewise, so non-trivially-copyable cells must not satisfy the contract");
 
 struct IntGeometryBackend final {
@@ -194,7 +194,7 @@ struct IntGeometryBackend final {
 } // namespace
 
 // Printable bytes reach the buffer through encodeCharacter.
-TEST_CASE("console/terminal/writes_printable_characters") {
+TEST_CASE("terminal/terminal/writes_printable_characters") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -207,7 +207,7 @@ TEST_CASE("console/terminal/writes_printable_characters") {
 }
 
 // A full row leaves the cursor past the last column, so the wrap waits for the next character.
-TEST_CASE("console/terminal/wraps_at_last_column_then_continues") {
+TEST_CASE("terminal/terminal/wraps_at_last_column_then_continues") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -220,7 +220,7 @@ TEST_CASE("console/terminal/wraps_at_last_column_then_continues") {
 }
 
 // A newline after a full row advances once, so no blank row appears and nothing scrolls.
-TEST_CASE("console/terminal/trailing_newline_after_full_line_does_not_blank_a_row") {
+TEST_CASE("terminal/terminal/trailing_newline_after_full_line_does_not_blank_a_row") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -235,7 +235,7 @@ TEST_CASE("console/terminal/trailing_newline_after_full_line_does_not_blank_a_ro
 }
 
 // Five rows into a four-row buffer scroll once in a single write: the first row drops and the last stays intact.
-TEST_CASE("console/terminal/scrolls_when_last_row_fills") {
+TEST_CASE("terminal/terminal/scrolls_when_last_row_fills") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -250,7 +250,7 @@ TEST_CASE("console/terminal/scrolls_when_last_row_fills") {
 }
 
 // Backspace moves the cursor left, so the next character overwrites the previous one.
-TEST_CASE("console/terminal/backspace_moves_cursor_left") {
+TEST_CASE("terminal/terminal/backspace_moves_cursor_left") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -262,7 +262,7 @@ TEST_CASE("console/terminal/backspace_moves_cursor_left") {
 }
 
 // A backspace at column zero leaves the cursor at column zero.
-TEST_CASE("console/terminal/backspace_at_column_zero_is_ignored") {
+TEST_CASE("terminal/terminal/backspace_at_column_zero_is_ignored") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -273,7 +273,7 @@ TEST_CASE("console/terminal/backspace_at_column_zero_is_ignored") {
 }
 
 // Carriage return restarts the line without advancing the row.
-TEST_CASE("console/terminal/carriage_return_restarts_line") {
+TEST_CASE("terminal/terminal/carriage_return_restarts_line") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -285,7 +285,7 @@ TEST_CASE("console/terminal/carriage_return_restarts_line") {
 }
 
 // A tab jumps to the next multiple of the tab size (2 by default).
-TEST_CASE("console/terminal/tab_advances_to_next_multiple_of_tab_size") {
+TEST_CASE("terminal/terminal/tab_advances_to_next_multiple_of_tab_size") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -296,7 +296,7 @@ TEST_CASE("console/terminal/tab_advances_to_next_multiple_of_tab_size") {
 }
 
 // At the last column the tab clamps instead of wrapping.
-TEST_CASE("console/terminal/tab_clamps_at_last_column") {
+TEST_CASE("terminal/terminal/tab_clamps_at_last_column") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -308,7 +308,7 @@ TEST_CASE("console/terminal/tab_clamps_at_last_column") {
 }
 
 // setTabSize changes the stop interval for subsequent writes.
-TEST_CASE("console/terminal/tab_size_is_configurable") {
+TEST_CASE("terminal/terminal/tab_size_is_configurable") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -329,7 +329,7 @@ TEST_CASE("console/terminal/tab_size_is_configurable") {
 }
 
 // A huge tab size clamps to the last column instead of overflowing the cursor arithmetic.
-TEST_CASE("console/terminal/tab_size_overflow_clamps_to_last_column") {
+TEST_CASE("terminal/terminal/tab_size_overflow_clamps_to_last_column") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -342,8 +342,8 @@ TEST_CASE("console/terminal/tab_size_overflow_clamps_to_last_column") {
 }
 
 // A backend may declare its geometry as int; the terminal handles the mixed types.
-TEST_CASE("console/terminal/int_geometry_backend_writes") {
-  toy::console::Terminal<IntGeometryBackend> terminal;
+TEST_CASE("terminal/terminal/int_geometry_backend_writes") {
+  toy::terminal::Terminal<IntGeometryBackend> terminal;
   terminal.initialize();
 
   terminal.write("A\tB");
@@ -355,7 +355,7 @@ TEST_CASE("console/terminal/int_geometry_backend_writes") {
 }
 
 // Vertical tab advances the row and keeps the column.
-TEST_CASE("console/terminal/vertical_tab_advances_row_only") {
+TEST_CASE("terminal/terminal/vertical_tab_advances_row_only") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -366,7 +366,7 @@ TEST_CASE("console/terminal/vertical_tab_advances_row_only") {
 }
 
 // Bytes at or above 0x80 render as '?'.
-TEST_CASE("console/terminal/high_bytes_render_as_question_marks") {
+TEST_CASE("terminal/terminal/high_bytes_render_as_question_marks") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -378,7 +378,7 @@ TEST_CASE("console/terminal/high_bytes_render_as_question_marks") {
 }
 
 // Unhandled control bytes are dropped; the explicit count keeps the embedded NUL and DEL in the text.
-TEST_CASE("console/terminal/unhandled_control_bytes_are_ignored") {
+TEST_CASE("terminal/terminal/unhandled_control_bytes_are_ignored") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -390,7 +390,7 @@ TEST_CASE("console/terminal/unhandled_control_bytes_are_ignored") {
 }
 
 // A second initialize clears the buffer, resets the cursor, and runs the backend setup again.
-TEST_CASE("console/terminal/reinitialization_clears_buffer_and_resets_cursor") {
+TEST_CASE("terminal/terminal/reinitialization_clears_buffer_and_resets_cursor") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -406,7 +406,7 @@ TEST_CASE("console/terminal/reinitialization_clears_buffer_and_resets_cursor") {
 }
 
 // Every write uploads the whole buffer, an empty one included.
-TEST_CASE("console/terminal/upload_follows_every_write") {
+TEST_CASE("terminal/terminal/upload_follows_every_write") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -422,7 +422,7 @@ TEST_CASE("console/terminal/upload_follows_every_write") {
 }
 
 // Scroll and upload use the active rows, below the capacity.
-TEST_CASE("console/terminal/scrolls_at_active_rows_not_capacity") {
+TEST_CASE("terminal/terminal/scrolls_at_active_rows_not_capacity") {
   FakeBackend::reset();
   FakeBackend::pendingRows = 3;
   TestTerminal terminal;
@@ -438,7 +438,7 @@ TEST_CASE("console/terminal/scrolls_at_active_rows_not_capacity") {
 }
 
 // Wrap and upload use the active columns, below the capacity.
-TEST_CASE("console/terminal/wraps_at_active_columns_not_capacity") {
+TEST_CASE("terminal/terminal/wraps_at_active_columns_not_capacity") {
   FakeBackend::reset();
   FakeBackend::pendingColumns = 8;
   TestTerminal terminal;
@@ -454,7 +454,7 @@ TEST_CASE("console/terminal/wraps_at_active_columns_not_capacity") {
 }
 
 // The terminal takes its geometry from backend.initialize(), not from the static values before it.
-TEST_CASE("console/terminal/geometry_comes_from_backend_initialize") {
+TEST_CASE("terminal/terminal/geometry_comes_from_backend_initialize") {
   FakeBackend::reset();
   FakeBackend::pendingRows    = 5;
   FakeBackend::pendingColumns = 10;
@@ -470,7 +470,7 @@ TEST_CASE("console/terminal/geometry_comes_from_backend_initialize") {
 }
 
 // Error text uses the backend's error encoding; normal text keeps the regular one.
-TEST_CASE("console/terminal/write_error_uses_error_encoding") {
+TEST_CASE("terminal/terminal/write_error_uses_error_encoding") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -484,7 +484,7 @@ TEST_CASE("console/terminal/write_error_uses_error_encoding") {
 }
 
 // The text and its newline reach the backend in one upload.
-TEST_CASE("console/terminal/write_line_uploads_once") {
+TEST_CASE("terminal/terminal/write_line_uploads_once") {
   FakeBackend::reset();
   TestTerminal terminal;
   terminal.initialize();
@@ -501,4 +501,4 @@ TEST_CASE("console/terminal/write_line_uploads_once") {
   CHECK(FakeBackend::uploadCount == 2);
 }
 
-} // namespace toy::console
+} // namespace toy::terminal

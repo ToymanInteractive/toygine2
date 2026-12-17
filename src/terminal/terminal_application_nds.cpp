@@ -18,50 +18,37 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_ogc.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for GameCube and Wii.
+  \file   terminal_application_nds.cpp
+  \brief  Implementation of the system-console calls of \ref toy::terminal::TerminalApplication for Nintendo DS.
 */
 
-#include <gccore.h>
-#include <stdio.h>
+#include <nds.h>
 
-#include "application.hpp"
+#include "terminal.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  ::VIDEO_Init();
+bool TerminalApplication::initializeSystemTerminal() noexcept {
+  terminal::initialize();
 
-  auto * const console = ::consoleInit(nullptr);
-
-  return console != nullptr && console->consoleInitialised;
+  return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
-  FILE * const stream = isError ? stderr : stdout;
-
-  if (isError)
-    ::fputs(CONSOLE_RED, stream);
-
-  if (!text.empty())
-    ::fwrite(text.data(), 1, text.size(), stream);
-
   if (newLine)
-    ::fputc('\n', stream);
-
-  if (isError)
-    ::fputs(CONSOLE_RESET, stream);
+    terminal::writeLine(text, isError);
+  else if (isError)
+    terminal::writeError(text);
+  else
+    terminal::write(text);
 }
 
-// libogc resets or powers off the console in its exit handler, which is why leaving the loop is not a return.
-void TerminalApplication::idleSystemConsole() noexcept {
-  while (::SYS_MainLoop())
-    ::VIDEO_WaitVSync();
-
-  ::exit(0);
+void TerminalApplication::idleSystemTerminal() noexcept {
+  for (;;)
+    ::swiWaitForVBlank();
 }
 
-} // namespace toy::application
+} // namespace toy::terminal

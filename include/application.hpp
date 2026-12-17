@@ -39,48 +39,33 @@
 */
 
 #include "application/base_application.hpp"
-#include "application/terminal_application.hpp"
 #include "application/version.hpp"
 
 //----------------------------------------------------------------------------------------------------------------------
 
 #include "application/base_application.inl"
-#include "application/terminal_application.inl"
 #include "application/version.inl"
 
 //----------------------------------------------------------------------------------------------------------------------
 
 #ifndef APP_VERSION_MAJOR
-/// Major version number IMPLEMENT_CONSOLE_APP passes to the application; \c 0 unless the build defines it.
+/// Major version number IMPLEMENT_TERMINAL_APP passes to the application; \c 0 unless the build defines it.
 #define APP_VERSION_MAJOR 0
 #endif // APP_VERSION_MAJOR
 
 #ifndef APP_VERSION_MINOR
-/// Minor version number IMPLEMENT_CONSOLE_APP passes to the application; \c 0 unless the build defines it.
+/// Minor version number IMPLEMENT_TERMINAL_APP passes to the application; \c 0 unless the build defines it.
 #define APP_VERSION_MINOR 0
 #endif // APP_VERSION_MINOR
 
 #ifndef APP_VERSION_PATCH
-/// Patch number IMPLEMENT_CONSOLE_APP passes to the application; \c 0 unless the build defines it.
+/// Patch number IMPLEMENT_TERMINAL_APP passes to the application; \c 0 unless the build defines it.
 #define APP_VERSION_PATCH 0
 #endif // APP_VERSION_PATCH
 
 #ifndef APP_VERSION_REVISION
-/// Source revision IMPLEMENT_CONSOLE_APP passes to the application; empty unless the build defines it.
+/// Source revision IMPLEMENT_TERMINAL_APP passes to the application; empty unless the build defines it.
 #define APP_VERSION_REVISION ""
 #endif // APP_VERSION_REVISION
 
-#if !defined(IMPLEMENT_CONSOLE_APP)
-
-/*!
-  \brief Fails the build on a target that has no terminal application entry point.
-
-  Takes effect only where the platform_config.hpp of the active target leaves the macro undefined.
-
-  \param appClassName Application class derived from \ref toy::application::TerminalApplication.
-*/
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
-  static_assert(false, "the target platform has no terminal application entry point");
-
-#endif
 #endif // INCLUDE_APPLICATION_HPP_

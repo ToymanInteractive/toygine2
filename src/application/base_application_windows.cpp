@@ -18,50 +18,40 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   terminal_application_wii_u.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo Wii U.
+  \file   base_application_windows.cpp
+  \brief  Implementation of \ref toy::application::BaseApplication for Windows.
 */
-
-#include <coreinit/thread.h>
-#include <coreinit/time.h>
-#include <whb/log.h>
-#include <whb/log_console.h>
-#include <whb/proc.h>
 
 #include "application.hpp"
 
 namespace toy::application {
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
-  ::WHBProcInit();
-  // WHBLogConsoleInit() returns FALSE even on success, so the return is ignored.
-  ::WHBLogConsoleInit();
+uint32_t BaseApplication::pid() noexcept {
+  static_assert(sizeof(uint32_t) == sizeof(DWORD), "uint32_t must hold a Windows process ID");
+
+  return bit_cast<uint32_t>(::GetCurrentProcessId());
+}
+
+void BaseApplication::sleep(size_t milliseconds) noexcept {
+  constexpr size_t maxSleepDuration = INFINITE - 1;
+
+  do {
+    const auto interval = min(milliseconds, maxSleepDuration);
+
+    ::Sleep(static_cast<DWORD>(interval));
+
+    milliseconds -= interval;
+  } while (milliseconds > 0);
+}
+
+void BaseApplication::yield() noexcept {
+  ::SwitchToThread();
+}
+
+bool BaseApplication::initialize() noexcept {
+  chrono::initialize();
 
   return true;
-}
-
-void TerminalApplication::writeToSystemConsole(StringView text, [[maybe_unused]] bool isError, bool newLine) noexcept {
-  if (text.empty() && !newLine)
-    return;
-
-  if (!text.empty())
-    ::WHBLogWrite(text.data());
-
-  if (newLine)
-    ::WHBLogWrite("\n");
-
-  ::WHBLogConsoleDraw();
-}
-
-void TerminalApplication::idleSystemConsole() noexcept {
-  while (::WHBProcIsRunning()) {
-    ::WHBLogConsoleDraw();
-    ::OSSleepTicks(OSMillisecondsToTicks(100));
-  }
-
-  ::WHBLogConsoleFree();
-  ::WHBProcShutdown();
-  ::exit(0);
 }
 
 } // namespace toy::application

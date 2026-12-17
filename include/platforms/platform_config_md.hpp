@@ -44,12 +44,12 @@ inline constexpr bool assertIgnoreAlways = false;
 inline constexpr int64_t steadyClockPeriodDenominator = 300;
 
 // The plane B backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
-inline constexpr bool consoleSupportsUtf8 = false;
+inline constexpr bool terminalSupportsUtf8 = false;
 
 // H40 gives 40 columns; NTSC shows 28 rows (V28) and PAL 30 (V30), so the buffer is sized for 30.
-inline constexpr size_t consoleColumns  = 40;
-inline constexpr size_t consoleNtscRows = 28;
-inline constexpr size_t consolePalRows  = 30;
+inline constexpr size_t terminalColumns  = 40;
+inline constexpr size_t terminalNtscRows = 28;
+inline constexpr size_t terminalPalRows  = 30;
 
 // The vertical interrupt is level 6; mask 5 lets it through.
 inline constexpr unsigned int verticalInterruptMask = 5;
@@ -67,13 +67,13 @@ inline constexpr unsigned int verticalInterruptMask = 5;
   \brief Defines _EntryPoint(), which builds a terminal application and runs it without command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
-  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemConsole(), which never returns.
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
   The cartridge linker script sets the entry point to _EntryPoint; no C runtime on this target calls main().
 
-  \param appClassName Application class derived from \ref toy::application::TerminalApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::terminal::TerminalApplication and constructible from a
                       \ref toy::application::Version.
 */
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   void _EntryPoint() {                                                                                                 \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
@@ -83,7 +83,7 @@ inline constexpr unsigned int verticalInterruptMask = 5;
                                                                                                                        \
     static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
-    toy::application::TerminalApplication::idleSystemConsole();                                                        \
+    toy::terminal::TerminalApplication::idleSystemTerminal();                                                          \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_MD_HPP_

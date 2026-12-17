@@ -22,13 +22,13 @@
   \brief  Console sample: hello world and a chrono demo.
 
   Prints the greeting and version, reads toy::chrono::SystemClock, toy::chrono::SteadyClock, and
-  toy::chrono::Timestamp, then renders dynamic lines through toy::format(). IMPLEMENT_CONSOLE_APP supplies the entry
+  toy::chrono::Timestamp, then renders dynamic lines through toy::format(). IMPLEMENT_TERMINAL_APP supplies the entry
   point on every target.
 */
 
 #include "toygine.hpp"
 
-class ConsoleSampleApp final : public toy::application::TerminalApplication {
+class ConsoleSampleApp final : public toy::terminal::TerminalApplication {
 public:
   constexpr explicit ConsoleSampleApp(const toy::application::Version & version) noexcept
     : TerminalApplication(version) {}
@@ -85,4 +85,4 @@ bool ConsoleSampleApp::runInternal() noexcept {
   return true;
 }
 
-IMPLEMENT_CONSOLE_APP(ConsoleSampleApp)
+IMPLEMENT_TERMINAL_APP(ConsoleSampleApp)

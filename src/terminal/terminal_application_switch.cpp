@@ -19,16 +19,16 @@
 //
 /*!
   \file   terminal_application_switch.cpp
-  \brief  Implementations of the toy::application::TerminalApplication system-console calls for Nintendo Switch.
+  \brief  Implementations of the toy::terminal::TerminalApplication system-console calls for Nintendo Switch.
 */
 
 #include <switch.h>
 
-#include "application.hpp"
+#include "terminal.hpp"
 
-namespace toy::application {
+namespace toy::terminal {
 
-bool TerminalApplication::initializeSystemConsole() noexcept {
+bool TerminalApplication::initializeSystemTerminal() noexcept {
   auto * const console = ::consoleInit(nullptr);
   if (console == nullptr || !console->consoleInitialised)
     return false;
@@ -37,7 +37,7 @@ bool TerminalApplication::initializeSystemConsole() noexcept {
   return true;
 }
 
-void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept {
+void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
   if (text.empty() && !newLine)
     return;
 
@@ -57,7 +57,7 @@ void TerminalApplication::writeToSystemConsole(StringView text, bool isError, bo
 }
 
 // appletMainLoop() ends when the applet asks the app to exit; exit(0) keeps [[noreturn]] honest (OGC precedent).
-void TerminalApplication::idleSystemConsole() noexcept {
+void TerminalApplication::idleSystemTerminal() noexcept {
   while (::appletMainLoop())
     ::consoleUpdate(nullptr);
 
@@ -65,4 +65,4 @@ void TerminalApplication::idleSystemConsole() noexcept {
   ::exit(0);
 }
 
-} // namespace toy::application
+} // namespace toy::terminal

@@ -19,31 +19,29 @@
 //
 /*!
   \file   terminal_application.hpp
-  \brief  Application object that writes text to the output and error streams of the system console.
+  \brief  Application object that writes text to the output and error streams of the system terminal.
 
-  Defines \ref toy::application::TerminalApplication, the application type for a program that reports to the user
-  through console text. Adds static write calls for the output and error streams to
+  Defines \ref toy::terminal::TerminalApplication, the application type for a program that reports to the user
+  through terminal text. Adds static write calls for the output and error streams to
   \ref toy::application::BaseApplication.
 
-  \note Included by application.hpp only; do not include this file directly.
+  \note Included by terminal.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_APPLICATION_TERMINAL_APPLICATION_HPP_
-#define INCLUDE_APPLICATION_TERMINAL_APPLICATION_HPP_
+#ifndef INCLUDE_TERMINAL_TERMINAL_APPLICATION_HPP_
+#define INCLUDE_TERMINAL_TERMINAL_APPLICATION_HPP_
 
-#include <core.hpp>
+#include <application.hpp>
 
-#include "version.hpp"
-
-namespace toy::application {
+namespace toy::terminal {
 
 /*!
   \class TerminalApplication
-  \brief Abstract application object for a program that reports through the system console.
+  \brief Abstract application object for a program that reports through the system terminal.
 
   Extends \ref toy::application::BaseApplication with two pairs of write calls: one pair for the output stream, one for
   the error stream. In each pair, one call writes the text as is and the other ends the line after it. A program
-  derives from it, implements runInternal(), and expands IMPLEMENT_CONSOLE_APP to get main().
+  derives from it, implements runInternal(), and expands IMPLEMENT_TERMINAL_APP to get main().
 
   \section terminal_application_features Key Features
 
@@ -58,22 +56,22 @@ namespace toy::application {
   * **Static output**: no write call needs an instance, so code without access to the application object can write.
   * **Base services**: version(), run(), the argument accessors, pid(), sleep(), and yield() come from
     \ref toy::application::BaseApplication.
-  * **Non-ASCII capability**: supportsUtf8() reports whether the console displays text beyond ASCII, so a program can
-    skip the lines its console would garble.
+  * **Non-ASCII capability**: supportsUtf8() reports whether the terminal displays text beyond ASCII, so a program can
+    skip the lines its terminal would garble.
 
   \section terminal_application_usage Usage Example
 
   \code
-  #include "application.hpp"
+  #include "terminal.hpp"
 
-  class ConsoleSampleApp final : public toy::application::TerminalApplication {
+  class TerminalSampleApp final : public toy::terminal::TerminalApplication {
   public:
-    explicit ConsoleSampleApp(const toy::application::Version & version) noexcept
+    explicit TerminalSampleApp(const toy::application::Version & version) noexcept
       : TerminalApplication(version) {}
 
   private:
     bool runInternal() noexcept override {
-      writeOutputLine(toy::StringView{"Hello world from Console sample app"});
+      writeOutputLine(toy::StringView{"Hello world from Terminal sample app"});
 
       if (argsCount() < 2) {
         writeError(toy::StringView{"Missing config: "});
@@ -85,13 +83,13 @@ namespace toy::application {
     }
   };
 
-  IMPLEMENT_CONSOLE_APP(ConsoleSampleApp)
+  IMPLEMENT_TERMINAL_APP(TerminalSampleApp)
   \endcode
 
   \section terminal_application_performance Performance Characteristics
 
   * **Construction**: O(1); copies the version, as \ref toy::application::BaseApplication does.
-  * **Output**: O(1) to wrap the text in a \ref toy::StringView; the platform console does the rest.
+  * **Output**: O(1) to wrap the text in a \ref toy::StringView; the platform terminal does the rest.
   * **Memory usage**: the size of \ref toy::application::BaseApplication; the class adds no data members.
 
   \section terminal_application_safety Safety Guarantees
@@ -99,25 +97,25 @@ namespace toy::application {
   * **Contracts**: the header checks none; the constructor accepts any version.
   * **Thread safety**: the write calls may run on several threads at once. Each call holds a lock while it writes the
     text and the line end, so two calls on the same stream never interleave their output.
-  * **Real-time use**: a write call waits for the lock and for the console, so it does not belong in the frame loop
+  * **Real-time use**: a write call waits for the lock and for the terminal, so it does not belong in the frame loop
     or the audio callback.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
   \section terminal_application_compatibility Compatibility
 
-  * **Console output**: the write calls forward to a per-target console implementation; a call on a target without one
+  * **Terminal output**: the write calls forward to a per-target terminal implementation; a call on a target without one
     fails to link.
-  * **Entry point**: IMPLEMENT_CONSOLE_APP is defined by the platform layer, and expanding it on a target without the
+  * **Entry point**: IMPLEMENT_TERMINAL_APP is defined by the platform layer, and expanding it on a target without the
     macro fails the build.
-  * **Non-ASCII capability**: supportsUtf8() answers \c true when the target's console displays text beyond ASCII, and
+  * **Non-ASCII capability**: supportsUtf8() answers \c true when the target's terminal displays text beyond ASCII, and
     \c false when its font stays within ASCII.
 
   \sa \ref toy::application::BaseApplication, \ref toy::StringLike
 */
-class TerminalApplication : public BaseApplication {
+class TerminalApplication : public application::BaseApplication {
 public:
   /*!
-    \brief Writes \a text to the console output stream without ending the line.
+    \brief Writes \a text to the terminal output stream without ending the line.
 
     \param text Text to write, of any \ref toy::StringLike type.
 
@@ -126,7 +124,7 @@ public:
   static void writeOutput(const StringLike auto & text) noexcept;
 
   /*!
-    \brief Writes \a text to the console output stream and ends the line.
+    \brief Writes \a text to the terminal output stream and ends the line.
 
     \param text Text to write, of any \ref toy::StringLike type.
 
@@ -135,7 +133,7 @@ public:
   static void writeOutputLine(const StringLike auto & text) noexcept;
 
   /*!
-    \brief Writes \a text to the console error stream without ending the line.
+    \brief Writes \a text to the terminal error stream without ending the line.
 
     \param text Text to write, of any \ref toy::StringLike type.
 
@@ -144,7 +142,7 @@ public:
   static void writeError(const StringLike auto & text) noexcept;
 
   /*!
-    \brief Writes \a text to the console error stream and ends the line.
+    \brief Writes \a text to the terminal error stream and ends the line.
 
     \param text Text to write, of any \ref toy::StringLike type.
 
@@ -153,12 +151,12 @@ public:
   static void writeErrorLine(const StringLike auto & text) noexcept;
 
   /*!
-    \brief Reports whether the system console displays text beyond ASCII written through the write calls.
+    \brief Reports whether the system terminal displays text beyond ASCII written through the write calls.
 
-    \return \c true when non-ASCII UTF-8 text written through the write calls reaches the console intact,
-            \c false when the console cannot carry it.
+    \return \c true when non-ASCII UTF-8 text written through the write calls reaches the terminal intact,
+            \c false when the terminal cannot carry it.
 
-    \note The guarantee covers delivery of the text; the console's font and encoding decide which characters render.
+    \note The guarantee covers delivery of the text; the terminal's font and encoding decide which characters render.
     \note The value is a per-platform constant, known at compile time.
 
     \sa writeOutput(), writeOutputLine()
@@ -168,14 +166,14 @@ public:
   /*!
     \brief Idles the terminal application after run() returns.
 
-    The entry point macro calls it on a console target, whose screen the write calls drew on; desktop targets define
+    The entry point macro calls it on a terminal target, whose screen the write calls drew on; desktop targets define
     no body for it, so a direct call there fails to link.
 
     \warning Never returns.
 
-    \sa initializeSystemConsole()
+    \sa initializeSystemTerminal()
   */
-  [[noreturn]] static void idleSystemConsole() noexcept;
+  [[noreturn]] static void idleSystemTerminal() noexcept;
 
 protected:
   /*!
@@ -187,7 +185,7 @@ protected:
 
     \sa version()
   */
-  explicit constexpr TerminalApplication(const Version & version) noexcept;
+  explicit constexpr TerminalApplication(const application::Version & version) noexcept;
 
   /*!
     \brief Destroys the terminal application.
@@ -201,38 +199,38 @@ protected:
 
 private:
   /*!
-    \brief Prepares the engine services and the system console before the application body starts.
+    \brief Prepares the engine services and the system terminal before the application body starts.
 
-    The engine services come up first, then the console, so runInternal() may write from its first line.
+    The engine services come up first, then the terminal, so runInternal() may write from its first line.
 
-    \return \c true when the engine services and the console are both ready, \c false when either fails.
+    \return \c true when the engine services and the terminal are both ready, \c false when either fails.
 
-    \sa toy::application::BaseApplication::initialize(), initializeSystemConsole()
+    \sa toy::application::BaseApplication::initialize(), initializeSystemTerminal()
   */
   bool initialize() noexcept final;
 
   /*!
-    \brief Makes the system console ready for the write calls.
+    \brief Makes the system terminal ready for the write calls.
 
-    On a console target the call sets up the screen the text lands on, and a second call clears what was printed
+    On a terminal target the call sets up the screen the text lands on, and a second call clears what was printed
     there. On desktop the two streams already exist and the call changes nothing.
 
-    \return \c true when the console is ready for the write calls, \c false when the platform reports it is not.
+    \return \c true when the terminal is ready for the write calls, \c false when the platform reports it is not.
 
-    \sa initialize(), writeToSystemConsole()
+    \sa initialize(), writeToSystemTerminal()
   */
-  static bool initializeSystemConsole() noexcept;
+  static bool initializeSystemTerminal() noexcept;
 
   /*!
-    \brief Passes \a text to the platform console; all four public write calls forward here.
+    \brief Passes \a text to the platform terminal; all four public write calls forward here.
 
     \param text    Text to write.
     \param isError \c true for the error stream, \c false for the output stream.
     \param newLine \c true to end the line after the text.
   */
-  static void writeToSystemConsole(StringView text, bool isError, bool newLine) noexcept;
+  static void writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept;
 };
 
-} // namespace toy::application
+} // namespace toy::terminal
 
-#endif // INCLUDE_APPLICATION_TERMINAL_APPLICATION_HPP_
+#endif // INCLUDE_TERMINAL_TERMINAL_APPLICATION_HPP_
