@@ -30,7 +30,7 @@
 #include "console/detail/font_tiles.hpp"
 #include "platforms/platform_config.hpp"
 
-namespace toy::console {
+namespace toy::terminal {
 
 namespace {
 
@@ -229,4 +229,4 @@ void setTabSize(size_t tabSize) noexcept {
   terminal.setTabSize(tabSize);
 }
 
-} // namespace toy::console
+} // namespace toy::terminal
