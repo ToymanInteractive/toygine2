@@ -44,9 +44,9 @@ inline constexpr int64_t steadyClockPeriodDenominator = 523'655;
 // The tile backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
 inline constexpr bool terminalSupportsUtf8 = false;
 
-// The tile console spans both screens stacked top to bottom: 256x384 pixels over 8x8 cells.
-inline constexpr size_t consoleColumns = 32;
-inline constexpr size_t consoleRows    = 48;
+// The tile terminal spans both screens stacked top to bottom: 256x384 pixels over 8x8 cells.
+inline constexpr size_t terminalColumns = 32;
+inline constexpr size_t terminalRows    = 48;
 
 } // namespace toy::platform::detail
 

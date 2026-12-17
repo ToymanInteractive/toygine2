@@ -18,8 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_md.cpp
-  \brief  Implementations of the console free functions over the Mega Drive plane B screen backend.
+  \file   terminal_md.cpp
+  \brief  Implementations of the terminal free functions over the Mega Drive plane B screen backend.
 */
 
 #include <font8x8_basic.h>
@@ -57,9 +57,9 @@ struct MdBackend final {
   using Cell = uint16_t;
 
   /// Buffer columns: the H40 maximum.
-  static constexpr size_t capacityColumns = platform::detail::consoleColumns;
+  static constexpr size_t capacityColumns = platform::detail::terminalColumns;
   /// Buffer rows: the maximum region height, so one buffer serves both regions.
-  static constexpr size_t capacityRows    = max(platform::detail::consoleNtscRows, platform::detail::consolePalRows);
+  static constexpr size_t capacityRows    = max(platform::detail::terminalNtscRows, platform::detail::terminalPalRows);
   /// Active columns: H40 on both regions.
   static size_t           columns;
   /// Active rows: NTSC until initialize() reads the console region.
@@ -129,9 +129,9 @@ private:
   }
 };
 
-size_t MdBackend::columns = platform::detail::consoleColumns;
+size_t MdBackend::columns = platform::detail::terminalColumns;
 
-size_t MdBackend::rows = platform::detail::consoleNtscRows;
+size_t MdBackend::rows = platform::detail::terminalNtscRows;
 
 /*!
   \brief Converts the 1bpp font to 4bpp tiles and uploads them to VRAM, one glyph at a time.
@@ -160,7 +160,7 @@ void uploadFontTiles() noexcept {
 
 void MdBackend::initialize() noexcept {
   const bool isPAL = ClownMDSDK::MainCPU::Unsafe::IsPAL();
-  rows             = isPAL ? platform::detail::consolePalRows : platform::detail::consoleNtscRows;
+  rows             = isPAL ? platform::detail::terminalPalRows : platform::detail::terminalNtscRows;
 
   // Mode 5 first: the VDP ignores extended-register writes while it is in Mode 4.
   vdp::Write(vdp::Register01{.id                        = 0x81,

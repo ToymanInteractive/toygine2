@@ -47,9 +47,9 @@ inline constexpr int64_t steadyClockPeriodDenominator = 300;
 inline constexpr bool terminalSupportsUtf8 = false;
 
 // H40 gives 40 columns; NTSC shows 28 rows (V28) and PAL 30 (V30), so the buffer is sized for 30.
-inline constexpr size_t consoleColumns  = 40;
-inline constexpr size_t consoleNtscRows = 28;
-inline constexpr size_t consolePalRows  = 30;
+inline constexpr size_t terminalColumns  = 40;
+inline constexpr size_t terminalNtscRows = 28;
+inline constexpr size_t terminalPalRows  = 30;
 
 // The vertical interrupt is level 6; mask 5 lets it through.
 inline constexpr unsigned int verticalInterruptMask = 5;

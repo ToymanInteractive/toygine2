@@ -27,7 +27,7 @@
 namespace toy::terminal {
 
 bool TerminalApplication::initializeSystemTerminal() noexcept {
-  console::initialize();
+  initialize();
 
   return true;
 }
@@ -37,11 +37,11 @@ void TerminalApplication::writeToSystemTerminal(StringView text, bool isError, b
     return;
 
   if (newLine)
-    console::writeLine(text, isError);
+    writeLine(text, isError);
   else if (isError)
-    console::writeError(text);
+    writeError(text);
   else
-    console::write(text);
+    write(text);
 }
 
 void TerminalApplication::idleSystemTerminal() noexcept {
