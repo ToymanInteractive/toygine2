@@ -22,33 +22,11 @@
   \brief  Implementation of the system-console calls of \ref toy::terminal::Application for Game Boy Advance.
 */
 
-#include <gba_interrupt.h>
 #include <gba_systemcalls.h>
 
 #include "terminal.hpp"
 
 namespace toy::terminal {
-
-// The VBlank interrupt stays enabled because idleSystemTerminal() waits on it after run() returns.
-bool Application::initializeSystemTerminal() noexcept {
-  terminal::initialize();
-
-  ::irqEnable(IRQ_VBLANK);
-
-  return true;
-}
-
-void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
-  if (text.empty() && !newLine)
-    return;
-
-  if (newLine)
-    terminal::writeLine(text, isError ? TextStyle::Error : TextStyle::Normal);
-  else if (isError)
-    terminal::writeError(text);
-  else
-    terminal::write(text);
-}
 
 void Application::idleSystemTerminal() noexcept {
   for (;;)

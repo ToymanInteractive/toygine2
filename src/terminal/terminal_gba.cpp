@@ -24,6 +24,7 @@
 
 #include <font8x8_basic.h>
 #include <gba_base.h>
+#include <gba_interrupt.h>
 #include <gba_video.h>
 
 #include "platforms/platform_config.hpp"
@@ -211,6 +212,8 @@ Terminal<GbaBackend> terminal;
 
 void initialize() noexcept {
   terminal.initialize();
+
+  ::irqEnable(IRQ_VBLANK);
 }
 
 void write(StringView text) noexcept {

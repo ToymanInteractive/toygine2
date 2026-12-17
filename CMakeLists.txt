@@ -266,6 +266,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
                             src/core/chrono_md.cpp)
 
   list(APPEND SRC_TERMINAL_LIST src/terminal/application_md.cpp
+                                src/terminal/application_tty.cpp
                                 src/terminal/terminal_md.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_md.cpp)
@@ -282,6 +283,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GBA")
                             src/core/chrono_gba.cpp)
 
   list(APPEND SRC_TERMINAL_LIST src/terminal/application_gba.cpp
+                                src/terminal/application_tty.cpp
                                 src/terminal/terminal_gba.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_gba.cpp)
@@ -296,6 +298,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo DS")
                             src/core/chrono_nds.cpp)
 
   list(APPEND SRC_TERMINAL_LIST src/terminal/application_nds.cpp
+                                src/terminal/application_tty.cpp
                                 src/terminal/terminal_nds.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
