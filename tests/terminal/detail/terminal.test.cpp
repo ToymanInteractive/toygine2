@@ -22,8 +22,8 @@
   \brief  Unit tests for toy::terminal::Terminal.
 */
 
-#include "../../include/terminal.hpp"
-#include "../../include/terminal/detail/terminal.hpp"
+#include "../../../include/terminal.hpp"
+#include "../../../include/terminal/detail/terminal.hpp"
 #include "toy_test.hpp"
 
 namespace toy::terminal {
