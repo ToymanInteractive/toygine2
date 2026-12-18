@@ -366,6 +366,19 @@ TEST_CASE("terminal/terminal/vertical_tab_advances_row_only") {
   CHECK(FakeBackend::lastUpload[18] == 'C');
 }
 
+// A vertical tab after a full row advances once: no extra scroll, the next write lands on the following row.
+TEST_CASE("terminal/terminal/vertical_tab_after_full_line_advances_once") {
+  FakeBackend::reset();
+  TestTerminal terminal;
+  terminal.initialize();
+
+  terminal.write("ABCDEFGHIJKLMNOP\vR");
+
+  CHECK(FakeBackend::lastUpload[15] == 'P');
+  CHECK(FakeBackend::lastUpload[31] == 'R');
+  CHECK(FakeBackend::lastUpload[47] == 0);
+}
+
 // Bytes at or above 0x80 render as '?'.
 TEST_CASE("terminal/terminal/high_bytes_render_as_question_marks") {
   FakeBackend::reset();

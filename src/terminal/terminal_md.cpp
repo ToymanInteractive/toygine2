@@ -99,6 +99,8 @@ struct MdBackend final {
 
   /*!
     \brief Prepares the VDP, uploads the font, and fixes the active rows by console region.
+
+    \post The VDP runs in Mode 5 with the display enabled and plane B showing the font.
   */
   static void initialize() noexcept;
 
@@ -106,6 +108,8 @@ struct MdBackend final {
     \brief Draws the active rows into the plane B name table.
 
     \param cells Row-major buffer of rows * columns cells.
+
+    \post Plane B holds \a cells.
   */
   static void upload(span<const Cell> cells) noexcept;
 
