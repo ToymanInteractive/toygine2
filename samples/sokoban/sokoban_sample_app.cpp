@@ -18,7 +18,7 @@
 // DEALINGS IN THE SOFTWARE.
 //
 
-#include <application.hpp>
+#include <terminal.hpp>
 
 #if defined(__linux__) || defined(__APPLE__)
 
@@ -84,7 +84,7 @@ void reportTooSmall(int32_t minColumns, int32_t minRows) noexcept {
   length            += terminal::writeDecimal(message + length, static_cast<uint32_t>(size.rows));
   message[length]    = '\0';
 
-  toy::application::ConsoleApplication::writeErrorLine(toy::StringView{message});
+  toy::terminal::Application::writeErrorLine(toy::StringView{message});
 }
 
 void reportEnterFailure(terminal::EnterResult enterResult) noexcept {
@@ -92,14 +92,14 @@ void reportEnterFailure(terminal::EnterResult enterResult) noexcept {
     case terminal::EnterResult::ok:
       break;
     case terminal::EnterResult::notATerminal:
-      toy::application::ConsoleApplication::writeErrorLine(
+      toy::terminal::Application::writeErrorLine(
         toy::StringView{"Sokoban sample needs an interactive terminal"}
       );
       break;
     case terminal::EnterResult::tooSmall:
       break;
     case terminal::EnterResult::setupFailed:
-      toy::application::ConsoleApplication::writeErrorLine(
+      toy::terminal::Application::writeErrorLine(
         toy::StringView{"Failed to switch the terminal to raw mode"}
       );
       break;
@@ -181,7 +181,7 @@ bool levelsPath(char (&path)[4096]) noexcept {
 bool loadLevels(sokoban::LevelSet & set) noexcept {
   char path[4096]{};
   if (!levelsPath(path)) {
-    toy::application::ConsoleApplication::writeErrorLine(
+    toy::terminal::Application::writeErrorLine(
       toy::StringView{"Failed to find the executable to locate the levels file"}
     );
     return false;
@@ -190,10 +190,10 @@ bool loadLevels(sokoban::LevelSet & set) noexcept {
   const int descriptor = ::open(path, O_RDONLY);
   if (descriptor < 0) {
     // Путь печатается отдельной строкой: в char[128] он не умещается вместе с текстом.
-    toy::application::ConsoleApplication::writeErrorLine(
+    toy::terminal::Application::writeErrorLine(
       toy::StringView{"Sokoban sample needs a levels file next to the executable"}
     );
-    toy::application::ConsoleApplication::writeErrorLine(toy::StringView{path});
+    toy::terminal::Application::writeErrorLine(toy::StringView{path});
     return false;
   }
 
@@ -217,11 +217,11 @@ bool loadLevels(sokoban::LevelSet & set) noexcept {
   ::close(descriptor);
 
   if (failure) {
-    toy::application::ConsoleApplication::writeErrorLine(
+    toy::terminal::Application::writeErrorLine(
       tooLarge ? toy::StringView{"Failed to read the levels file — it is larger than 131072 bytes"}
                : toy::StringView{"Failed to read the levels file"}
     );
-    toy::application::ConsoleApplication::writeErrorLine(toy::StringView{path});
+    toy::terminal::Application::writeErrorLine(toy::StringView{path});
     return false;
   }
 
@@ -235,7 +235,7 @@ bool loadLevels(sokoban::LevelSet & set) noexcept {
     message[size++]      = ' ';
     message[size]        = '\0';
     append(message, size, parseReason(parsed.error));
-    toy::application::ConsoleApplication::writeErrorLine(toy::StringView{message});
+    toy::terminal::Application::writeErrorLine(toy::StringView{message});
     return false;
   }
 
@@ -306,10 +306,10 @@ bool fitsLayout(const sokoban::GameState & gameState, const terminal::Size & siz
 
 } // namespace
 
-class SokobanSampleApp final : public toy::application::ConsoleApplication {
+class SokobanSampleApp final : public toy::terminal::Application {
 public:
   constexpr explicit SokobanSampleApp(const toy::application::Version & version) noexcept
-    : ConsoleApplication(version) {}
+    : Application(version) {}
 
 private:
   bool runInternal() noexcept override;
@@ -341,7 +341,7 @@ bool SokobanSampleApp::runInternal() noexcept {
   const TerminalGuard terminalGuard{};
 
   if (!terminal::installResizeHandler()) {
-    toy::application::ConsoleApplication::writeErrorLine(toy::StringView{"Failed to install the resize handler"});
+    toy::terminal::Application::writeErrorLine(toy::StringView{"Failed to install the resize handler"});
     toy::assertion::deInitialize();
     return false;
   }
@@ -406,6 +406,6 @@ bool SokobanSampleApp::runInternal() noexcept {
   return true;
 }
 
-IMPLEMENT_CONSOLE_APP(SokobanSampleApp)
+IMPLEMENT_TERMINAL_APP(SokobanSampleApp)
 
 #endif // defined(__linux__) || defined(__APPLE__)

@@ -18,7 +18,7 @@
 // DEALINGS IN THE SOFTWARE.
 //
 
-#include <application.hpp>
+#include <terminal.hpp>
 
 #if defined(__linux__) || defined(__APPLE__)
 
@@ -55,7 +55,7 @@ uint64_t makeSeed() noexcept {
   clock_gettime(CLOCK_MONOTONIC, &now);
 
   uint64_t state  = static_cast<uint64_t>(now.tv_sec) * 1000000000ULL + static_cast<uint64_t>(now.tv_nsec);
-  state          ^= static_cast<uint64_t>(toy::application::ConsoleApplication::pid()) << 32;
+  state          ^= static_cast<uint64_t>(toy::terminal::Application::pid()) << 32;
   const char probe{};
   state ^= std::bit_cast<uint64_t>(&probe);
   return snake::splitmix64(state);
@@ -107,7 +107,7 @@ void formatSizeLimits(char * message, const terminal::Size & size) noexcept {
 void reportTooSmall() noexcept {
   char message[128] = "Terminal must fit between ";
   formatSizeLimits(message, terminal::querySize());
-  toy::application::ConsoleApplication::writeErrorLine(toy::StringView{message});
+  toy::terminal::Application::writeErrorLine(toy::StringView{message});
 }
 
 // Кадр с сообщением вместо партии: терминал за пределами окна размеров, время партии стоит.
@@ -125,7 +125,7 @@ void reportEnterFailure(terminal::EnterResult enterResult) noexcept {
     case terminal::EnterResult::ok:
       break;
     case terminal::EnterResult::notATerminal:
-      toy::application::ConsoleApplication::writeErrorLine(
+      toy::terminal::Application::writeErrorLine(
         toy::StringView{"Snake sample needs an interactive terminal"}
       );
       break;
@@ -133,7 +133,7 @@ void reportEnterFailure(terminal::EnterResult enterResult) noexcept {
       reportTooSmall();
       break;
     case terminal::EnterResult::setupFailed:
-      toy::application::ConsoleApplication::writeErrorLine(
+      toy::terminal::Application::writeErrorLine(
         toy::StringView{"Failed to switch the terminal to raw mode"}
       );
       break;
@@ -179,10 +179,10 @@ void dispatchKey(snake::GameState & state, terminal::Key key, bool & running) no
 
 } // namespace
 
-class SnakeSampleApp final : public toy::application::ConsoleApplication {
+class SnakeSampleApp final : public toy::terminal::Application {
 public:
   constexpr explicit SnakeSampleApp(const toy::application::Version & version) noexcept
-    : ConsoleApplication(version) {}
+    : Application(version) {}
 
 private:
   bool runInternal() noexcept override;
@@ -202,7 +202,7 @@ bool SnakeSampleApp::runInternal() noexcept {
   const TerminalGuard terminalGuard{};
 
   if (!terminal::installResizeHandler()) {
-    toy::application::ConsoleApplication::writeErrorLine(toy::StringView{"Failed to install the resize handler"});
+    toy::terminal::Application::writeErrorLine(toy::StringView{"Failed to install the resize handler"});
     toy::assertion::deInitialize();
     return false;
   }
@@ -290,6 +290,6 @@ bool SnakeSampleApp::runInternal() noexcept {
   return true;
 }
 
-IMPLEMENT_CONSOLE_APP(SnakeSampleApp)
+IMPLEMENT_TERMINAL_APP(SnakeSampleApp)
 
 #endif // defined(__linux__) || defined(__APPLE__)
