@@ -18,23 +18,23 @@
 # DEALINGS IN THE SOFTWARE.
 #-----------------------------------------------------------------------------------------------------------------------
 
-include(ConsoleApplication)
+include(TerminalApplication)
 include(InstallApplication)
 
-set(SRC_LIST console_sample_app.cpp)
+set(SRC_LIST terminal_app.cpp)
 set(HDR_LIST )
 set(INL_LIST )
 set(LIB_LIST )
-set(BINARY_NAME console-sample-app)
+set(BINARY_NAME terminal-app)
 
 if (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
   add_cartridge_executable(${BINARY_NAME} ${SRC_LIST} ${HDR_LIST} ${INL_LIST})
   target_link_libraries(${BINARY_NAME} PRIVATE toygine toygine::compile::warnings)
 else()
-  console_application(${BINARY_NAME} SOURCES ${SRC_LIST} ${HDR_LIST} ${INL_LIST}
-                      GBA_TITLE "console-app"
-                      GBA_GAMECODE "ASMP"
-                      GBA_MAKERCODE "TI")
+  terminal_application(${BINARY_NAME} SOURCES ${SRC_LIST} ${HDR_LIST} ${INL_LIST}
+                       GBA_TITLE "terminal-app"
+                       GBA_GAMECODE "TAPP"
+                       GBA_MAKERCODE "TI")
 endif()
 
 set_target_properties(${BINARY_NAME} PROPERTIES FOLDER "samples")

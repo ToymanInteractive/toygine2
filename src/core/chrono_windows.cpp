@@ -97,6 +97,10 @@ CalendarTime SystemClock::now() noexcept {
                       .tzOffsetMinutes = static_cast<int16_t>(offsetMinutes)};
 }
 
+bool SystemClock::hasRealTimeClock() noexcept {
+  return true;
+}
+
 Timestamp Timestamp::now() noexcept {
   assert_message(cachedFrequency > 0, "Timestamp::now: initialize() has not run");
 

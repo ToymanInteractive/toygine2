@@ -96,6 +96,10 @@ CalendarTime SystemClock::now() noexcept {
                       .tzOffsetMinutes = static_cast<int16_t>(localUtcOffsetMinutes(local, utc))};
 }
 
+bool SystemClock::hasRealTimeClock() noexcept {
+  return true;
+}
+
 Timestamp Timestamp::now() noexcept {
   const auto elapsed = duration_cast<Duration<int64_t, std::milli>>(SteadyClock::duration{SteadyClock::nowTicks()
                                                                                           - startTicks});

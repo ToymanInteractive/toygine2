@@ -38,15 +38,15 @@ namespace toy::chrono {
   \class SystemClock
   \brief Wall clock returning the local date and time as broken-down fields.
 
-  Reads the platform's real-time source where one exists and synthesizes a value from the process uptime elsewhere.
-  Every target returns a usable \ref toy::chrono::CalendarTime; no reading is a sentinel. Adjustments of the system
+  Reads the platform's real-time source where one exists and returns an all-zero model on targets without one.
+  Every target returns a \ref toy::chrono::CalendarTime; no reading is a sentinel. Adjustments of the system
   time move the readings, so spans measured across them belong to \ref toy::chrono::SteadyClock.
 
   \section system_clock_features Key Features
 
   * **Local reading**: fields carry local time and the offset from UTC, ready for display.
-  * **Always usable**: targets without an RTC return the value toy::chrono::CalendarTime::fromUptime() synthesizes
-    instead of an invalid marker.
+  * **Always usable**: targets without an RTC return an all-zero \ref toy::chrono::CalendarTime instead of an
+    invalid marker.
   * **Stateless**: the single method is static; the class is never instantiated.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
@@ -82,14 +82,26 @@ public:
   /*!
     \brief Reads the local wall-clock time.
 
-    \return Local date and time with the offset from UTC; on targets without an RTC, the value
-            toy::chrono::CalendarTime::fromUptime() synthesizes from the uptime.
+    \return Local date and time with the offset from UTC; on targets without an RTC, an all-zero model.
 
     \note Allocates nothing; the platform time calls never block on I/O.
 
     \sa \ref toy::chrono::CalendarTime
   */
   [[nodiscard]] static CalendarTime now() noexcept;
+
+  /*!
+    \brief Reports whether the platform clock reads a real-time source.
+
+    \return \c true when \ref now() returns a reading taken from a real-time clock; \c false when it returns
+            an all-zero model.
+
+    \note The answer can change only where the platform probes for hardware at runtime; on the other targets it
+          is fixed for the build.
+
+    \sa now()
+  */
+  [[nodiscard]] static bool hasRealTimeClock() noexcept;
 };
 
 } // namespace toy::chrono

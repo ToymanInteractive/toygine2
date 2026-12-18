@@ -83,7 +83,11 @@ CalendarTime SystemClock::now() noexcept {
                         .tzOffsetMinutes = 0};
   }
 
-  return CalendarTime::fromUptime(Duration<int64_t, std::milli>{Timestamp::now().milliseconds()});
+  return CalendarTime{};
+}
+
+bool SystemClock::hasRealTimeClock() noexcept {
+  return true;
 }
 
 Timestamp Timestamp::now() noexcept {

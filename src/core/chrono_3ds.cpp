@@ -136,7 +136,11 @@ CalendarTime SystemClock::now() noexcept {
   if (millisecondsSince1900 >= millisecondsAtYear2000 && millisecondsSince1900 < millisecondsAtYear2100)
     return calendarTimeFromMsSince1900(millisecondsSince1900);
 
-  return CalendarTime::fromUptime(Duration<int64_t, std::milli>{Timestamp::now().milliseconds()});
+  return CalendarTime{};
+}
+
+bool SystemClock::hasRealTimeClock() noexcept {
+  return true;
 }
 
 Timestamp Timestamp::now() noexcept {

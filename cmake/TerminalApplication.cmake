@@ -23,28 +23,28 @@ cmake_minimum_required(VERSION 3.27.0 FATAL_ERROR)
 include(VersionMetadata)
 
 #[=======================================================================[.rst:
-ConsoleApplication
+TerminalApplication
 ------------------
 
-Declare console executable targets shared by engine samples and tests.
+Declare terminal app executable targets shared by engine samples and tests.
 
-.. command:: console_application
+.. command:: terminal_application
 
-  Create a console executable, stamp it with application version definitions, and apply per-platform packaging
-  (for example, Game Boy Advance ROM generation).
+  Create a terminal app executable, stamp it with application version definitions, and apply per-platform
+  packaging (for example, Game Boy Advance ROM generation).
 
   .. code-block:: cmake
 
-    console_application(<target>
-                        [SOURCES <file>...]
-                        [LINK_LIBRARIES <lib>...]
-                        [ENGINE_WARNINGS <ON|OFF>]
-                        [GBA_TITLE <title>]
-                        [GBA_GAMECODE <code>]
-                        [GBA_MAKERCODE <code>]
-                        [GBA_VERSION <version>]
-                        [GBA_MULTIBOOT]
-                        [GBA_PAD])
+    terminal_application(<target>
+                         [SOURCES <file>...]
+                         [LINK_LIBRARIES <lib>...]
+                         [ENGINE_WARNINGS <ON|OFF>]
+                         [GBA_TITLE <title>]
+                         [GBA_GAMECODE <code>]
+                         [GBA_MAKERCODE <code>]
+                         [GBA_VERSION <version>]
+                         [GBA_MULTIBOOT]
+                         [GBA_PAD])
 
   ``<target>``
     Name of the executable target to create. Required, given positionally as the first argument.
@@ -92,17 +92,17 @@ Declare console executable targets shared by engine samples and tests.
   ``APP_VERSION_REVISION``
     Short Git commit hash, resolved automatically when Git is available.
 #]=======================================================================]
-function(console_application target)
+function(terminal_application target)
   cmake_parse_arguments(PARSE_ARGV 1 ARG
     "GBA_MULTIBOOT;GBA_PAD"
     "ENGINE_WARNINGS;GBA_TITLE;GBA_GAMECODE;GBA_MAKERCODE;GBA_VERSION"
     "SOURCES;LINK_LIBRARIES")
 
   if ("${target}" STREQUAL "")
-    message(FATAL_ERROR "console_application: target name is required")
+    message(FATAL_ERROR "terminal_application: target name is required")
   endif ()
   if (ARG_UNPARSED_ARGUMENTS)
-    message(FATAL_ERROR "console_application: unexpected arguments: ${ARG_UNPARSED_ARGUMENTS}")
+    message(FATAL_ERROR "terminal_application: unexpected arguments: ${ARG_UNPARSED_ARGUMENTS}")
   endif ()
   if (NOT DEFINED ARG_ENGINE_WARNINGS)
     set(ARG_ENGINE_WARNINGS ON)
