@@ -23,7 +23,7 @@
 
   The system clock reads the cartridge RTC chip through the vendored agbabi driver: the chip is probed once by
   toy::chrono::initialize(), and every reading pays one GPIO transaction on the order of a hundred microseconds.
-  Where the chip is absent or its reading unusable, the system clock synthesizes the calendar from the uptime.
+  Where the chip is absent or its reading unusable, the system clock returns an all-zero model.
 */
 
 #include <agbabi.h>
@@ -108,7 +108,7 @@ constexpr uint16_t timerControlMask = timerPrescalerMask | TIMER_COUNT | TIMER_I
 enum class RtcProbe : uint8_t {
   NotProbed,   ///< initialize() has not probed the cartridge chip yet.
   Available,   ///< The probe found a usable RTC chip.
-  Unavailable, ///< The probe found no chip or an unusable one; the system clock synthesizes.
+  Unavailable, ///< The probe found no chip or an unusable one; the system clock returns an all-zero model.
 };
 
 /// State of the one-shot RTC probe; initialize() advances it once
@@ -210,7 +210,7 @@ CalendarTime SystemClock::now() noexcept {
     const int minute    = bcdToDecimal(static_cast<uint8_t>(datetime[1] >> 8 & 0xFF));
     const int second    = bcdToDecimal(static_cast<uint8_t>(datetime[1] >> 16 & 0xFF));
 
-    // Chip garbage is data, not a caller invariant: digit-check the BCD words and fall back to synthesizing
+    // Chip garbage is data, not a caller invariant: digit-check the BCD words and fall back to an all-zero model
     const bool usable = isBcdWord(datetime[0]) && isBcdWord(datetime[1]) && month >= 1 && month <= 12 && day >= 1
                         && day <= monthLength(month, year % 4 == 0) && dayOfWeek <= 6 && hour <= 23 && minute <= 59
                         && second <= 59;

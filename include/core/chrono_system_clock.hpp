@@ -65,7 +65,7 @@ namespace toy::chrono {
 
   \section system_clock_safety Safety Guarantees
 
-  * **Contracts**: none; the platform startup order covers the synthesis (see toy::chrono::initialize()).
+  * **Contracts**: none; the platform startup order covers the fallback (see toy::chrono::initialize()).
   * **Thread safety**: every call reads the platform time source independently.
   * **Determinism**: readings differ between runs and targets; never feed them into simulation state.
   * **Memory safety**: nothing allocates.
