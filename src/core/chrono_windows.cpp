@@ -78,7 +78,8 @@ CalendarTime SystemClock::now() noexcept {
 
   TIME_ZONE_INFORMATION timeZone{};
   const DWORD           zoneId = GetTimeZoneInformation(&timeZone);
-  assert_message(zoneId != TIME_ZONE_ID_INVALID, "SystemClock::now: GetTimeZoneInformation failed");
+  if (zoneId == TIME_ZONE_ID_INVALID)
+    return CalendarTime{};
 
   int32_t offsetMinutes = -timeZone.Bias;
   if (zoneId == TIME_ZONE_ID_DAYLIGHT)

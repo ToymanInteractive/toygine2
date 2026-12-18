@@ -21,8 +21,8 @@
   \file   chrono_calendar_time.hpp
   \brief  Broken-down calendar reading with a UTC offset.
 
-  Defines \ref toy::chrono::CalendarTime, the date and time fields \ref toy::chrono::SystemClock returns and
-  fromUptime() synthesizes on targets without an RTC.
+  Defines \ref toy::chrono::CalendarTime, the date and time fields \ref toy::chrono::SystemClock returns. fromUptime()
+  synthesizes a calendar from process uptime.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -38,9 +38,8 @@ namespace toy::chrono {
   \struct CalendarTime
   \brief  Local date and time split into calendar fields, with the offset from UTC.
 
-  What toy::chrono::SystemClock::now() returns: the platform's local reading on the desktop targets, a value
-  synthesized by fromUptime() where no RTC exists. Field ranges follow the platform reading; the synthesized value
-  uses the conditional calendar fromUptime() documents.
+  toy::chrono::SystemClock::now() returns the platform's local reading when a real-time source exists. Without one, or
+  when the source supplies unusable data, it returns the all-zero sentinel. Field ranges follow the platform reading.
 
   \section calendar_time_features Key Features
 
@@ -86,7 +85,7 @@ struct CalendarTime {
 
     Counts from an all-zero base: months hold 30 days and years hold 12 such months, so a reading never looks like a
     valid current date. \ref toy::chrono::CalendarTime::dayOfWeek and \ref toy::chrono::CalendarTime::tzOffsetMinutes
-    stay \c 0. \ref toy::chrono::SystemClock calls it on targets without an RTC.
+    stay \c 0.
 
     \param uptime Milliseconds elapsed since the process started.
 
