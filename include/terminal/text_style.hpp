@@ -39,7 +39,7 @@ namespace toy::terminal {
   Selects the backend encoding: ordinary text or error text. The backend decides how errors look, including color where
   the screen supports it.
 
-  \sa \ref toy::terminal::Terminal
+  \sa toy::terminal::Terminal
 */
 enum class TextStyle : uint8_t {
   Normal, ///< Ordinary encoding: the backend's encodeCharacter().

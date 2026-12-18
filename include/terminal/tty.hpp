@@ -22,8 +22,8 @@
   \brief  Free-function screen TTY API of the engine terminal module.
 
   The free functions initialize(), write(), writeError(), writeLine(), and setTabSize() forward to one default
-  \ref toy::terminal::Terminal instance per target. The Mega Drive, Game Boy Advance, and Nintendo DS backends define
-  them; other targets leave them undefined at link time.
+  toy::terminal::Terminal instance per target. The Mega Drive, Game Boy Advance, and Nintendo DS backends define them;
+  other targets leave them undefined at link time.
 
   \note Included by terminal.hpp only; do not include this file directly.
 */

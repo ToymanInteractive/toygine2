@@ -28,24 +28,6 @@
 
 namespace toy::terminal {
 
-bool Application::initializeSystemTerminal() noexcept {
-  terminal::initialize();
-
-  return true;
-}
-
-void Application::writeToSystemTerminal(StringView text, bool isError, bool newLine) noexcept {
-  if (text.empty() && !newLine)
-    return;
-
-  if (newLine)
-    terminal::writeLine(text, isError ? TextStyle::Error : TextStyle::Normal);
-  else if (isError)
-    terminal::writeError(text);
-  else
-    terminal::write(text);
-}
-
 void Application::idleSystemTerminal() noexcept {
   for (;;)
     ::swiWaitForVBlank();

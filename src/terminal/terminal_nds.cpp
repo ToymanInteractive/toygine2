@@ -28,6 +28,7 @@
 #include "platforms/platform_config.hpp"
 #include "terminal.hpp"
 #include "terminal/detail/font_tiles.hpp"
+#include "terminal/detail/terminal.hpp"
 
 namespace toy::terminal {
 

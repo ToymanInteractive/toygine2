@@ -23,12 +23,10 @@
 
   Defines \ref toy::terminal::TerminalBackend, the contract a screen backend satisfies. Used by the terminal core and
   the platform screen backends.
-
-  \note Included by terminal.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_TERMINAL_TERMINAL_BACKEND_HPP_
-#define INCLUDE_TERMINAL_TERMINAL_BACKEND_HPP_
+#ifndef INCLUDE_TERMINAL_DETAIL_TERMINAL_BACKEND_HPP_
+#define INCLUDE_TERMINAL_DETAIL_TERMINAL_BACKEND_HPP_
 
 namespace toy::terminal {
 
@@ -60,7 +58,7 @@ namespace toy::terminal {
   All calls are static and take their arguments by value; the concept checks them with prvalues, so a callback taking a
   reference fails the contract.
 
-  \sa \ref toy::terminal::Terminal
+  \sa toy::terminal::Terminal
 */
 template <typename Backend>
 concept TerminalBackend = requires {
@@ -86,4 +84,4 @@ concept TerminalBackend = requires {
 
 } // namespace toy::terminal
 
-#endif // INCLUDE_TERMINAL_TERMINAL_BACKEND_HPP_
+#endif // INCLUDE_TERMINAL_DETAIL_TERMINAL_BACKEND_HPP_

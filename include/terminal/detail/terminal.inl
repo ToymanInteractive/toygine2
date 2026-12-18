@@ -20,12 +20,10 @@
 /*!
   \file   terminal.inl
   \brief  Inline implementations for \ref toy::terminal::Terminal initialize, write, and the cursor helpers.
-
-  \note Included by terminal.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_TERMINAL_TERMINAL_INL_
-#define INCLUDE_TERMINAL_TERMINAL_INL_
+#ifndef INCLUDE_TERMINAL_DETAIL_TERMINAL_INL_
+#define INCLUDE_TERMINAL_DETAIL_TERMINAL_INL_
 
 namespace toy::terminal {
 
@@ -150,4 +148,4 @@ void Terminal<Backend>::lineAdvance() noexcept {
 
 } // namespace toy::terminal
 
-#endif // INCLUDE_TERMINAL_TERMINAL_INL_
+#endif // INCLUDE_TERMINAL_DETAIL_TERMINAL_INL_
