@@ -109,7 +109,7 @@ struct MdBackend final {
 
     \param cells Row-major buffer of rows * columns cells.
 
-    \post Plane B holds the cells of \a cells.
+    \post Plane B holds \a cells.
   */
   static void upload(span<const Cell> cells) noexcept;
 

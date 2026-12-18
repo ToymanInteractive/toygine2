@@ -128,7 +128,7 @@ struct GbaBackend final {
 
     \param cells Row-major buffer of rows * columns cells.
 
-    \post The tile map holds the cells of \a cells.
+    \post The tile map holds \a cells.
   */
   static void upload(span<const Cell> cells) noexcept;
 
@@ -175,7 +175,7 @@ void fillScreenMap() noexcept {
 }
 
 void GbaBackend::initialize() noexcept {
-  // Clear any blend setup left by a previous program or a soft reset.
+  // A previous program's blend setup survives a soft reset.
   REG_BLDCNT = 0;
   REG_BLDY   = 0;
 
