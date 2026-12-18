@@ -73,12 +73,16 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
 }
 
 CalendarTime SystemClock::now() noexcept {
-  SYSTEMTIME local{};
-  GetLocalTime(&local);
+  SYSTEMTIME utc{};
+  GetSystemTime(&utc);
 
   TIME_ZONE_INFORMATION timeZone{};
   const DWORD           zoneId = GetTimeZoneInformation(&timeZone);
   if (zoneId == TIME_ZONE_ID_INVALID)
+    return CalendarTime{};
+
+  SYSTEMTIME local{};
+  if (!SystemTimeToTzSpecificLocalTime(&timeZone, &utc, &local))
     return CalendarTime{};
 
   int32_t offsetMinutes = -timeZone.Bias;
