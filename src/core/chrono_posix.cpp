@@ -96,7 +96,7 @@ CalendarTime SystemClock::now() noexcept {
                       .tzOffsetMinutes = static_cast<int16_t>(localUtcOffsetMinutes(local, utc))};
 }
 
-bool SystemClock::hasRealTimeClock() noexcept {
+bool SystemClock::hasRTC() noexcept {
   return true;
 }
 

@@ -139,7 +139,7 @@ CalendarTime SystemClock::now() noexcept {
   return CalendarTime{};
 }
 
-bool SystemClock::hasRealTimeClock() noexcept {
+bool SystemClock::hasRTC() noexcept {
   return true;
 }
 

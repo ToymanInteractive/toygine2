@@ -101,7 +101,7 @@ public:
 
     \sa now()
   */
-  [[nodiscard]] static bool hasRealTimeClock() noexcept;
+  [[nodiscard]] static bool hasRTC() noexcept;
 };
 
 } // namespace toy::chrono
