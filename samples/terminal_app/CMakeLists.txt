@@ -27,24 +27,11 @@ set(INL_LIST )
 set(LIB_LIST )
 set(BINARY_NAME terminal-app)
 
-if (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
-  add_cartridge_executable(${BINARY_NAME} ${SRC_LIST} ${HDR_LIST} ${INL_LIST})
-  target_link_libraries(${BINARY_NAME} PRIVATE toygine toygine::compile::warnings)
-else()
-  terminal_application(${BINARY_NAME} SOURCES ${SRC_LIST} ${HDR_LIST} ${INL_LIST}
-                       GBA_TITLE "terminal-app"
-                       GBA_GAMECODE "TAPP"
-                       GBA_MAKERCODE "TI")
-endif()
+terminal_application(${BINARY_NAME} SOURCES ${SRC_LIST} ${HDR_LIST} ${INL_LIST}
+                     GBA_TITLE "terminal-app"
+                     GBA_GAMECODE "TAPP"
+                     GBA_MAKERCODE "TI")
 
 set_target_properties(${BINARY_NAME} PROPERTIES FOLDER "samples")
 
-if (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
-
-  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${BINARY_NAME}.bin" DESTINATION bin COMPONENT samples)
-
-else ()
-
-  install_application(${BINARY_NAME} COMPONENT samples)
-
-endif ()
+install_application(${BINARY_NAME} COMPONENT samples)
