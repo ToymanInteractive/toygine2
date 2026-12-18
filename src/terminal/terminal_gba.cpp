@@ -118,6 +118,8 @@ struct GbaBackend final {
 
   /*!
     \brief Prepares the display, uploads the font, and fills the palette.
+
+    \post The display runs with background 0 enabled and no blend effect active.
   */
   static void initialize() noexcept;
 
@@ -125,6 +127,8 @@ struct GbaBackend final {
     \brief Draws the active rows into the background 0 tile map.
 
     \param cells Row-major buffer of rows * columns cells.
+
+    \post The tile map holds the cells of \a cells.
   */
   static void upload(span<const Cell> cells) noexcept;
 
@@ -171,6 +175,10 @@ void fillScreenMap() noexcept {
 }
 
 void GbaBackend::initialize() noexcept {
+  // Clear any blend setup left by a previous program or a soft reset.
+  REG_BLDCNT = 0;
+  REG_BLDY   = 0;
+
   // Forced blank makes VRAM and palette RAM accessible while the font and the map are uploaded.
   REG_DISPCNT = forcedBlank | displayEnableBg0;
 

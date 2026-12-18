@@ -95,21 +95,22 @@ void Terminal<Backend>::writeText(StringView text, TextStyle style) noexcept {
       _cursorX = _cursorX > 0 ? _cursorX - 1 : 0;
     else if (character == '\n') {
       _cursorX = 0;
+
       lineAdvance();
     } else if (character == '\r')
       _cursorX = 0;
     else if (character == '\t') {
-      // The early clamp protects the distance arithmetic from size_t underflow.
       const size_t last = Backend::columns - 1;
       if (_cursorX >= last)
         _cursorX = last;
-      else {
-        const size_t distance = _tabSize - _cursorX % _tabSize;
-        _cursorX              = distance > last - _cursorX ? last : _cursorX + distance;
-      }
-    } else if (character == '\v')
+      else
+        _cursorX = min(last, _cursorX - _cursorX % _tabSize + _tabSize);
+    } else if (character == '\v') {
+      if (_cursorX == Backend::columns)
+        _cursorX = Backend::columns - 1;
+
       lineAdvance();
-    else if (character >= 0x80)
+    } else if (character >= 0x80)
       writeCharacter(style == TextStyle::Error ? Backend::encodeErrorCharacter('?') : Backend::encodeCharacter('?'));
     else if (character >= 0x20 && character <= 0x7E)
       writeCharacter(style == TextStyle::Error ? Backend::encodeErrorCharacter(static_cast<char>(character))
