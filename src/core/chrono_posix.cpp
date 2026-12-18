@@ -19,8 +19,7 @@
 //
 /*!
   \file   chrono_posix.cpp
-  \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
-          \ref toy::chrono::Timestamp over the POSIX clock APIs, shared by macOS and Linux.
+  \brief  Definitions for the \ref toy::chrono clocks over the POSIX clock APIs, shared by macOS and Linux.
 */
 
 #include <time.h>

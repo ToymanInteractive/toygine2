@@ -41,31 +41,31 @@ inline constexpr size_t inlineCopyMaxBytes = 128;
 // Memory is plentiful, so assert_message keeps a flag per call site for Action::IgnoreAlways.
 inline constexpr bool assertIgnoreAlways = true;
 
-// clock_gettime reports seconds and nanoseconds, so one steady clock tick is one nanosecond.
+// The steady clock counts in nanoseconds: clock_gettime reports seconds and nanoseconds.
 inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 
 // The write calls emit UTF-8 bytes, and desktop terminals render them as written.
-inline constexpr bool consoleSupportsUtf8 = true;
+inline constexpr bool terminalSupportsUtf8 = true;
 
 } // namespace toy::platform::detail
 
 #ifdef TOYGINE_DEBUG
 
-// Stops under lldb and resumes on continue; without a debugger, SIGTRAP ends the process.
+// The trap stops under lldb and resumes on continue; without a debugger, SIGTRAP ends the process.
 #define TOYGINE_DEBUG_BREAK() __builtin_debugtrap()
 
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines main() that builds a console application and runs it with the command-line arguments.
+  \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. The process exits with \c EXIT_SUCCESS when run() returns \c true, \c EXIT_FAILURE otherwise.
 
-  \param appClassName Application class derived from \ref toy::application::ConsoleApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::terminal::Application and constructible from a
                       \ref toy::application::Version.
 */
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   int main(int argc, char * argv[]) {                                                                                  \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \

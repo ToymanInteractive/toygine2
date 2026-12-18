@@ -19,8 +19,7 @@
 //
 /*!
   \file   chrono_windows.cpp
-  \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
-          \ref toy::chrono::Timestamp over QueryPerformanceCounter and the Windows local-time APIs.
+  \brief  Definitions for the \ref toy::chrono clocks over QueryPerformanceCounter and the Windows local-time APIs.
 */
 
 #include "core.hpp"

@@ -50,8 +50,6 @@
 #include <type_traits>
 #include <utility>
 
-#include "platforms/platform_config.hpp"
-
 //----------------------------------------------------------------------------------------------------------------------
 
 /*!
@@ -107,6 +105,9 @@ using std::bit_cast;
 /// Container that encapsulates a fixed-size array: https://cppreference.com/cpp/container/array
 using std::array;
 
+/// Returns the value clamped to the given range: https://cppreference.com/cpp/algorithm/clamp
+using std::clamp;
+
 /// Returns the larger of two values or the greatest of an initializer list: https://cppreference.com/cpp/algorithm/max
 using std::max;
 
@@ -120,6 +121,10 @@ using std::span;
 using std::strong_ordering;
 
 } // namespace toy
+
+//--------------------------------------------------------------------------------------------------------------------
+
+#include "platforms/platform_config.hpp"
 
 //--------------------------------------------------------------------------------------------------------------------
 
@@ -143,18 +148,28 @@ using std::strong_ordering;
 */
 
 /*!
-  \namespace toy::string_utils
+  \namespace toy::detail
 
-  \brief Text utilities shared across the core types: character search and comparison, plus UTF-8 and UTF-16
-         conversion, counting, and validation.
+  \brief Implementation helpers the core module shares across its types: the format context, format argument packing,
+         format pattern parsing and validation, the string storage concept, the fixed-string storage, character search
+         and comparison, plus UTF-8 and UTF-16 conversion, counting, and validation.
 
   A search or comparison function reads only the characters inside the toy::span it is given: it needs no terminator
-  after them, and a \c '\\0' inside counts as an ordinary character. Counting and validation also take a
-  null-terminated string and walk it to its terminator. Characters compare as bytes with no locale, so a result is
-  identical across runs and targets. No function allocates. Search, comparison, and toy::string_utils::utf8Size() work
-  in a constant expression; every other function is a runtime one, defined in a translation unit. A sequence or set
-  search takes O(n * m) comparisons in the worst case, in the length of the range and of the pattern or set; the rest
-  take O(n).
+  after them, and a \c '\\0' inside counts as an ordinary character. Counting and validation also take a null-terminated
+  string and walk it to its terminator. Characters compare as bytes with no locale, so a result is identical across runs
+  and targets. No function allocates. Search, comparison, and toy::detail::utf8Size() work in a constant expression;
+  every other function is a runtime one, defined in a translation unit. A sequence or set search takes O(n * m)
+  comparisons in the worst case, in the length of the range and of the pattern or set; the rest take O(n).
+*/
+
+/*!
+  \namespace toy::hash
+
+  \brief Checksums over a byte range: the CRC-8, CRC-16 and CRC-32 cyclic redundancy checks.
+
+  A checksum carries a running value, so one sum spans data arriving in pieces: one call's result continues as the next
+  call's input, and the chained result equals the sum over the whole range. Every result is identical across runs and
+  targets, and no function allocates.
 */
 
 //--------------------------------------------------------------------------------------------------------------------
@@ -307,7 +322,9 @@ using std::strong_ordering;
 #include "core/chrono_stopwatch.hpp"
 #include "core/chrono_system_clock.hpp"
 #include "core/chrono_timestamp.hpp"
-#include "core/fixed_string_storage.hpp"
+#include "core/format.hpp"
+#include "core/format_custom.hpp"
+#include "core/hashes.hpp"
 #include "core/log_isink.hpp"
 #include "core/log_level.hpp"
 #include "core/log_metadata.hpp"
@@ -316,8 +333,6 @@ using std::strong_ordering;
 #include "core/platform.hpp"
 #include "core/string.hpp"
 #include "core/string_like.hpp"
-#include "core/string_storage.hpp"
-#include "core/string_utils.hpp"
 #include "core/string_view.hpp"
 
 //--------------------------------------------------------------------------------------------------------------------
@@ -326,9 +341,8 @@ using std::strong_ordering;
 #include "core/chrono_calendar_time.inl"
 #include "core/chrono_stopwatch.inl"
 #include "core/chrono_timestamp.inl"
-#include "core/fixed_string_storage.inl"
+#include "core/format.inl"
 #include "core/string.inl"
-#include "core/string_utils.inl"
 #include "core/string_view.inl"
 
 #endif // INCLUDE_CORE_HPP_

@@ -19,8 +19,7 @@
 //
 /*!
   \file   chrono_gba.cpp
-  \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
-          \ref toy::chrono::Timestamp over the Timer 2+3 cascade and the cartridge RTC.
+  \brief  Definitions for the \ref toy::chrono clocks over the Timer 2+3 cascade and the cartridge RTC.
 
   The system clock reads the cartridge RTC chip through the vendored agbabi driver: the chip is probed once by
   toy::chrono::initialize(), and every reading pays one GPIO transaction on the order of a hundred microseconds.
@@ -229,9 +228,7 @@ CalendarTime SystemClock::now() noexcept {
     }
   }
 
-  const auto uptime = duration_cast<Duration<int64_t, std::milli>>(SteadyClock::now().time_since_epoch());
-
-  return CalendarTime::fromUptime(uptime);
+  return CalendarTime::fromUptime(Duration<int64_t, std::milli>{Timestamp::now().milliseconds()});
 }
 
 Timestamp Timestamp::now() noexcept {

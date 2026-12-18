@@ -32,44 +32,40 @@
 
 #include <windows.h>
 
-// Undefine Windows macros that conflict with std:: functions
-#undef min
-#undef max
-
 namespace toy::platform::detail {
 
-// Assumed equal to macOS: not yet measured with MSVC on x86.
+// Assumed equal to the macOS value: not yet measured with MSVC on x86.
 inline constexpr size_t inlineCopyMaxBytes = 128;
 
 // Memory is plentiful, so assert_message keeps a flag per call site for Action::IgnoreAlways.
 inline constexpr bool assertIgnoreAlways = true;
 
-// QueryPerformanceCounter ticks at a rate that differs between machines, so the counter converts to nanoseconds.
+// The steady clock counts in nanoseconds: QueryPerformanceCounter ticks at a rate that differs between machines.
 inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 
-// WriteConsoleW carries the full Unicode range, and redirected streams receive the UTF-8 bytes as written.
-inline constexpr bool consoleSupportsUtf8 = true;
+// The write calls emit UTF-8 bytes: WriteConsoleW carries the full Unicode range; redirected streams write them as is.
+inline constexpr bool terminalSupportsUtf8 = true;
 
 } // namespace toy::platform::detail
 
 #ifdef TOYGINE_DEBUG
 
-// Stops under the debugger and resumes on continue; without one, the breakpoint exception ends the process.
+// The breakpoint stops under the debugger and resumes on continue; without one, the exception ends the process.
 #define TOYGINE_DEBUG_BREAK() __debugbreak()
 
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines wmain() that converts the command line to UTF-8, builds a console application, and runs it.
+  \brief Defines wmain() that converts the command line to UTF-8, builds a terminal application, and runs it.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. The process exits with \c EXIT_SUCCESS when run() returns \c true, \c EXIT_FAILURE otherwise.
   When the conversion fails, the process exits with \c EXIT_FAILURE before constructing the application.
 
-  \param appClassName Application class derived from \ref toy::application::ConsoleApplication and constructible from a
+  \param appClassName Application class derived from \ref toy::terminal::Application and constructible from a
                       \ref toy::application::Version.
 */
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   bool convertEntryPointArgs(int argc, wchar_t ** argvw, char *** argv);                                               \
                                                                                                                        \

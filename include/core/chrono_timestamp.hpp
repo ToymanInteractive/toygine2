@@ -37,8 +37,9 @@ namespace toy::chrono {
   \brief Milliseconds elapsed since toy::chrono::initialize(), as an ordered value.
 
   now() reads \ref toy::chrono::SteadyClock against the start ticks recorded at initialization, so stamps never step
-  back within a process. Not a calendar time: rendering a stamp for a person is the consumer's job, and the type
-  carries no date fields.
+  back within a process. Not a calendar time: the type carries no date fields, and a calendar date comes only from
+  \ref toy::chrono::CalendarTime. toy::format() renders the elapsed time as \c HH:MM:SS.mmm, \c MM:SS.mmm, or
+  \c SS.mmm.
 
   \section timestamp_features Key Features
 
@@ -74,9 +75,11 @@ namespace toy::chrono {
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
   \note A default-constructed stamp reads \c 0, the count at the initialization moment.
+  \note toy::format() drops the leading zero hours and minutes; the seconds and milliseconds always render.
 
   \sa \ref toy::chrono::SteadyClock
   \sa \ref toy::chrono::CalendarTime
+  \sa toy::format()
 */
 class Timestamp {
 public:

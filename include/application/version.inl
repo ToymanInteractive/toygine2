@@ -19,7 +19,7 @@
 //
 /*!
   \file   version.inl
-  \brief  Inline implementations for \ref toy::application::Version ordering.
+  \brief  Inline implementations for \ref toy::application::Version ordering and its custom formatter.
 
   \note Included by application.hpp only; do not include this file directly.
 */
@@ -40,6 +40,29 @@ constexpr strong_ordering operator<=>(const Version & lhs, const Version & rhs) 
     return cmp;
 
   return lhs.revision <=> rhs.revision;
+}
+
+constexpr size_t formatCustom(detail::FormatContext sink, const Version & value) noexcept {
+  char   buffer[3 * 10 + 3];
+  char * anchor = buffer + 1;
+
+  char * first = detail::utoa(span<char>{anchor, sizeof(buffer) - 1}, value.patch);
+  *--first     = '.';
+  first        = detail::utoa(span<char>{anchor, static_cast<size_t>(first - anchor)}, value.minor);
+  *--first     = '.';
+  first        = detail::utoa(span<char>{anchor, static_cast<size_t>(first - anchor)}, value.major);
+
+  auto count = static_cast<size_t>(anchor + sizeof(buffer) - 1 - first);
+  sink.write(span<const char>{first, count});
+
+  if (!value.revision.empty()) {
+    sink.write(span<const char>{" (", 2});
+    sink.write(span<const char>{value.revision.data(), value.revision.size()});
+    sink.put(')');
+    count += 2 + value.revision.size() + 1;
+  }
+
+  return count;
 }
 
 } // namespace toy::application

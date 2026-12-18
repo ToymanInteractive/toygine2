@@ -32,17 +32,17 @@
 
 namespace toy::platform::detail {
 
-// Assumed equal to desktop: GCC for the Cortex-A57 inlines copies up to 200 bytes, cost not measured.
+// Assumed equal to the desktop value: GCC for the Cortex-A57 inlines copies up to 200 bytes, cost not measured.
 inline constexpr size_t inlineCopyMaxBytes = 128;
 
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// This target has no counter backend: the stub clock reports nominal nanoseconds.
-inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
+// The ARM system counter counts at 19200000 Hz on the Tegra X1; the clock reads it directly.
+inline constexpr int64_t steadyClockPeriodDenominator = 19'200'000;
 
 // The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
-inline constexpr bool consoleSupportsUtf8 = false;
+inline constexpr bool terminalSupportsUtf8 = false;
 
 } // namespace toy::platform::detail
 
@@ -53,7 +53,16 @@ inline constexpr bool consoleSupportsUtf8 = false;
 
 #endif // TOYGINE_DEBUG
 
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+/*!
+  \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
+
+  The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
+
+  \param appClassName Application class derived from \ref toy::terminal::Application and constructible from a
+                      \ref toy::application::Version.
+*/
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   int main(int argc, char * argv[]) {                                                                                  \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
@@ -63,7 +72,7 @@ inline constexpr bool consoleSupportsUtf8 = false;
                                                                                                                        \
     static_cast<void>(app.run(static_cast<size_t>(toy::max(0, argc)), argv));                                          \
                                                                                                                        \
-    toy::application::ConsoleApplication::idleSystemConsole();                                                         \
+    toy::terminal::Application::idleSystemTerminal();                                                                  \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_SWITCH_HPP_

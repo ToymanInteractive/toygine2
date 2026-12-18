@@ -65,6 +65,13 @@ jobs:
       - dispatcher
     uses: ./.github/workflows/check_code_style.yaml
 
+  static-analysis:
+    name: Check code static analysis
+    needs:
+      - dispatcher
+    if: needs.dispatcher.outputs.runCxxAnalyzers == 'YES'
+    uses: ./.github/workflows/check_code_static_analysis.yaml
+
   build:
     name: Build with CMake
     needs:

@@ -170,4 +170,16 @@ TEST_CASE("application/version/ordering_revision") {
   static_assert(majorRaised > build, "a differing number must settle the order alone");
 }
 
+// The version renders its numbers, and the revision joins in parentheses only when the build names a source. The
+// erased render is a runtime path in C++23: constant evaluation rejects the void pointer cast inside customThunk().
+TEST_CASE("application/version/format") {
+  CHECK(format<32>("{}", build) == "1.4.2 (9f3c1ab)");
+  CHECK(format<32>("{}", Version{1, 4}) == "1.4.0");
+  CHECK(format<16>("{}", Version{}) == "0.0.0");
+  CHECK(format<48>("{}", Version{4294967295U, 4294967295U, 4294967295U, "x"})
+        == "4294967295.4294967295.4294967295 (x)");
+  CHECK(format<25>("{}", Version{1, 2, 3, "0123456789abcdef"}) == "1.2.3 (0123456789abcdef)");
+  CHECK(format<64>("v{} on {}", build, "linux") == "v1.4.2 (9f3c1ab) on linux");
+}
+
 } // namespace toy::application

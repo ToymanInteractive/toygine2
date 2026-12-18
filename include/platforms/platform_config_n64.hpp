@@ -38,11 +38,12 @@ inline constexpr size_t inlineCopyMaxBytes = 128;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// This target has no counter backend: the stub clock reports nominal nanoseconds.
-inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
+// The counter ticks at half the CPU clock: 46.875 MHz on retail NTSC hardware, 72 MHz on the iQue Player.
+// libdragon detects the iQue rate but assumes NTSC, so the clock runs 1.5x slow on PAL (31.25 MHz counter).
+inline constexpr int64_t steadyClockPeriodDenominator = 46'875'000;
 
 // The libdragon console font covers ASCII only, so non-ASCII text renders as garbage tiles.
-inline constexpr bool consoleSupportsUtf8 = false;
+inline constexpr bool terminalSupportsUtf8 = false;
 
 } // namespace toy::platform::detail
 
@@ -52,5 +53,27 @@ inline constexpr bool consoleSupportsUtf8 = false;
 #define TOYGINE_DEBUG_BREAK() __builtin_trap()
 
 #endif // TOYGINE_DEBUG
+
+/*!
+  \brief Defines main() that builds a terminal application and runs it without command-line arguments.
+
+  The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
+
+  \param appClassName Application class derived from \ref toy::terminal::Application and constructible from a
+                      \ref toy::application::Version.
+*/
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
+                                                                                                                       \
+  int main() {                                                                                                         \
+    appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
+                                               .minor    = APP_VERSION_MINOR,                                          \
+                                               .patch    = APP_VERSION_PATCH,                                          \
+                                               .revision = APP_VERSION_REVISION});                                     \
+                                                                                                                       \
+    static_cast<void>(app.run(0, nullptr));                                                                            \
+                                                                                                                       \
+    toy::terminal::Application::idleSystemTerminal();                                                                  \
+  }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_N64_HPP_

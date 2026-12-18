@@ -21,30 +21,17 @@
   \file   console_sample_app.cpp
   \brief  Console sample: hello world and a chrono demo.
 
-  The ConsoleApplication branch prints the greeting and version, reads the wall clock from toy::chrono::SystemClock,
-  the steady counter's frequency and tick count from toy::chrono::SteadyClock, and the output span its
-  toy::chrono::Stopwatch covered. 64-bit readings go through toy::string_utils::itoa: console libcs disagree on printf
-  length modifiers. The Mega Drive target keeps a raw _EntryPoint.
+  Prints the greeting and version, reads toy::chrono::SystemClock, toy::chrono::SteadyClock, and
+  toy::chrono::Timestamp, then renders dynamic lines through toy::format(). IMPLEMENT_TERMINAL_APP supplies the entry
+  point on every target.
 */
 
 #include "toygine.hpp"
 
-#ifdef __MEGA_DRIVE__
-
-void _EntryPoint() {
-  ClownMDSDK::MainCPU::Debug::PrintLine("Hello world from Console sample app");
-
-  for (;;) {
-    // Run main-loop logic here.
-  }
-}
-
-#else
-
-class ConsoleSampleApp final : public toy::application::ConsoleApplication {
+class ConsoleSampleApp final : public toy::terminal::Application {
 public:
   constexpr explicit ConsoleSampleApp(const toy::application::Version & version) noexcept
-    : ConsoleApplication(version) {}
+    : Application(version) {}
 
 private:
   bool runInternal() noexcept override;
@@ -65,37 +52,31 @@ bool ConsoleSampleApp::runInternal() noexcept {
   }
   writeOutputLine(toy::StringView{""});
 
-  toy::array<char, 24> bufferMajor{};
-  toy::array<char, 24> bufferMinor{};
-  toy::array<char, 24> bufferPatch{};
-  printf("App Version: %s.%s.%s (%s)\n", toy::string_utils::utoa(toy::span{bufferMajor}, version().major),
-         toy::string_utils::utoa(toy::span{bufferMinor}, version().minor),
-         toy::string_utils::utoa(toy::span{bufferPatch}, version().patch), version().revision.c_str());
+  writeOutputLine(toy::format<128>("App Version: {}", version()));
+
   writeOutputLine(toy::StringView{""});
 
   if (argsCount() > 1) {
     writeOutputLine(toy::StringView{""});
     writeOutputLine(toy::StringView{"arguments:"});
     for (size_t index = 1; index < argsCount(); ++index)
-      if (const char * value = arg(index); value != nullptr)
-        printf("- %s\n", value);
+      if (const char * value = arg(index); value != nullptr) {
+        writeOutput(toy::StringView{"- "});
+        writeOutputLine(toy::StringView{value});
+      }
   }
 
-  if (pid() != 0) {
-    toy::array<char, 24> buffer{};
-    printf("System pid: %s\n", toy::string_utils::utoa(toy::span{buffer}, pid()));
-  }
+  if (pid() != 0)
+    writeOutputLine(toy::format<64>("System pid: {}", pid()));
 
   const auto calendar = toy::chrono::SystemClock::now();
-  printf("System clock: %04d-%02d-%02d %02d:%02d:%02d.%03d dow: %d tz: utc%+d min\n", calendar.year, calendar.month,
-         calendar.day, calendar.hour, calendar.minute, calendar.second, calendar.millisecond, calendar.dayOfWeek,
-         calendar.tzOffsetMinutes);
+  writeOutputLine(toy::format<128>("System clock: {} dow: {}", calendar, calendar.dayOfWeek));
+  writeOutputLine(toy::format<64>("Timestamp: {}", toy::chrono::Timestamp::now()));
 
-  toy::array<char, 24> buffer{};
-  printf("Steady clock frequency: %s Hz\n",
-         toy::string_utils::itoa(toy::span{buffer}, toy::chrono::SteadyClock::frequency()));
-  printf("Steady clock ticks: %s\n", toy::string_utils::itoa(toy::span{buffer}, toy::chrono::SteadyClock::nowTicks()));
-  printf("Steady clock elapsed: %s ns\n", toy::string_utils::itoa(toy::span{buffer}, watch.elapsed().count()));
+  writeOutputLine(toy::format<64>("Steady clock frequency: {} Hz", toy::chrono::SteadyClock::frequency()));
+  writeOutputLine(toy::format<64>("Steady clock ticks: {}", toy::chrono::SteadyClock::nowTicks()));
+  const auto elapsed = toy::chrono::duration_cast<toy::chrono::microseconds>(watch.elapsed());
+  writeOutputLine(toy::format<64>("Steady clock elapsed: {} us", elapsed.count()));
 
   writeOutputLine(toy::StringView{""});
   writeErrorLine(toy::StringView("!!!Error message demo:: this is not an error!!!"));
@@ -104,6 +85,4 @@ bool ConsoleSampleApp::runInternal() noexcept {
   return true;
 }
 
-IMPLEMENT_CONSOLE_APP(ConsoleSampleApp)
-
-#endif
+IMPLEMENT_TERMINAL_APP(ConsoleSampleApp)

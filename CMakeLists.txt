@@ -21,7 +21,7 @@
 cmake_minimum_required(VERSION 3.27.0 FATAL_ERROR)
 
 project(ToyGine2
-  VERSION 26.23.0
+  VERSION 26.25.0
   HOMEPAGE_URL https://github.com/ToymanInteractive/toygine2
   LANGUAGES C CXX)
 
@@ -123,9 +123,29 @@ endif ()
 
 #-----------------------------------------------------------------------------------------------------------------------
 
+set(SRC_APPLICATION_LIST )
+set(HDR_APPLICATION_LIST
+    include/application.hpp
+    include/application/base_application.hpp
+    include/application/version.hpp)
+set(INL_APPLICATION_LIST
+    include/application/base_application.inl
+    include/application/version.inl)
+
+#-----------------------------------------------------------------------------------------------------------------------
+
+set(SRC_AUDIO_LIST )
+set(HDR_AUDIO_LIST
+    include/audio.hpp
+    include/audio/volume_type.hpp)
+set(INL_AUDIO_LIST )
+
+#-----------------------------------------------------------------------------------------------------------------------
+
 set(SRC_CORE_LIST
-    src/core/log_isink.cpp
-    src/core/string_utils.cpp)
+    src/core/detail/string_utils.cpp
+    src/core/hashes.cpp
+    src/core/log_isink.cpp)
 set(HDR_CORE_LIST
     include/core.hpp
     include/core/assertion.hpp
@@ -136,7 +156,20 @@ set(HDR_CORE_LIST
     include/core/chrono_stopwatch.hpp
     include/core/chrono_system_clock.hpp
     include/core/chrono_timestamp.hpp
-    include/core/fixed_string_storage.hpp
+    include/core/detail/fixed_string_storage.hpp
+    include/core/detail/format_arg.hpp
+    include/core/detail/format_arg_type.hpp
+    include/core/detail/format_context.hpp
+    include/core/detail/format_fixed_sink.hpp
+    include/core/detail/format_pattern.hpp
+    include/core/detail/format_pattern_validation_error.hpp
+    include/core/detail/format_placeholder_mode.hpp
+    include/core/detail/format_string.hpp
+    include/core/detail/format_to.hpp
+    include/core/detail/string_storage.hpp
+    include/core/detail/string_utils.hpp
+    include/core/format.hpp
+    include/core/format_custom.hpp
     include/core/log_isink.hpp
     include/core/log_level.hpp
     include/core/log_metadata.hpp
@@ -144,8 +177,6 @@ set(HDR_CORE_LIST
     include/core/memory.hpp
     include/core/platform.hpp
     include/core/string_like.hpp
-    include/core/string_storage.hpp
-    include/core/string_utils.hpp
     include/core/string_view.hpp
     include/core/string.hpp)
 set(INL_CORE_LIST
@@ -153,24 +184,26 @@ set(INL_CORE_LIST
     include/core/chrono_calendar_time.inl
     include/core/chrono_stopwatch.inl
     include/core/chrono_timestamp.inl
-    include/core/fixed_string_storage.inl
-    include/core/string_utils.inl
+    include/core/detail/fixed_string_storage.inl
+    include/core/detail/format_arg.inl
+    include/core/detail/format_context.inl
+    include/core/detail/format_fixed_sink.inl
+    include/core/detail/format_pattern.inl
+    include/core/detail/format_string.inl
+    include/core/detail/format_to.inl
+    include/core/detail/string_utils.inl
+    include/core/format.inl
     include/core/string_view.inl
     include/core/string.inl)
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-set(SRC_APPLICATION_LIST
-    src/application/console_application.cpp)
-set(HDR_APPLICATION_LIST
-    include/application.hpp
-    include/application/base_application.hpp
-    include/application/console_application.hpp
-    include/application/version.hpp)
-set(INL_APPLICATION_LIST
-    include/application/base_application.inl
-    include/application/console_application.inl
-    include/application/version.inl)
+set(SRC_NETWORK_LIST )
+set(HDR_NETWORK_LIST
+    include/network.hpp
+    include/network/socket_flags.hpp
+    include/network/socket_type.hpp)
+set(INL_NETWORK_LIST )
 
 #-----------------------------------------------------------------------------------------------------------------------
 
@@ -180,6 +213,20 @@ set(HDR_VIDEO_LIST
     include/video/color_32.hpp)
 set(INL_VIDEO_LIST )
 
+set(SRC_TERMINAL_LIST
+    src/terminal/application.cpp)
+set(HDR_TERMINAL_LIST
+    include/terminal.hpp
+    include/terminal/application.hpp
+    include/terminal/detail/font_tiles.hpp
+    include/terminal/detail/terminal.hpp
+    include/terminal/detail/terminal_backend.hpp
+    include/terminal/text_style.hpp
+    include/terminal/tty.hpp)
+set(INL_TERMINAL_LIST
+    include/terminal/application.inl
+    include/terminal/detail/terminal.inl)
+
 #-----------------------------------------------------------------------------------------------------------------------
 
 if (TOYGINE_TARGET_PLATFORM STREQUAL "Windows Desktop")
@@ -187,98 +234,128 @@ if (TOYGINE_TARGET_PLATFORM STREQUAL "Windows Desktop")
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_windows.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_winapi.cpp
-                                   src/application/console_application_winapi.cpp)
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_windows.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_windows.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_posix.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_posix.cpp
-                                   src/application/console_application_posix.cpp)
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_posix.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_posix.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "macOS Desktop")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_posix.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_posix.cpp
-                                   src/application/console_application_posix.cpp)
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_posix.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_posix.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
+
+  include(font8x8)
+
+  list(APPEND PRIVATE_LIB_LIST font8x8::font8x8)
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_md.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_md.cpp
+                                src/terminal/application_tty.cpp
+                                src/terminal/terminal_md.cpp)
+
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_md.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GBA")
 
   include(agbabi)
+  include(font8x8)
 
-  list(APPEND PRIVATE_LIB_LIST agbabi::agbabi)
+  list(APPEND PRIVATE_LIB_LIST agbabi::agbabi
+                               font8x8::font8x8)
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_gba.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_gba.cpp
-                                   src/application/console_application_gba.cpp)
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_gba.cpp
+                                src/terminal/application_tty.cpp
+                                src/terminal/terminal_gba.cpp)
+
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_gba.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo DS")
 
-  list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+  include(font8x8)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp
-                                   src/application/console_application_nds.cpp)
+  list(APPEND PRIVATE_LIB_LIST font8x8::font8x8)
+
+  list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
+                            src/core/chrono_nds.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_nds.cpp
+                                src/terminal/application_tty.cpp
+                                src/terminal/terminal_nds.cpp)
+
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 3DS")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+                            src/core/chrono_3ds.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_3ds.cpp
-                                   src/application/console_application_3ds.cpp)
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_3ds.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_3ds.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Switch")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+                            src/core/chrono_switch.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_switch.cpp
-                                   src/application/console_application_switch.cpp)
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_switch.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_switch.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 64")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+                            src/core/chrono_n64.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_n64.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GameCube")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+                            src/core/chrono_ogc.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp
-                                   src/application/console_application_ogc.cpp)
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_ogc.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+                            src/core/chrono_ogc.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp
-                                   src/application/console_application_ogc.cpp)
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_ogc.cpp)
 
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii U")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+                            src/core/chrono_wii_u.cpp)
 
-  list(APPEND SRC_APPLICATION_LIST src/application/base_application_wii_u.cpp
-                                   src/application/console_application_wii_u.cpp)
+  list(APPEND SRC_APPLICATION_LIST src/application/base_application_wii_u.cpp)
+
+  list(APPEND SRC_TERMINAL_LIST src/terminal/application_wii_u.cpp)
 
 else ()
 
@@ -292,14 +369,18 @@ endif ()
 #-----------------------------------------------------------------------------------------------------------------------
 
 source_group("Application" FILES ${SRC_APPLICATION_LIST} ${HDR_APPLICATION_LIST} ${INL_APPLICATION_LIST})
+source_group("Audio"       FILES ${SRC_AUDIO_LIST}       ${HDR_AUDIO_LIST}       ${INL_AUDIO_LIST})
 source_group("Core"        FILES ${SRC_CORE_LIST}        ${HDR_CORE_LIST}        ${INL_CORE_LIST})
+source_group("Network"     FILES ${SRC_NETWORK_LIST}     ${HDR_NETWORK_LIST}     ${INL_NETWORK_LIST})
+source_group("Terminal"    FILES ${SRC_TERMINAL_LIST}    ${HDR_TERMINAL_LIST}    ${INL_TERMINAL_LIST})
 source_group("Video"       FILES ${SRC_VIDEO_LIST}       ${HDR_VIDEO_LIST}       ${INL_VIDEO_LIST})
 
 #-----------------------------------------------------------------------------------------------------------------------
 
-list(APPEND SRC_LIST ${SRC_CORE_LIST} ${SRC_APPLICATION_LIST} ${SRC_VIDEO_LIST})
-list(APPEND HDR_LIST ${HDR_CORE_LIST} ${HDR_APPLICATION_LIST} ${HDR_VIDEO_LIST} include/toygine.hpp include/platforms/platform_config.hpp ${TOYGINE_TARGET_PLATFORM_CONFIG_HEADER})
-list(APPEND INL_LIST ${INL_CORE_LIST} ${INL_APPLICATION_LIST} ${INL_VIDEO_LIST})
+list(APPEND SRC_LIST ${SRC_CORE_LIST} ${SRC_APPLICATION_LIST} ${SRC_AUDIO_LIST} ${SRC_NETWORK_LIST} ${SRC_TERMINAL_LIST} ${SRC_VIDEO_LIST})
+list(APPEND HDR_LIST ${HDR_CORE_LIST} ${HDR_APPLICATION_LIST} ${HDR_AUDIO_LIST} ${HDR_NETWORK_LIST} ${HDR_TERMINAL_LIST} ${HDR_VIDEO_LIST} include/toygine.hpp include/platforms/platform_config.hpp ${TOYGINE_TARGET_PLATFORM_CONFIG_HEADER})
+list(APPEND INL_LIST ${INL_CORE_LIST} ${INL_APPLICATION_LIST} ${INL_AUDIO_LIST} ${INL_NETWORK_LIST} ${INL_TERMINAL_LIST} ${INL_VIDEO_LIST})
+
 set(LIB_LIST ${LIB_LIST})
 
 add_library(${TOYGINE_LIBRARY_NAME} STATIC ${SRC_LIST} ${HDR_LIST} ${INL_LIST})

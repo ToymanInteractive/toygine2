@@ -30,6 +30,9 @@
 #ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
 #define INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
 
+#include <cstddef>
+#include <cstdint>
+
 #include <gba_interrupt.h>
 
 namespace toy::platform::detail {
@@ -40,11 +43,15 @@ inline constexpr size_t inlineCopyMaxBytes = 44;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The Timer 2+3 cascade ticks at the full 16.777216 MHz, so one steady clock tick is one cascade tick.
+// The Timer 2+3 cascade counts at 16777216 Hz, so one steady clock tick is one cascade tick.
 inline constexpr int64_t steadyClockPeriodDenominator = 16'777'216;
 
-// The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
-inline constexpr bool consoleSupportsUtf8 = false;
+// The tile backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
+inline constexpr bool terminalSupportsUtf8 = false;
+
+// The tile terminal covers the whole screen: 240x160 pixels over 8x8 cells.
+inline constexpr size_t terminalColumns = 30;
+inline constexpr size_t terminalRows    = 20;
 
 } // namespace toy::platform::detail
 
@@ -55,7 +62,16 @@ inline constexpr bool consoleSupportsUtf8 = false;
 
 #endif // TOYGINE_DEBUG
 
-#define IMPLEMENT_CONSOLE_APP(appClassName)                                                                            \
+/*!
+  \brief Defines main() that builds a terminal application and runs it without command-line arguments.
+
+  The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
+
+  \param appClassName Application class derived from \ref toy::terminal::Application and constructible from a
+                      \ref toy::application::Version.
+*/
+#define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
   int main() {                                                                                                         \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
@@ -65,7 +81,7 @@ inline constexpr bool consoleSupportsUtf8 = false;
                                                                                                                        \
     static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
-    toy::application::ConsoleApplication::idleSystemConsole();                                                         \
+    toy::terminal::Application::idleSystemTerminal();                                                                  \
   }
 
 #endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_

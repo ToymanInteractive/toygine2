@@ -19,8 +19,7 @@
 //
 /*!
   \file   chrono_stub.cpp
-  \brief  Implementations of \ref toy::chrono::SteadyClock, \ref toy::chrono::SystemClock, and
-          \ref toy::chrono::Timestamp for targets without a counter backend: ticks stay zero.
+  \brief  Definitions for the \ref toy::chrono clocks on targets without a counter backend: ticks stay zero.
 */
 
 #include "core.hpp"
@@ -42,9 +41,7 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
 }
 
 CalendarTime SystemClock::now() noexcept {
-  const auto uptime = duration_cast<Duration<int64_t, std::milli>>(SteadyClock::now().time_since_epoch());
-
-  return CalendarTime::fromUptime(uptime);
+  return CalendarTime::fromUptime(Duration<int64_t, std::milli>{Timestamp::now().milliseconds()});
 }
 
 Timestamp Timestamp::now() noexcept {
