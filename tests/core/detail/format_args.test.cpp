@@ -470,13 +470,13 @@ TEST_CASE("detail/format_arg/calendar_time_slot") {
 
 // A stamp packs its millisecond count into the signed 64-bit slot under its own tag; constexpr and runtime agree.
 TEST_CASE("detail/format_arg/timestamp_slot") {
-  CHECK(detail::packArg(chrono::Timestamp{}).type == detail::FormatArgType::timestampValue);
-  CHECK(detail::packArg(chrono::Timestamp{}).int64 == 0);
+  CHECK(detail::packArg(chrono::TimeStamp{}).type == detail::FormatArgType::timeStampValue);
+  CHECK(detail::packArg(chrono::TimeStamp{}).int64 == 0);
 
-  static_assert(detail::packArg(chrono::Timestamp{}).type == detail::FormatArgType::timestampValue
-                  && detail::packArg(chrono::Timestamp{}).int64 == 0,
+  static_assert(detail::packArg(chrono::TimeStamp{}).type == detail::FormatArgType::timeStampValue
+                  && detail::packArg(chrono::TimeStamp{}).int64 == 0,
                 "a stamp packs its millisecond count into the signed 64-bit slot");
-  static_assert(CanPackArg<chrono::Timestamp>, "a stamp packs");
+  static_assert(CanPackArg<chrono::TimeStamp>, "a stamp packs");
 }
 
 } // namespace toy

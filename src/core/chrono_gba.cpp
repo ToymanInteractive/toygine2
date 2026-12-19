@@ -38,8 +38,8 @@ namespace {
 /// Wrap count of the Timer 3 cascade, incremented by its overflow interrupt handler
 volatile uint32_t overflowCount = 0;
 
-/// Raw cascade reading the Timestamp origin counts from, taken by initialize()
-SteadyClock::rep timestampOrigin = 0;
+/// Raw cascade reading the TimeStamp origin counts from, taken by initialize()
+SteadyClock::rep timeStampOrigin = 0;
 
 /// Prescaler bits of a timer control word; this backend always runs prescaler 1, so they must read zero
 constexpr uint16_t timerPrescalerMask = 0x0003;
@@ -235,8 +235,8 @@ bool SystemClock::hasRTC() noexcept {
   return rtcProbeState == RtcProbe::Available;
 }
 
-Timestamp Timestamp::now() noexcept {
-  assert_message(REG_TM2CNT_H & TIMER_START, "Timestamp::now: initialize() has not run");
+TimeStamp TimeStamp::now() noexcept {
+  assert_message(REG_TM2CNT_H & TIMER_START, "TimeStamp::now: initialize() has not run");
 
   const auto delta = SteadyClock::nowTicks() - timestampOrigin;
 

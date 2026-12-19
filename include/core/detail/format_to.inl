@@ -285,7 +285,7 @@ template <typename SinkT>
       return formatDoubleTo(sink, arg.doubleValue);
     case FormatArgType::calendarTimeValue:
       return formatCalendarTimeTo(sink, arg.calendarTime);
-    case FormatArgType::timestampValue:
+    case FormatArgType::timeStampValue:
       return formatTimestampTo(sink, arg.int64);
     case FormatArgType::customValue:
       return formatCustomArgTo(sink, arg);

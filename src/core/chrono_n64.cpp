@@ -25,7 +25,7 @@
   the CPU clock. The system clock reads the hardware RTC when initialize() detects one; where none exists it returns
   an all-zero model.
 
-  \note now() and Timestamp::now() assert until initialize() runs; nowTicks() and frequency() do not.
+  \note now() and TimeStamp::now() assert until initialize() runs; nowTicks() and frequency() do not.
 */
 
 #include <ctime>
@@ -39,8 +39,8 @@ namespace toy::chrono {
 
 namespace {
 
-/// Raw tick count the Timestamp origin counts from, taken by initialize()
-SteadyClock::rep timestampOrigin = 0;
+/// Raw tick count the TimeStamp origin counts from, taken by initialize()
+SteadyClock::rep timeStampOrigin = 0;
 
 /// Set by initialize(); gates the reading-side asserts
 bool initialized = false;
@@ -114,8 +114,8 @@ bool SystemClock::hasRTC() noexcept {
   return rtcProbeState == RtcProbe::Available;
 }
 
-Timestamp Timestamp::now() noexcept {
-  assert_message(initialized, "Timestamp::now: initialize() has not run");
+TimeStamp TimeStamp::now() noexcept {
+  assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
   const auto delta          = SteadyClock::nowTicks() - timestampOrigin;
   const auto ticksPerSecond = SteadyClock::frequency();

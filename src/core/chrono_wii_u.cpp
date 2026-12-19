@@ -35,8 +35,8 @@ namespace toy::chrono {
 
 namespace {
 
-/// Raw tick count the Timestamp origin counts from, taken by initialize()
-SteadyClock::rep timestampOrigin = 0;
+/// Raw tick count the TimeStamp origin counts from, taken by initialize()
+SteadyClock::rep timeStampOrigin = 0;
 
 /// Set by initialize(); gates the reading-side asserts
 bool initialized = false;
@@ -44,11 +44,11 @@ bool initialized = false;
 } // namespace
 
 void initialize() noexcept {
-  // The time base runs free, so a repeated call only moves the Timestamp origin.
+  // The time base runs free, so a repeated call only moves the TimeStamp origin.
   assert_message(::OSGetSystemInfo()->busClockSpeed / 4 == static_cast<uint32_t>(steadyClockPeriodDenominator),
                  "chrono::initialize: the Espresso time base frequency does not match the platform config");
 
-  timestampOrigin = SteadyClock::nowTicks();
+  timeStampOrigin = SteadyClock::nowTicks();
   initialized     = true;
 }
 
@@ -90,10 +90,10 @@ bool SystemClock::hasRTC() noexcept {
   return true;
 }
 
-Timestamp Timestamp::now() noexcept {
-  assert_message(initialized, "Timestamp::now: initialize() has not run");
+TimeStamp TimeStamp::now() noexcept {
+  assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta = SteadyClock::nowTicks() - timestampOrigin;
+  const auto delta = SteadyClock::nowTicks() - timeStampOrigin;
 
   const int64_t milliseconds = delta / steadyClockPeriodDenominator * 1000
                                + delta % steadyClockPeriodDenominator * 1000 / steadyClockPeriodDenominator;
