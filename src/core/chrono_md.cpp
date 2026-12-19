@@ -75,14 +75,14 @@ void initialize() noexcept {
 
   if (initialized) {
     // The counter keeps running: a re-initialization only re-fixes the timestamp origin.
-    timestampOrigin = SteadyClock::nowTicks();
+    timeStampOrigin = SteadyClock::nowTicks();
     return;
   }
 
   ClownMDSDK::MainCPU::M68k::DisableInterruptsTemporarily([]() noexcept {
     // A V-Int held off here lands after the restore as frame 0 or 1, so no carry can be pending.
     frameCount      = 0;
-    timestampOrigin = 0;
+    timeStampOrigin = 0;
     isNtsc          = !ClownMDSDK::MainCPU::Unsafe::IsPAL();
     initialized     = true;
   });

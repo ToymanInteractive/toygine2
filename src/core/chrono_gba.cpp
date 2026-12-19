@@ -137,7 +137,7 @@ void initialize() noexcept {
   if ((REG_TM2CNT_H & timerControlMask) == TIMER_START
       && (REG_TM3CNT_H & timerControlMask) == (TIMER_COUNT | TIMER_IRQ | TIMER_START)) {
     // The running cascade is this backend's: preserve the steady counter and re-fix the timestamp origin only.
-    timestampOrigin = SteadyClock::nowTicks();
+    timeStampOrigin = SteadyClock::nowTicks();
     ::irqSet(IRQ_TIMER3, &onTimer3Overflow);
     ::irqEnable(IRQ_TIMER3);
 
@@ -154,7 +154,7 @@ void initialize() noexcept {
   // A wrap left pending by the previous epoch must not extend the fresh one.
   REG_IF          = IRQ_TIMER3;
   overflowCount   = 0;
-  timestampOrigin = 0;
+  timeStampOrigin = 0;
 
   ::irqSet(IRQ_TIMER3, &onTimer3Overflow);
 
@@ -238,7 +238,7 @@ bool SystemClock::hasRTC() noexcept {
 TimeStamp TimeStamp::now() noexcept {
   assert_message(REG_TM2CNT_H & TIMER_START, "TimeStamp::now: initialize() has not run");
 
-  const auto delta = SteadyClock::nowTicks() - timestampOrigin;
+  const auto delta = SteadyClock::nowTicks() - timeStampOrigin;
 
   const int64_t milliseconds = delta / steadyClockPeriodDenominator * 1000
                                + delta % steadyClockPeriodDenominator * 1000 / steadyClockPeriodDenominator;

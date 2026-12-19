@@ -62,7 +62,7 @@ void initialize() noexcept {
     rtcProbeState = ::rtc_init() ? RtcProbe::Available : RtcProbe::Unavailable;
 
   // The counter runs free, so a repeated call only re-fixes the timestamp origin.
-  timestampOrigin = SteadyClock::nowTicks();
+  timeStampOrigin = SteadyClock::nowTicks();
   initialized     = true;
 }
 
@@ -117,7 +117,7 @@ bool SystemClock::hasRTC() noexcept {
 TimeStamp TimeStamp::now() noexcept {
   assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta          = SteadyClock::nowTicks() - timestampOrigin;
+  const auto delta          = SteadyClock::nowTicks() - timeStampOrigin;
   const auto ticksPerSecond = SteadyClock::frequency();
 
   const int64_t milliseconds = delta / ticksPerSecond * 1000 + delta % ticksPerSecond * 1000 / ticksPerSecond;

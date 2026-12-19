@@ -43,7 +43,7 @@ bool initialized = false;
 void initialize() noexcept {
   ::tickInit();
 
-  timestampOrigin = SteadyClock::nowTicks();
+  timeStampOrigin = SteadyClock::nowTicks();
   initialized     = true;
 }
 
@@ -87,7 +87,7 @@ bool SystemClock::hasRTC() noexcept {
 TimeStamp TimeStamp::now() noexcept {
   assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta = SteadyClock::nowTicks() - timestampOrigin;
+  const auto delta = SteadyClock::nowTicks() - timeStampOrigin;
 
   const int64_t milliseconds = delta / steadyClockPeriodDenominator * 1000
                                + delta % steadyClockPeriodDenominator * 1000 / steadyClockPeriodDenominator;
