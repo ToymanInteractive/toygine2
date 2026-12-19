@@ -18,8 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   console_sample_app.cpp
-  \brief  Console sample: hello world and a chrono demo.
+  \file   terminal_app.cpp
+  \brief  Terminal sample: hello world and a chrono demo.
 
   Prints the greeting and version, reads toy::chrono::SystemClock, toy::chrono::SteadyClock, and
   toy::chrono::Timestamp, then renders dynamic lines through toy::format(). IMPLEMENT_TERMINAL_APP supplies the entry
@@ -28,16 +28,16 @@
 
 #include "toygine.hpp"
 
-class ConsoleSampleApp final : public toy::terminal::Application {
+class TerminalApp final : public toy::terminal::Application {
 public:
-  constexpr explicit ConsoleSampleApp(const toy::application::Version & version) noexcept
+  constexpr explicit TerminalApp(const toy::application::Version & version) noexcept
     : Application(version) {}
 
 private:
   bool runInternal() noexcept override;
 };
 
-bool ConsoleSampleApp::runInternal() noexcept {
+bool TerminalApp::runInternal() noexcept {
   const toy::chrono::Stopwatch watch;
 
   writeOutputLine(toy::StringView{"Hello world from Console sample app"});
@@ -85,4 +85,4 @@ bool ConsoleSampleApp::runInternal() noexcept {
   return true;
 }
 
-IMPLEMENT_TERMINAL_APP(ConsoleSampleApp)
+IMPLEMENT_TERMINAL_APP(TerminalApp)

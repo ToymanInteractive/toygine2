@@ -22,8 +22,8 @@
   \brief  Definitions for the \ref toy::chrono clocks over the ARM system counter and the time service.
 
   The steady counter is CNTPCT_EL0, read with armGetSystemTick(): a free-running 64-bit counter ticking at 19.2 MHz
-  regardless of the CPU clock. The system clock reads timeGetCurrentTime() and timeToCalendarTimeWithMyRule(), which
-  return whole seconds; an unset or unavailable clock falls back to the process uptime.
+  regardless of the CPU clock.   The system clock reads timeGetCurrentTime() and timeToCalendarTimeWithMyRule(), which
+  return whole seconds; an unset or unavailable clock returns an all-zero model.
 */
 
 #include <switch.h>
@@ -82,7 +82,11 @@ CalendarTime SystemClock::now() noexcept {
                         .millisecond     = 0,
                         .tzOffsetMinutes = static_cast<int16_t>(calendarInfo.offset / 60)};
 
-  return CalendarTime::fromUptime(Duration<int64_t, std::milli>{Timestamp::now().milliseconds()});
+  return CalendarTime{};
+}
+
+bool SystemClock::hasRTC() noexcept {
+  return true;
 }
 
 Timestamp Timestamp::now() noexcept {

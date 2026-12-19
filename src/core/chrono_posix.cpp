@@ -76,14 +76,14 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
 }
 
 CalendarTime SystemClock::now() noexcept {
-  timespec  realtime{};
-  const int rc = clock_gettime(CLOCK_REALTIME, &realtime);
-  assert_message(rc == 0, "SystemClock::now: clock_gettime(CLOCK_REALTIME) failed");
+  timespec realtime{};
+  if (clock_gettime(CLOCK_REALTIME, &realtime) != 0)
+    return CalendarTime{};
 
   tm local{};
   tm utc{};
-  localtime_r(&realtime.tv_sec, &local);
-  gmtime_r(&realtime.tv_sec, &utc);
+  if (localtime_r(&realtime.tv_sec, &local) == nullptr || gmtime_r(&realtime.tv_sec, &utc) == nullptr)
+    return CalendarTime{};
 
   return CalendarTime{.year            = static_cast<int16_t>(local.tm_year + 1900),
                       .month           = static_cast<uint8_t>(local.tm_mon + 1),
@@ -94,6 +94,10 @@ CalendarTime SystemClock::now() noexcept {
                       .second          = static_cast<uint8_t>(local.tm_sec),
                       .millisecond     = static_cast<uint16_t>(realtime.tv_nsec / 1'000'000),
                       .tzOffsetMinutes = static_cast<int16_t>(localUtcOffsetMinutes(local, utc))};
+}
+
+bool SystemClock::hasRTC() noexcept {
+  return true;
 }
 
 Timestamp Timestamp::now() noexcept {

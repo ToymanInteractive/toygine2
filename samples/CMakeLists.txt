@@ -18,4 +18,4 @@
 # DEALINGS IN THE SOFTWARE.
 #-----------------------------------------------------------------------------------------------------------------------
 
-add_subdirectory(console)
+add_subdirectory(terminal_app)

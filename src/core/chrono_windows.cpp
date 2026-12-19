@@ -73,12 +73,17 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
 }
 
 CalendarTime SystemClock::now() noexcept {
-  SYSTEMTIME local{};
-  GetLocalTime(&local);
+  SYSTEMTIME utc{};
+  GetSystemTime(&utc);
 
   TIME_ZONE_INFORMATION timeZone{};
   const DWORD           zoneId = GetTimeZoneInformation(&timeZone);
-  assert_message(zoneId != TIME_ZONE_ID_INVALID, "SystemClock::now: GetTimeZoneInformation failed");
+  if (zoneId == TIME_ZONE_ID_INVALID)
+    return CalendarTime{};
+
+  SYSTEMTIME local{};
+  if (!SystemTimeToTzSpecificLocalTime(&timeZone, &utc, &local))
+    return CalendarTime{};
 
   int32_t offsetMinutes = -timeZone.Bias;
   if (zoneId == TIME_ZONE_ID_DAYLIGHT)
@@ -95,6 +100,10 @@ CalendarTime SystemClock::now() noexcept {
                       .second          = static_cast<uint8_t>(local.wSecond),
                       .millisecond     = static_cast<uint16_t>(local.wMilliseconds),
                       .tzOffsetMinutes = static_cast<int16_t>(offsetMinutes)};
+}
+
+bool SystemClock::hasRTC() noexcept {
+  return true;
 }
 
 Timestamp Timestamp::now() noexcept {

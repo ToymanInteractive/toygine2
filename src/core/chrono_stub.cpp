@@ -41,7 +41,11 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
 }
 
 CalendarTime SystemClock::now() noexcept {
-  return CalendarTime::fromUptime(Duration<int64_t, std::milli>{Timestamp::now().milliseconds()});
+  return CalendarTime{};
+}
+
+bool SystemClock::hasRTC() noexcept {
+  return false;
 }
 
 Timestamp Timestamp::now() noexcept {

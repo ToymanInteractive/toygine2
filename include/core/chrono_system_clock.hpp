@@ -38,15 +38,18 @@ namespace toy::chrono {
   \class SystemClock
   \brief Wall clock returning the local date and time as broken-down fields.
 
-  Reads the platform's real-time source where one exists and synthesizes a value from the process uptime elsewhere.
-  Every target returns a usable \ref toy::chrono::CalendarTime; no reading is a sentinel. Adjustments of the system
-  time move the readings, so spans measured across them belong to \ref toy::chrono::SteadyClock.
+  Reads the platform's real-time source where one exists and returns an all-zero model on targets without one or when an
+  available source supplies unusable data. An all-zero \ref toy::chrono::CalendarTime is the sentinel for "no reading":
+  either no real-time source is available, or the reading could not be used. \ref hasRTC() reports source availability;
+  it does not promise that the next reading is valid. Every target returns a \ref toy::chrono::CalendarTime, and the
+  all-zero model is its only sentinel. Adjustments of the system time move the readings, so spans measured across them
+  belong to \ref toy::chrono::SteadyClock.
 
   \section system_clock_features Key Features
 
   * **Local reading**: fields carry local time and the offset from UTC, ready for display.
-  * **Always usable**: targets without an RTC return the value toy::chrono::CalendarTime::fromUptime() synthesizes
-    instead of an invalid marker.
+  * **Always usable**: targets without an RTC return an all-zero \ref toy::chrono::CalendarTime instead of an
+    invalid marker.
   * **Stateless**: the single method is static; the class is never instantiated.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
@@ -65,7 +68,7 @@ namespace toy::chrono {
 
   \section system_clock_safety Safety Guarantees
 
-  * **Contracts**: none; the platform startup order covers the synthesis (see toy::chrono::initialize()).
+  * **Contracts**: none; the platform startup order covers the fallback (see toy::chrono::initialize()).
   * **Thread safety**: every call reads the platform time source independently.
   * **Determinism**: readings differ between runs and targets; never feed them into simulation state.
   * **Memory safety**: nothing allocates.
@@ -82,14 +85,29 @@ public:
   /*!
     \brief Reads the local wall-clock time.
 
-    \return Local date and time with the offset from UTC; on targets without an RTC, the value
-            toy::chrono::CalendarTime::fromUptime() synthesizes from the uptime.
+    \return Local date and time with the offset from UTC. An all-zero model is the sentinel for a target without a
+    real-time source, or for an available source that supplied unusable data.
 
     \note Allocates nothing; the platform time calls never block on I/O.
 
     \sa \ref toy::chrono::CalendarTime
   */
   [[nodiscard]] static CalendarTime now() noexcept;
+
+  /*!
+    \brief Reports whether the platform clock reads a real-time source.
+
+    \return \c true when the platform has a real-time source available, probed at runtime or fixed for the build; \c
+    false when it has none. A \c true result does not promise a valid reading: the source may supply unusable data, and
+            \ref now() then returns the all-zero sentinel. A bare \c false means no real-time source is available, so
+    \ref now() returns the all-zero sentinel.
+
+    \note The answer can change only where the platform probes for hardware at runtime; on the other targets it
+          is fixed for the build.
+
+    \sa now()
+  */
+  [[nodiscard]] static bool hasRTC() noexcept;
 };
 
 } // namespace toy::chrono

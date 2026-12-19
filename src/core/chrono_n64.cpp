@@ -22,8 +22,8 @@
   \brief  Definitions for the \ref toy::chrono clocks over the COP0 tick counter and an optional hardware RTC.
 
   The steady counter is get_ticks(), libdragon's 64-bit extension of the 32-bit COP0 count register, ticking at half
-  the CPU clock. The system clock reads the hardware RTC when initialize() detects one; where none exists it
-  synthesizes the calendar from uptime.
+  the CPU clock. The system clock reads the hardware RTC when initialize() detects one; where none exists it returns
+  an all-zero model.
 
   \note now() and Timestamp::now() assert until initialize() runs; nowTicks() and frequency() do not.
 */
@@ -49,7 +49,7 @@ bool initialized = false;
 enum class RtcProbe : uint8_t {
   NotProbed,   ///< initialize() has not probed the hardware RTC yet.
   Available,   ///< The probe found a usable hardware RTC.
-  Unavailable, ///< The probe found no hardware RTC; the system clock synthesizes.
+  Unavailable, ///< The probe found no hardware RTC; the system clock returns an all-zero model.
 };
 
 /// State of the one-shot RTC probe; initialize() advances it once
@@ -107,7 +107,11 @@ CalendarTime SystemClock::now() noexcept {
                           .tzOffsetMinutes = 0};
   }
 
-  return CalendarTime::fromUptime(Duration<int64_t, std::milli>{Timestamp::now().milliseconds()});
+  return CalendarTime{};
+}
+
+bool SystemClock::hasRTC() noexcept {
+  return rtcProbeState == RtcProbe::Available;
 }
 
 Timestamp Timestamp::now() noexcept {
