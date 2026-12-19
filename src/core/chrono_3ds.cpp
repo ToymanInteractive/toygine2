@@ -36,8 +36,8 @@ namespace toy::chrono {
 
 namespace {
 
-/// Tick count the Timestamp origin starts at, set by initialize()
-SteadyClock::rep timestampOrigin = 0;
+/// Tick count the TimeStamp origin starts at, set by initialize()
+SteadyClock::rep timeStampOrigin = 0;
 
 /// Set by initialize(); gates the reading-side asserts
 bool initialized = false;
@@ -110,8 +110,8 @@ constexpr uint64_t millisecondsAtYear2100 = 6'311'433'600'000;
 } // namespace
 
 void initialize() noexcept {
-  // The backend owns no timer and no interrupt, so a repeated call only moves the Timestamp origin.
-  timestampOrigin = SteadyClock::nowTicks();
+  // The backend owns no timer and no interrupt, so a repeated call only moves the TimeStamp origin.
+  timeStampOrigin = SteadyClock::nowTicks();
   initialized     = true;
 }
 
@@ -143,10 +143,10 @@ bool SystemClock::hasRTC() noexcept {
   return true;
 }
 
-Timestamp Timestamp::now() noexcept {
-  assert_message(initialized, "Timestamp::now: initialize() has not run");
+TimeStamp TimeStamp::now() noexcept {
+  assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta = SteadyClock::nowTicks() - timestampOrigin;
+  const auto delta = SteadyClock::nowTicks() - timeStampOrigin;
 
   const int64_t milliseconds = delta / steadyClockPeriodDenominator * 1000
                                + delta % steadyClockPeriodDenominator * 1000 / steadyClockPeriodDenominator;

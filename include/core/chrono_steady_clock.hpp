@@ -22,7 +22,7 @@
   \brief  Monotonic tick counter of the active platform.
 
   Defines \ref toy::chrono::SteadyClock, the highest-resolution steady counter the platform offers, and
-  toy::chrono::initialize(), which fixes the origin \ref toy::chrono::Timestamp counts from.
+  toy::chrono::initialize(), which fixes the origin \ref toy::chrono::TimeStamp counts from.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -45,13 +45,13 @@ namespace toy::chrono {
 inline constexpr int64_t steadyClockPeriodDenominator = platform::detail::steadyClockPeriodDenominator;
 
 /*!
-  \brief Prepares the clock backend and fixes the origin toy::chrono::Timestamp::now() counts from.
+  \brief Prepares the clock backend and fixes the origin toy::chrono::TimeStamp::now() counts from.
 
   The engine calls it once at startup, before the application body runs; a program with its own entry point calls it
   there instead, after the platform's interrupt path is ready where the backend needs one: a dispatcher, an interrupt
   source, and the mask.
 
-  \post toy::chrono::Timestamp::now() counts from this call.
+  \post toy::chrono::TimeStamp::now() counts from this call.
 
   \note Calling it again restarts the timestamp origin and breaks the ordering of stamps taken across the call.
 */

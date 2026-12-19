@@ -155,7 +155,7 @@ set(HDR_CORE_LIST
     include/core/chrono_steady_clock.hpp
     include/core/chrono_stopwatch.hpp
     include/core/chrono_system_clock.hpp
-    include/core/chrono_timestamp.hpp
+    include/core/chrono_time_stamp.hpp
     include/core/detail/fixed_string_storage.hpp
     include/core/detail/format_arg.hpp
     include/core/detail/format_arg_type.hpp
@@ -183,7 +183,7 @@ set(INL_CORE_LIST
     include/core/bitwise_enum.inl
     include/core/chrono_calendar_time.inl
     include/core/chrono_stopwatch.inl
-    include/core/chrono_timestamp.inl
+    include/core/chrono_time_stamp.inl
     include/core/detail/fixed_string_storage.inl
     include/core/detail/format_arg.inl
     include/core/detail/format_context.inl

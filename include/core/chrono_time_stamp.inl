@@ -18,23 +18,23 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   chrono_timestamp.inl
-  \brief  Inline implementations for \ref toy::chrono::Timestamp accessors and construction.
+  \file   chrono_time_stamp.inl
+  \brief  Inline implementations for \ref toy::chrono::TimeStamp accessors and construction.
 
   \note Included by core.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_CORE_CHRONO_TIMESTAMP_INL_
-#define INCLUDE_CORE_CHRONO_TIMESTAMP_INL_
+#ifndef INCLUDE_CORE_CHRONO_TIME_STAMP_INL_
+#define INCLUDE_CORE_CHRONO_TIME_STAMP_INL_
 
 namespace toy::chrono {
 
-constexpr int64_t Timestamp::milliseconds() const noexcept {
+constexpr int64_t TimeStamp::milliseconds() const noexcept {
   return _milliseconds;
 }
 
-constexpr Timestamp Timestamp::fromMilliseconds(const int64_t milliseconds) noexcept {
-  Timestamp stamp{};
+constexpr TimeStamp TimeStamp::fromMilliseconds(const int64_t milliseconds) noexcept {
+  TimeStamp stamp{};
 
   stamp._milliseconds = milliseconds;
 
@@ -43,4 +43,4 @@ constexpr Timestamp Timestamp::fromMilliseconds(const int64_t milliseconds) noex
 
 } // namespace toy::chrono
 
-#endif // INCLUDE_CORE_CHRONO_TIMESTAMP_INL_
+#endif // INCLUDE_CORE_CHRONO_TIME_STAMP_INL_

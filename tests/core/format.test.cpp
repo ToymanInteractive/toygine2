@@ -233,11 +233,11 @@ TEST_CASE("format/calendar_time_arguments") {
 
 // A default-constructed stamp is zero elapsed time and formats through the public entry points.
 TEST_CASE("format/timestamp_argument") {
-  CHECK(format<16>("[{}]", chrono::Timestamp{}) == "[00.000]");
-  CHECK(vformat<16>(StringView{"{}"}, chrono::Timestamp{}) == "00.000");
+  CHECK(format<16>("[{}]", chrono::TimeStamp{}) == "[00.000]");
+  CHECK(vformat<16>(StringView{"{}"}, chrono::TimeStamp{}) == "00.000");
 
-  static_assert(format<16>("{}", chrono::Timestamp{}) == "00.000", "constexpr format renders a stamp");
-  static_assert(vformat<16>(StringView{"{}"}, chrono::Timestamp{}) == "00.000", "constexpr vformat renders a stamp");
+  static_assert(format<16>("{}", chrono::TimeStamp{}) == "00.000", "constexpr format renders a stamp");
+  static_assert(vformat<16>(StringView{"{}"}, chrono::TimeStamp{}) == "00.000", "constexpr vformat renders a stamp");
 }
 
 // Both chrono types keep their own rendering when one pattern names them by auto and positional placeholders.
@@ -251,13 +251,13 @@ TEST_CASE("format/mixed_chrono_arguments") {
                                           .millisecond     = 123,
                                           .tzOffsetMinutes = 180};
 
-  CHECK(format<128>("{} at {}", calendar, chrono::Timestamp{}) == "2026-12-04T13:45:07.123+03:00 at 00.000");
-  CHECK(vformat<128>(StringView{"{0} at {1}"}, calendar, chrono::Timestamp{})
+  CHECK(format<128>("{} at {}", calendar, chrono::TimeStamp{}) == "2026-12-04T13:45:07.123+03:00 at 00.000");
+  CHECK(vformat<128>(StringView{"{0} at {1}"}, calendar, chrono::TimeStamp{})
         == "2026-12-04T13:45:07.123+03:00 at 00.000");
-  CHECK(vformat<128>(StringView{"{1} at {0}"}, calendar, chrono::Timestamp{})
+  CHECK(vformat<128>(StringView{"{1} at {0}"}, calendar, chrono::TimeStamp{})
         == "00.000 at 2026-12-04T13:45:07.123+03:00");
 
-  static_assert(format<128>("{} at {}", calendar, chrono::Timestamp{}) == "2026-12-04T13:45:07.123+03:00 at 00.000",
+  static_assert(format<128>("{} at {}", calendar, chrono::TimeStamp{}) == "2026-12-04T13:45:07.123+03:00 at 00.000",
                 "auto placeholders render both chrono types");
 }
 

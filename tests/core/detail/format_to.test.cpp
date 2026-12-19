@@ -115,9 +115,9 @@ FixedString<64> pointerText(uintptr_t address) noexcept {
   return text;
 }
 
-// Builds the argument a Timestamp packs to, so a case can name a nonzero count the public type keeps private.
+// Builds the argument a TimeStamp packs to, so a case can name a nonzero count the public type keeps private.
 constexpr detail::FormatArg stampArg(int64_t milliseconds) noexcept {
-  return detail::FormatArg{.int64 = milliseconds, .type = detail::FormatArgType::timestampValue};
+  return detail::FormatArg{.int64 = milliseconds, .type = detail::FormatArgType::timeStampValue};
 }
 
 // A custom-formattable test type; ADL finds its formatter in this unnamed namespace.

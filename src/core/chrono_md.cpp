@@ -22,7 +22,7 @@
   \brief  Definitions for the \ref toy::chrono clocks over the V-Int frame counter.
 
   \note The first initialize() resets the frame counter but does not enable the VDP vertical interrupt, so the clock
-        does not advance until a V-Int fires. now() and Timestamp::now() assert until initialize() runs, while
+        does not advance until a V-Int fires. now() and TimeStamp::now() assert until initialize() runs, while
         nowTicks() and frequency() do not.
 
   \note The 32-bit frame counter wraps after ~2.27 years of continuous uptime on NTSC, 2.73 on PAL; differences
@@ -44,8 +44,8 @@ bool isNtsc = true;
 /// Set by initialize(); gates the reading-side asserts
 bool initialized = false;
 
-/// Raw frame count the Timestamp origin counts from, taken by initialize()
-SteadyClock::rep timestampOrigin = 0;
+/// Raw frame count the TimeStamp origin counts from, taken by initialize()
+SteadyClock::rep timeStampOrigin = 0;
 
 /// Highest interrupt mask that still lets the level-6 V-Int through
 constexpr unsigned int interruptMaskMax = 5;
@@ -75,14 +75,14 @@ void initialize() noexcept {
 
   if (initialized) {
     // The counter keeps running: a re-initialization only re-fixes the timestamp origin.
-    timestampOrigin = SteadyClock::nowTicks();
+    timeStampOrigin = SteadyClock::nowTicks();
     return;
   }
 
   ClownMDSDK::MainCPU::M68k::DisableInterruptsTemporarily([]() noexcept {
     // A V-Int held off here lands after the restore as frame 0 or 1, so no carry can be pending.
     frameCount      = 0;
-    timestampOrigin = 0;
+    timeStampOrigin = 0;
     isNtsc          = !ClownMDSDK::MainCPU::Unsafe::IsPAL();
     initialized     = true;
   });
@@ -118,10 +118,10 @@ bool SystemClock::hasRTC() noexcept {
   return false;
 }
 
-Timestamp Timestamp::now() noexcept {
-  assert_message(initialized, "Timestamp::now: initialize() has not run");
+TimeStamp TimeStamp::now() noexcept {
+  assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta           = SteadyClock::nowTicks() - timestampOrigin;
+  const auto delta           = SteadyClock::nowTicks() - timeStampOrigin;
   const auto framesPerSecond = SteadyClock::frequency();
 
   const int64_t milliseconds = delta / framesPerSecond * 1000 + delta % framesPerSecond * 1000 / framesPerSecond;

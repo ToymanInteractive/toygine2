@@ -30,7 +30,7 @@ namespace toy::chrono {
 
 namespace {
 
-/// Counter reading taken by initialize(), the origin Timestamp counts from
+/// Counter reading taken by initialize(), the origin TimeStamp counts from
 int64_t startTicks = 0;
 
 /*!
@@ -100,7 +100,7 @@ bool SystemClock::hasRTC() noexcept {
   return true;
 }
 
-Timestamp Timestamp::now() noexcept {
+TimeStamp TimeStamp::now() noexcept {
   const auto elapsed = duration_cast<Duration<int64_t, std::milli>>(SteadyClock::duration{SteadyClock::nowTicks()
                                                                                           - startTicks});
 

@@ -38,8 +38,8 @@ namespace {
 /// Wrap count of the Timer 3 cascade, incremented by its overflow interrupt handler
 volatile uint32_t overflowCount = 0;
 
-/// Raw cascade reading the Timestamp origin counts from, taken by initialize()
-SteadyClock::rep timestampOrigin = 0;
+/// Raw cascade reading the TimeStamp origin counts from, taken by initialize()
+SteadyClock::rep timeStampOrigin = 0;
 
 /// Prescaler bits of a timer control word; this backend always runs prescaler 1, so they must read zero
 constexpr uint16_t timerPrescalerMask = 0x0003;
@@ -137,7 +137,7 @@ void initialize() noexcept {
   if ((REG_TM2CNT_H & timerControlMask) == TIMER_START
       && (REG_TM3CNT_H & timerControlMask) == (TIMER_COUNT | TIMER_IRQ | TIMER_START)) {
     // The running cascade is this backend's: preserve the steady counter and re-fix the timestamp origin only.
-    timestampOrigin = SteadyClock::nowTicks();
+    timeStampOrigin = SteadyClock::nowTicks();
     ::irqSet(IRQ_TIMER3, &onTimer3Overflow);
     ::irqEnable(IRQ_TIMER3);
 
@@ -154,7 +154,7 @@ void initialize() noexcept {
   // A wrap left pending by the previous epoch must not extend the fresh one.
   REG_IF          = IRQ_TIMER3;
   overflowCount   = 0;
-  timestampOrigin = 0;
+  timeStampOrigin = 0;
 
   ::irqSet(IRQ_TIMER3, &onTimer3Overflow);
 
@@ -235,10 +235,10 @@ bool SystemClock::hasRTC() noexcept {
   return rtcProbeState == RtcProbe::Available;
 }
 
-Timestamp Timestamp::now() noexcept {
-  assert_message(REG_TM2CNT_H & TIMER_START, "Timestamp::now: initialize() has not run");
+TimeStamp TimeStamp::now() noexcept {
+  assert_message(REG_TM2CNT_H & TIMER_START, "TimeStamp::now: initialize() has not run");
 
-  const auto delta = SteadyClock::nowTicks() - timestampOrigin;
+  const auto delta = SteadyClock::nowTicks() - timeStampOrigin;
 
   const int64_t milliseconds = delta / steadyClockPeriodDenominator * 1000
                                + delta % steadyClockPeriodDenominator * 1000 / steadyClockPeriodDenominator;

@@ -31,7 +31,7 @@ namespace {
 /// QueryPerformanceCounter ticks per second, cached by initialize()
 int64_t cachedFrequency = 0;
 
-/// Counter reading taken by initialize(), the origin Timestamp counts from
+/// Counter reading taken by initialize(), the origin TimeStamp counts from
 int64_t startTicks = 0;
 
 } // namespace
@@ -106,8 +106,8 @@ bool SystemClock::hasRTC() noexcept {
   return true;
 }
 
-Timestamp Timestamp::now() noexcept {
-  assert_message(cachedFrequency > 0, "Timestamp::now: initialize() has not run");
+TimeStamp TimeStamp::now() noexcept {
+  assert_message(cachedFrequency > 0, "TimeStamp::now: initialize() has not run");
 
   const SteadyClock::rep delta = SteadyClock::nowTicks() - startTicks;
 

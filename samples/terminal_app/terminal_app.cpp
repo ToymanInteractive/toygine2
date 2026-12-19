@@ -22,7 +22,7 @@
   \brief  Terminal sample: hello world and a chrono demo.
 
   Prints the greeting and version, reads toy::chrono::SystemClock, toy::chrono::SteadyClock, and
-  toy::chrono::Timestamp, then renders dynamic lines through toy::format(). IMPLEMENT_TERMINAL_APP supplies the entry
+  toy::chrono::TimeStamp, then renders dynamic lines through toy::format(). IMPLEMENT_TERMINAL_APP supplies the entry
   point on every target.
 */
 
@@ -71,7 +71,7 @@ bool TerminalApp::runInternal() noexcept {
 
   const auto calendar = toy::chrono::SystemClock::now();
   writeOutputLine(toy::format<128>("System clock: {} dow: {}", calendar, calendar.dayOfWeek));
-  writeOutputLine(toy::format<64>("Timestamp: {}", toy::chrono::Timestamp::now()));
+  writeOutputLine(toy::format<64>("TimeStamp: {}", toy::chrono::TimeStamp::now()));
 
   writeOutputLine(toy::format<64>("Steady clock frequency: {} Hz", toy::chrono::SteadyClock::frequency()));
   writeOutputLine(toy::format<64>("Steady clock ticks: {}", toy::chrono::SteadyClock::nowTicks()));

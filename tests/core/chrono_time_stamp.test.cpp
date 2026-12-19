@@ -18,8 +18,8 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   chrono_timestamp.test.cpp
-  \brief  Unit tests for \ref toy::chrono::Timestamp.
+  \file   chrono_time_stamp.test.cpp
+  \brief  Unit tests for \ref toy::chrono::TimeStamp.
 */
 
 #include "core.hpp"
@@ -28,15 +28,15 @@
 namespace toy::chrono {
 
 TEST_CASE("chrono/timestamp/value_semantics") {
-  static_assert(std::is_trivially_copyable_v<Timestamp>, "the timestamp must copy as bytes");
-  static_assert(std::is_trivially_destructible_v<Timestamp>, "leaving scope must run no destructor");
-  static_assert(sizeof(Timestamp) == 8, "the millisecond count is the only state");
-  static_assert(Timestamp{}.milliseconds() == 0, "a default stamp counts from the startup zero");
+  static_assert(std::is_trivially_copyable_v<TimeStamp>, "the timestamp must copy as bytes");
+  static_assert(std::is_trivially_destructible_v<TimeStamp>, "leaving scope must run no destructor");
+  static_assert(sizeof(TimeStamp) == 8, "the millisecond count is the only state");
+  static_assert(TimeStamp{}.milliseconds() == 0, "a default stamp counts from the startup zero");
 }
 
 TEST_CASE("chrono/timestamp/ordering") {
-  constexpr Timestamp zero{};
-  constexpr Timestamp same{};
+  constexpr TimeStamp zero{};
+  constexpr TimeStamp same{};
 
   CHECK(zero == same);
   CHECK(!(zero < same));
