@@ -20,6 +20,8 @@
 /*!
   \file   format_fixed_sink.inl
   \brief  Inline implementations for the write() and put() methods of \ref toy::detail::FormatFixedSink.
+
+  \note Included by format_fixed_sink.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_FORMAT_FIXED_SINK_INL_

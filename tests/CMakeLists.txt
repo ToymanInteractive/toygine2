@@ -70,14 +70,8 @@ if (TOYGINE_TESTS_RUNNER STREQUAL "doctest")
   include(doctest)
 endif ()
 
-# Sega MD has no plain executable: the cartridge linker script and its startup stub are what give the binary an entry.
-if (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
-  add_cartridge_executable(${TOYGINE_LIBRARY_NAME}-units
-      ${TOYGINE_TESTS_ENTRY_SRC} ${TOYGINE_MODULE_TESTS_SRC})
-else ()
-  add_executable(${TOYGINE_LIBRARY_NAME}-units
-      ${TOYGINE_TESTS_ENTRY_SRC} ${TOYGINE_MODULE_TESTS_SRC})
-endif ()
+add_executable(${TOYGINE_LIBRARY_NAME}-units
+    ${TOYGINE_TESTS_ENTRY_SRC} ${TOYGINE_MODULE_TESTS_SRC})
 
 target_include_directories(${TOYGINE_LIBRARY_NAME}-units PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/runner)
 target_link_libraries(${TOYGINE_LIBRARY_NAME}-units PRIVATE ${TOYGINE_LIBRARY_NAME} toygine::compile::warnings)

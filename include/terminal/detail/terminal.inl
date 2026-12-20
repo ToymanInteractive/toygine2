@@ -20,6 +20,8 @@
 /*!
   \file   terminal.inl
   \brief  Inline implementations for \ref toy::terminal::Terminal initialize, write, and the cursor helpers.
+
+  \note Included by terminal.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_TERMINAL_DETAIL_TERMINAL_INL_

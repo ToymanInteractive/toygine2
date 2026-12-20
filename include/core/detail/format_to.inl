@@ -20,6 +20,8 @@
 /*!
   \file   format_to.inl
   \brief  Inline implementations for toy::detail::formatTo() and its formatters.
+
+  \note Included by format_to.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_FORMAT_TO_INL_
@@ -285,7 +287,7 @@ template <typename SinkT>
       return formatDoubleTo(sink, arg.doubleValue);
     case FormatArgType::calendarTimeValue:
       return formatCalendarTimeTo(sink, arg.calendarTime);
-    case FormatArgType::timestampValue:
+    case FormatArgType::timeStampValue:
       return formatTimestampTo(sink, arg.int64);
     case FormatArgType::customValue:
       return formatCustomArgTo(sink, arg);

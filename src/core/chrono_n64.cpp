@@ -25,7 +25,7 @@
   the CPU clock. The system clock reads the hardware RTC when initialize() detects one; where none exists it returns
   an all-zero model.
 
-  \note now() and Timestamp::now() assert until initialize() runs; nowTicks() and frequency() do not.
+  \note now() and TimeStamp::now() assert until initialize() runs; nowTicks() and frequency() do not.
 */
 
 #include <ctime>
@@ -34,13 +34,15 @@
 #include <rtc.h>
 
 #include "core.hpp"
+#include "core/detail/calendar_time_from_tm.hpp"
+#include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
 
 namespace {
 
-/// Raw tick count the Timestamp origin counts from, taken by initialize()
-SteadyClock::rep timestampOrigin = 0;
+/// Raw tick count the TimeStamp origin counts from, taken by initialize()
+SteadyClock::rep timeStampOrigin = 0;
 
 /// Set by initialize(); gates the reading-side asserts
 bool initialized = false;
@@ -62,7 +64,7 @@ void initialize() noexcept {
     rtcProbeState = ::rtc_init() ? RtcProbe::Available : RtcProbe::Unavailable;
 
   // The counter runs free, so a repeated call only re-fixes the timestamp origin.
-  timestampOrigin = SteadyClock::nowTicks();
+  timeStampOrigin = SteadyClock::nowTicks();
   initialized     = true;
 }
 
@@ -75,11 +77,7 @@ SteadyClock::time_point SteadyClock::now() noexcept {
   if (ticksPerSecond == steadyClockPeriodDenominator)
     return time_point{duration{ticks}};
 
-  // Scale into period units in two terms so neither product exceeds 64 bits
-  const auto periodTicks = ticks / ticksPerSecond * steadyClockPeriodDenominator
-                           + ticks % ticksPerSecond * steadyClockPeriodDenominator / ticksPerSecond;
-
-  return time_point{duration{periodTicks}};
+  return time_point{duration{toy::detail::mulDiv(ticks, steadyClockPeriodDenominator, ticksPerSecond)}};
 }
 
 SteadyClock::rep SteadyClock::nowTicks() noexcept {
@@ -96,15 +94,7 @@ CalendarTime SystemClock::now() noexcept {
     const std::tm *   utc     = std::gmtime(&seconds);
 
     if (utc != nullptr)
-      return CalendarTime{.year            = static_cast<int16_t>(utc->tm_year + 1900),
-                          .month           = static_cast<uint8_t>(utc->tm_mon + 1),
-                          .day             = static_cast<uint8_t>(utc->tm_mday),
-                          .dayOfWeek       = static_cast<uint8_t>(utc->tm_wday),
-                          .hour            = static_cast<uint8_t>(utc->tm_hour),
-                          .minute          = static_cast<uint8_t>(utc->tm_min),
-                          .second          = static_cast<uint8_t>(utc->tm_sec),
-                          .millisecond     = 0,
-                          .tzOffsetMinutes = 0};
+      return toy::detail::calendarTimeFromTm(*utc);
   }
 
   return CalendarTime{};
@@ -114,15 +104,11 @@ bool SystemClock::hasRTC() noexcept {
   return rtcProbeState == RtcProbe::Available;
 }
 
-Timestamp Timestamp::now() noexcept {
-  assert_message(initialized, "Timestamp::now: initialize() has not run");
+TimeStamp TimeStamp::now() noexcept {
+  assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta          = SteadyClock::nowTicks() - timestampOrigin;
-  const auto ticksPerSecond = SteadyClock::frequency();
-
-  const int64_t milliseconds = delta / ticksPerSecond * 1000 + delta % ticksPerSecond * 1000 / ticksPerSecond;
-
-  return fromMilliseconds(milliseconds);
+  return fromMilliseconds(toy::detail::mulDiv(SteadyClock::nowTicks() - timeStampOrigin, 1000,
+                                              SteadyClock::frequency()));
 }
 
 } // namespace toy::chrono

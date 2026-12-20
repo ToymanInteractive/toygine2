@@ -31,7 +31,7 @@
 #define INCLUDE_CORE_DETAIL_FORMAT_ARG_HPP_
 
 #include "core/chrono_calendar_time.hpp"
-#include "core/chrono_timestamp.hpp"
+#include "core/chrono_time_stamp.hpp"
 #include "core/format_custom.hpp"
 #include "core/string_view.hpp"
 #include "format_arg_type.hpp"
@@ -297,9 +297,9 @@ constexpr FormatArg packArg(const chrono::CalendarTime & value) noexcept;
 
   \param value Stamp to pack.
 
-  \return The argument tagged \ref toy::detail::FormatArgType::timestampValue.
+  \return The argument tagged \ref toy::detail::FormatArgType::timeStampValue.
 */
-constexpr FormatArg packArg(const chrono::Timestamp & value) noexcept;
+constexpr FormatArg packArg(const chrono::TimeStamp & value) noexcept;
 
 /*!
   \brief Packs a C string to the string slot.

@@ -18,22 +18,22 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   chrono_timestamp.hpp
+  \file   chrono_time_stamp.hpp
   \brief  Monotonic millisecond stamp for ordering events within a process.
 
-  Defines \ref toy::chrono::Timestamp, the strong type the logging backend stamps each record with. The count starts
+  Defines \ref toy::chrono::TimeStamp, the strong type the logging backend stamps each record with. The count starts
   at toy::chrono::initialize() and carries no calendar meaning.
 
   \note Included by core.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_CORE_CHRONO_TIMESTAMP_HPP_
-#define INCLUDE_CORE_CHRONO_TIMESTAMP_HPP_
+#ifndef INCLUDE_CORE_CHRONO_TIME_STAMP_HPP_
+#define INCLUDE_CORE_CHRONO_TIME_STAMP_HPP_
 
 namespace toy::chrono {
 
 /*!
-  \class Timestamp
+  \class TimeStamp
   \brief Milliseconds elapsed since toy::chrono::initialize(), as an ordered value.
 
   now() reads \ref toy::chrono::SteadyClock against the start ticks recorded at initialization, so stamps never step
@@ -41,7 +41,7 @@ namespace toy::chrono {
   \ref toy::chrono::CalendarTime. toy::format() renders the elapsed time as \c HH:MM:SS.mmm, \c MM:SS.mmm, or
   \c SS.mmm.
 
-  \section timestamp_features Key Features
+  \section time_stamp_features Key Features
 
   * **Monotonic ordering**: stamps taken later in one process compare greater or equal, on every target.
   * **Strong type**: a bare millisecond number does not pass where a stamp is required.
@@ -54,8 +54,8 @@ namespace toy::chrono {
   \code
   #include "core.hpp"
 
-  const toy::chrono::Timestamp earlier = toy::chrono::Timestamp::now();
-  const toy::chrono::Timestamp later   = toy::chrono::Timestamp::now();
+  const toy::chrono::TimeStamp earlier = toy::chrono::TimeStamp::now();
+  const toy::chrono::TimeStamp later   = toy::chrono::TimeStamp::now();
   const bool ordered = earlier <= later;
   \endcode
 
@@ -81,7 +81,7 @@ namespace toy::chrono {
   \sa \ref toy::chrono::CalendarTime
   \sa toy::format()
 */
-class Timestamp {
+class TimeStamp {
 public:
   /*!
     \brief Stamps the current moment.
@@ -94,7 +94,7 @@ public:
 
     \sa milliseconds()
   */
-  [[nodiscard]] static Timestamp now() noexcept;
+  [[nodiscard]] static TimeStamp now() noexcept;
 
   /*!
     \brief Reports the stored millisecond count.
@@ -116,8 +116,8 @@ public:
 
     \note Works in a constant expression.
   */
-  [[nodiscard]] friend constexpr strong_ordering operator<=>(const Timestamp & lhs,
-                                                             const Timestamp & rhs) noexcept = default;
+  [[nodiscard]] friend constexpr strong_ordering operator<=>(const TimeStamp & lhs,
+                                                             const TimeStamp & rhs) noexcept = default;
 
 private:
   /*!
@@ -127,7 +127,7 @@ private:
 
     \return Stamp carrying \a milliseconds.
   */
-  [[nodiscard]] static constexpr Timestamp fromMilliseconds(int64_t milliseconds) noexcept;
+  [[nodiscard]] static constexpr TimeStamp fromMilliseconds(int64_t milliseconds) noexcept;
 
   /// Milliseconds since toy::chrono::initialize(), zero at the start
   int64_t _milliseconds{0};
@@ -135,4 +135,4 @@ private:
 
 } // namespace toy::chrono
 
-#endif // INCLUDE_CORE_CHRONO_TIMESTAMP_HPP_
+#endif // INCLUDE_CORE_CHRONO_TIME_STAMP_HPP_

@@ -26,13 +26,15 @@
 #include <time.h>
 
 #include "core.hpp"
+#include "core/detail/calendar_time_from_tm.hpp"
+#include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
 
 namespace {
 
-/// Raw tick count the Timestamp origin counts from, taken by initialize()
-SteadyClock::rep timestampOrigin = 0;
+/// Raw tick count the TimeStamp origin counts from, taken by initialize()
+SteadyClock::rep timeStampOrigin = 0;
 
 /// Set by initialize(); gates the reading-side asserts
 bool initialized = false;
@@ -43,7 +45,7 @@ bool initialized = false;
 void initialize() noexcept {
   ::tickInit();
 
-  timestampOrigin = SteadyClock::nowTicks();
+  timeStampOrigin = SteadyClock::nowTicks();
   initialized     = true;
 }
 
@@ -65,17 +67,8 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
 CalendarTime SystemClock::now() noexcept {
   const auto seconds = ::time(nullptr);
 
-  if (tm calendar{}; seconds > 0 && ::gmtime_r(&seconds, &calendar) != nullptr) {
-    return CalendarTime{.year            = static_cast<int16_t>(calendar.tm_year + 1900),
-                        .month           = static_cast<uint8_t>(calendar.tm_mon + 1),
-                        .day             = static_cast<uint8_t>(calendar.tm_mday),
-                        .dayOfWeek       = static_cast<uint8_t>(calendar.tm_wday),
-                        .hour            = static_cast<uint8_t>(calendar.tm_hour),
-                        .minute          = static_cast<uint8_t>(calendar.tm_min),
-                        .second          = static_cast<uint8_t>(calendar.tm_sec),
-                        .millisecond     = 0,
-                        .tzOffsetMinutes = 0};
-  }
+  if (tm calendar{}; seconds > 0 && ::gmtime_r(&seconds, &calendar) != nullptr)
+    return toy::detail::calendarTimeFromTm(calendar);
 
   return CalendarTime{};
 }
@@ -84,15 +77,11 @@ bool SystemClock::hasRTC() noexcept {
   return true;
 }
 
-Timestamp Timestamp::now() noexcept {
-  assert_message(initialized, "Timestamp::now: initialize() has not run");
+TimeStamp TimeStamp::now() noexcept {
+  assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta = SteadyClock::nowTicks() - timestampOrigin;
-
-  const int64_t milliseconds = delta / steadyClockPeriodDenominator * 1000
-                               + delta % steadyClockPeriodDenominator * 1000 / steadyClockPeriodDenominator;
-
-  return fromMilliseconds(milliseconds);
+  return fromMilliseconds(toy::detail::mulDiv(SteadyClock::nowTicks() - timeStampOrigin, 1000,
+                                              steadyClockPeriodDenominator));
 }
 
 } // namespace toy::chrono

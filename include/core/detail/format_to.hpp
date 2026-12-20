@@ -183,7 +183,7 @@ template <typename SinkT>
   \tparam SinkT Sink type the helper writes through.
 
   \param sink         Sink the elapsed time goes to.
-  \param milliseconds Milliseconds elapsed, from toy::chrono::Timestamp::milliseconds().
+  \param milliseconds Milliseconds elapsed, from toy::chrono::TimeStamp::milliseconds().
 
   \return Count of bytes handed to \a sink.
 
@@ -191,7 +191,7 @@ template <typename SinkT>
        count converted to \c uint64_t.
 */
 template <typename SinkT>
-[[nodiscard]] constexpr size_t formatTimestampTo(SinkT & sink, int64_t milliseconds) noexcept;
+[[nodiscard]] constexpr size_t formatTimeStampTo(SinkT & sink, int64_t milliseconds) noexcept;
 
 /*!
   \brief Forwards characters to the sink a \c void pointer names.

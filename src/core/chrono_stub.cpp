@@ -48,8 +48,8 @@ bool SystemClock::hasRTC() noexcept {
   return false;
 }
 
-Timestamp Timestamp::now() noexcept {
-  return Timestamp{};
+TimeStamp TimeStamp::now() noexcept {
+  return TimeStamp{};
 }
 
 } // namespace toy::chrono

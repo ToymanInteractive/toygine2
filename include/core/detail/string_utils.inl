@@ -19,8 +19,9 @@
 //
 /*!
   \file   string_utils.inl
-  \brief  Inline implementations for the \ref toy::detail search, integer formatting, and ftoa float-to-string
-  functions.
+  \brief  Inline implementations for the \ref toy::detail search, integer formatting, and ftoa functions.
+
+  \note Included by string_utils.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_STRING_UTILS_INL_

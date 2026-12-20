@@ -61,7 +61,7 @@ enum class FormatArgType : uint8_t {
   floatValue,        ///< The \c floatValue member holds a \c float.
   doubleValue,       ///< The \c doubleValue member holds a \c double.
   calendarTimeValue, ///< The \c calendarTime member holds a broken-down calendar reading.
-  timestampValue,    ///< The \c int64 member holds a millisecond stamp.
+  timeStampValue,    ///< The \c int64 member holds a millisecond stamp.
   customValue,       ///< The \c custom member holds a borrowed object and its erased formatter.
 };
 

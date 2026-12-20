@@ -25,12 +25,13 @@
 #include <time.h>
 
 #include "core.hpp"
+#include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
 
 namespace {
 
-/// Counter reading taken by initialize(), the origin Timestamp counts from
+/// Counter reading taken by initialize(), the origin TimeStamp counts from
 int64_t startTicks = 0;
 
 /*!
@@ -100,11 +101,9 @@ bool SystemClock::hasRTC() noexcept {
   return true;
 }
 
-Timestamp Timestamp::now() noexcept {
-  const auto elapsed = duration_cast<Duration<int64_t, std::milli>>(SteadyClock::duration{SteadyClock::nowTicks()
-                                                                                          - startTicks});
-
-  return fromMilliseconds(elapsed.count());
+TimeStamp TimeStamp::now() noexcept {
+  return fromMilliseconds(toy::detail::mulDiv(SteadyClock::nowTicks() - startTicks, 1000,
+                                              steadyClockPeriodDenominator));
 }
 
 } // namespace toy::chrono
