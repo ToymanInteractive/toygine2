@@ -1,0 +1,46 @@
+//
+// Copyright (c) 2026 Toyman Interactive
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy of this
+// software and associated documentation files (the "Software"), to deal in the Software
+// without restriction, including without limitation the rights to use, copy, modify, merge,
+// publish, distribute, sublicense, and / or sell copies of the Software, and to permit
+// persons to whom the Software is furnished to do so, subject to the following conditions :
+//
+// The above copyright notice and this permission notice shall be included in all copies or
+// substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+// INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+// PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+// FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+// DEALINGS IN THE SOFTWARE.
+//
+/*!
+  \file   calendar_time_from_tm.inl
+  \brief  Inline implementations for toy::detail::calendarTimeFromTm().
+
+  \note Included by calendar_time_from_tm.hpp only; do not include this file directly.
+*/
+
+#ifndef INCLUDE_CORE_DETAIL_CALENDAR_TIME_FROM_TM_INL_
+#define INCLUDE_CORE_DETAIL_CALENDAR_TIME_FROM_TM_INL_
+
+namespace toy::detail {
+
+constexpr toy::chrono::CalendarTime calendarTimeFromTm(const std::tm & calendar) noexcept {
+  return toy::chrono::CalendarTime{.year            = static_cast<int16_t>(calendar.tm_year + 1900),
+                                   .month           = static_cast<uint8_t>(calendar.tm_mon + 1),
+                                   .day             = static_cast<uint8_t>(calendar.tm_mday),
+                                   .dayOfWeek       = static_cast<uint8_t>(calendar.tm_wday),
+                                   .hour            = static_cast<uint8_t>(calendar.tm_hour),
+                                   .minute          = static_cast<uint8_t>(calendar.tm_min),
+                                   .second          = static_cast<uint8_t>(calendar.tm_sec),
+                                   .millisecond     = 0,
+                                   .tzOffsetMinutes = 0};
+}
+
+} // namespace toy::detail
+
+#endif // INCLUDE_CORE_DETAIL_CALENDAR_TIME_FROM_TM_INL_
