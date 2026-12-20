@@ -31,6 +31,7 @@
 // clang-format on
 
 #include "core.hpp"
+#include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
 
@@ -146,12 +147,8 @@ bool SystemClock::hasRTC() noexcept {
 TimeStamp TimeStamp::now() noexcept {
   assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta = SteadyClock::nowTicks() - timeStampOrigin;
-
-  const int64_t milliseconds = delta / steadyClockPeriodDenominator * 1000
-                               + delta % steadyClockPeriodDenominator * 1000 / steadyClockPeriodDenominator;
-
-  return fromMilliseconds(milliseconds);
+  return fromMilliseconds(toy::detail::mulDiv(SteadyClock::nowTicks() - timeStampOrigin, 1000,
+                                              steadyClockPeriodDenominator));
 }
 
 } // namespace toy::chrono

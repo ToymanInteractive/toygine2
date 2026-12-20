@@ -25,6 +25,7 @@
 #include <time.h>
 
 #include "core.hpp"
+#include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
 
@@ -101,10 +102,8 @@ bool SystemClock::hasRTC() noexcept {
 }
 
 TimeStamp TimeStamp::now() noexcept {
-  const auto elapsed = duration_cast<Duration<int64_t, std::milli>>(SteadyClock::duration{SteadyClock::nowTicks()
-                                                                                          - startTicks});
-
-  return fromMilliseconds(elapsed.count());
+  return fromMilliseconds(toy::detail::mulDiv(SteadyClock::nowTicks() - startTicks, 1000,
+                                              steadyClockPeriodDenominator));
 }
 
 } // namespace toy::chrono
