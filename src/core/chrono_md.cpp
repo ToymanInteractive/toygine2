@@ -30,6 +30,7 @@
 */
 
 #include "core.hpp"
+#include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
 
@@ -121,12 +122,8 @@ bool SystemClock::hasRTC() noexcept {
 TimeStamp TimeStamp::now() noexcept {
   assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta           = SteadyClock::nowTicks() - timeStampOrigin;
-  const auto framesPerSecond = SteadyClock::frequency();
-
-  const int64_t milliseconds = delta / framesPerSecond * 1000 + delta % framesPerSecond * 1000 / framesPerSecond;
-
-  return fromMilliseconds(milliseconds);
+  return fromMilliseconds(toy::detail::mulDiv(SteadyClock::nowTicks() - timeStampOrigin, 1000,
+                                              SteadyClock::frequency()));
 }
 
 } // namespace toy::chrono

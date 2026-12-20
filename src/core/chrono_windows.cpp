@@ -23,6 +23,7 @@
 */
 
 #include "core.hpp"
+#include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
 
@@ -50,14 +51,7 @@ void initialize() noexcept {
 SteadyClock::time_point SteadyClock::now() noexcept {
   assert_message(cachedFrequency > 0, "SteadyClock::now: initialize() has not run");
 
-  const rep ticks = nowTicks();
-
-  const rep seconds     = ticks / cachedFrequency;
-  const rep remainder   = ticks % cachedFrequency;
-  const rep nanoseconds = seconds * steadyClockPeriodDenominator
-                          + remainder * steadyClockPeriodDenominator / cachedFrequency;
-
-  return time_point{duration{nanoseconds}};
+  return time_point{duration{toy::detail::mulDiv(nowTicks(), steadyClockPeriodDenominator, cachedFrequency)}};
 }
 
 SteadyClock::rep SteadyClock::nowTicks() noexcept {
@@ -109,11 +103,7 @@ bool SystemClock::hasRTC() noexcept {
 TimeStamp TimeStamp::now() noexcept {
   assert_message(cachedFrequency > 0, "TimeStamp::now: initialize() has not run");
 
-  const SteadyClock::rep delta = SteadyClock::nowTicks() - startTicks;
-
-  const int64_t milliseconds = delta / cachedFrequency * 1000 + delta % cachedFrequency * 1000 / cachedFrequency;
-
-  return fromMilliseconds(milliseconds);
+  return fromMilliseconds(toy::detail::mulDiv(SteadyClock::nowTicks() - startTicks, 1000, cachedFrequency));
 }
 
 } // namespace toy::chrono

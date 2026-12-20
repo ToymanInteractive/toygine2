@@ -34,6 +34,7 @@
 #include <rtc.h>
 
 #include "core.hpp"
+#include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
 
@@ -75,11 +76,7 @@ SteadyClock::time_point SteadyClock::now() noexcept {
   if (ticksPerSecond == steadyClockPeriodDenominator)
     return time_point{duration{ticks}};
 
-  // Scale into period units in two terms so neither product exceeds 64 bits
-  const auto periodTicks = ticks / ticksPerSecond * steadyClockPeriodDenominator
-                           + ticks % ticksPerSecond * steadyClockPeriodDenominator / ticksPerSecond;
-
-  return time_point{duration{periodTicks}};
+  return time_point{duration{toy::detail::mulDiv(ticks, steadyClockPeriodDenominator, ticksPerSecond)}};
 }
 
 SteadyClock::rep SteadyClock::nowTicks() noexcept {
@@ -117,12 +114,8 @@ bool SystemClock::hasRTC() noexcept {
 TimeStamp TimeStamp::now() noexcept {
   assert_message(initialized, "TimeStamp::now: initialize() has not run");
 
-  const auto delta          = SteadyClock::nowTicks() - timeStampOrigin;
-  const auto ticksPerSecond = SteadyClock::frequency();
-
-  const int64_t milliseconds = delta / ticksPerSecond * 1000 + delta % ticksPerSecond * 1000 / ticksPerSecond;
-
-  return fromMilliseconds(milliseconds);
+  return fromMilliseconds(toy::detail::mulDiv(SteadyClock::nowTicks() - timeStampOrigin, 1000,
+                                              SteadyClock::frequency()));
 }
 
 } // namespace toy::chrono
