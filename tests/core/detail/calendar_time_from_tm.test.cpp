@@ -33,7 +33,6 @@ namespace toy::detail {
 
 namespace {
 
-// 2026-12-20 (Sunday) 12:34:56 UTC maps field by field, and the tail fields stay zero.
 static_assert(calendarTimeFromTm(std::tm{.tm_sec   = 56,
                                          .tm_min   = 34,
                                          .tm_hour  = 12,

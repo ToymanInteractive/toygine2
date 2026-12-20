@@ -30,7 +30,6 @@ namespace toy::detail {
 
 namespace {
 
-// One exact quotient, one positive remainder, one negative: the last pins truncation toward zero.
 static_assert(mulDiv(6'000, 1000, 60) == 100'000, "mulDiv must divide exactly when divisible");
 static_assert(mulDiv(907, 1000, 60) == 15'116, "mulDiv must truncate the positive quotient");
 static_assert(mulDiv(-907, 1000, 60) == -15'116, "mulDiv must truncate toward zero for negatives");

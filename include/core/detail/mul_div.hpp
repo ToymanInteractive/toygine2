@@ -21,8 +21,7 @@
   \file   mul_div.hpp
   \brief  Overflow-free multiply-divide for the chrono counter-scale conversions.
 
-  Defines toy::detail::mulDiv(), the two-term form the chrono backends convert counter deltas with: the quotient
-  term and the remainder term are computed separately, so no intermediate product exceeds 64 bits.
+  Defines toy::detail::mulDiv(), the two-term form the chrono backends convert counter deltas with.
 */
 
 #ifndef INCLUDE_CORE_DETAIL_MUL_DIV_HPP_
