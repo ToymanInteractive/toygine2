@@ -430,12 +430,7 @@ TEST_CASE("detail/fixed_string_storage/assignment") {
   CHECK(sampleDifference(selfAssigned<Storage>()) == sampleLength + 1);
   CHECK(sampleDifference(selfAssigned<LargeStorage>()) == sampleLength + 1);
 
-  // Temporary diagnostic for the MD CI failure; revert together with its fix.
-  // CHECK(fullCopyAssignedDifference<LargeStorage>() == largeAllocatedSize);
-  const size_t assignedDifference = fullCopyAssignedDifference<LargeStorage>();
-  INFO("assignedDifference", assignedDifference);
-  CHECK(assignedDifference == largeAllocatedSize);
-  // Temporary diagnostic for the MD CI failure; revert together with its fix.
+  CHECK(fullCopyAssignedDifference<LargeStorage>() == largeAllocatedSize);
   CHECK(byteAfterCopyAssignment<LargeStorage>() == sentinel);
 
   static_assert(sampleDifference(copyAssigned<Storage>()) == sampleLength + 1,
@@ -458,12 +453,7 @@ TEST_CASE("detail/fixed_string_storage/copy_construction") {
   CHECK(copyConstructedDifference<LargeStorage>() == sampleLength + 1);
   CHECK(moveConstructedDifference<Storage>() == sampleLength + 1);
   CHECK(moveConstructedDifference<LargeStorage>() == sampleLength + 1);
-  // Temporary diagnostic for the MD CI failure; revert together with its fix.
-  // CHECK(fullCopyConstructedDifference<LargeStorage>() == largeAllocatedSize);
-  const size_t constructedDifference = fullCopyConstructedDifference<LargeStorage>();
-  INFO("constructedDifference", constructedDifference);
-  CHECK(constructedDifference == largeAllocatedSize);
-  // Temporary diagnostic for the MD CI failure; revert together with its fix.
+  CHECK(fullCopyConstructedDifference<LargeStorage>() == largeAllocatedSize);
 
   static_assert(copyConstructedDifference<Storage>() == sampleLength + 1,
                 "a whole-object copy construction must reproduce the source");

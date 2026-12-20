@@ -22,9 +22,8 @@
   \file   string.c
   \brief  Sega MD implementations of the \c string.h functions the ClownMDSDK overlay declares.
 
-  memcpy(), memset() and memcmp() are 68000 assembly that uses only the scratch registers d0, d1, a0 and a1; sizes of
-  64 KiB and more go to C fallbacks. Stack offsets follow the \c -mshort ABI, where \c int takes 16 bits, so memset()
-  finds the fill byte at 9(sp) and the count at 10(sp).
+  memcpy(), memset() and memcmp() are 68000 assembly that uses only the scratch registers d0-d3, a0 and a1; sizes of
+  64 KiB and more go to C fallbacks. Arguments and return values follow the toolchain's register ABI.
 */
 
 #include <stdint.h>
@@ -162,9 +161,8 @@ __asm__(
   ".type memcpy,@function\n"
   ".even\n"
   "memcpy:\n"
-  "  movea.l 4(%sp),%a0\n"
-  "  movea.l 8(%sp),%a1\n"
-  "  move.l  12(%sp),%d0\n"
+  // Arguments follow the toolchain ABI: dest in a0, src in a1, count in d0, and the pointer returns in a0.
+  "  move.l  %a0,%d2\n"
   "  moveq   #28,%d1\n"
   "  cmp.l   %d1,%d0\n"
   "  bcc.s   .Lmemcpy_long\n"
@@ -200,12 +198,14 @@ __asm__(
   "  move.b  (%a1)+,(%a0)+\n"
   "  move.b  (%a1)+,(%a0)+\n"
   ".Lmemcpy_short_end:\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
   ".Lmemcpy_large:\n"
   "  bra.w   _MemcpyLarge\n"
   ".Lmemcpy_long:\n"
-  "  tst.w   12(%sp)\n"
+  "  move.l  %d0,%d1\n"
+  "  swap    %d1\n"
+  "  tst.w   %d1\n"
   "  bne.s   .Lmemcpy_large\n"
   // The low bit of the pointer difference is set when the two pointers have different parity.
   "  move.w  %a0,%d1\n"
@@ -256,7 +256,7 @@ __asm__(
   "  beq.s   .Lmemcpy_done\n"
   "  move.b  (%a1)+,(%a0)+\n"
   ".Lmemcpy_done:\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
   // Pointers of different parity cannot move words, so this path copies 32 single bytes per loop pass.
   ".Lmemcpy_bytes:\n"
@@ -301,7 +301,7 @@ __asm__(
   "  move.b  (%a1)+,(%a0)+\n"
   ".Lmemcpy_bytes_end:\n"
   "  dbf     %d1,.Lmemcpy_bytes_loop\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
   ".size memcpy,.-memcpy\n"
   ".popsection\n"
@@ -486,12 +486,18 @@ __asm__(
   ".type memset,@function\n"
   ".even\n"
   "memset:\n"
-  "  movea.l 4(%sp),%a0\n"
-  "  move.l  10(%sp),%d0\n"
+  // Arguments follow the toolchain ABI: dest in a0, ch in d0, count in d1, and the pointer returns in a0.
+  "  move.l  %a0,%d2\n"
+  "  move.l  %d1,%d3\n"
+  "  swap    %d3\n"
+  "  tst.w   %d3\n"
+  "  bne.s   .Lmemset_large\n"
+  "  move.b  %d0,%d3\n"
+  "  move.l  %d1,%d0\n"
   "  moveq   #44,%d1\n"
   "  cmp.l   %d1,%d0\n"
   "  bcc.s   .Lmemset_long\n"
-  "  move.b  9(%sp),%d1\n"
+  "  move.b  %d3,%d1\n"
   // Jumps back 'count' instructions from the end of the table.
   "  add.w   %d0,%d0\n"
   "  neg.w   %d0\n"
@@ -540,13 +546,11 @@ __asm__(
   "  move.b  %d1,(%a0)+\n"
   "  move.b  %d1,(%a0)+\n"
   ".Lmemset_short_end:\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
   ".Lmemset_large:\n"
   "  bra.w   _MemsetLarge\n"
   ".Lmemset_long:\n"
-  "  tst.w   10(%sp)\n"
-  "  bne.s   .Lmemset_large\n"
   "  move.w  %a0,%d1\n"
   "  lsr.w   #1,%d1\n"
   "  bcc.s   .Lmemset_even\n"
@@ -563,10 +567,15 @@ __asm__(
   "  swap    %d0\n"
   "  move.w  %d1,%d0\n"
   "  lsr.w   #6,%d0\n"
-  // Spreads the byte over a longword through the argument slots, which belong to the callee.
-  "  move.b  9(%sp),8(%sp)\n"
-  "  move.w  8(%sp),10(%sp)\n"
-  "  move.l  8(%sp),%d1\n"
+  // Spreads the fill byte over a longword without memory.
+  "  moveq   #0,%d1\n"
+  "  move.b  %d3,%d1\n"
+  "  move.l  %d1,%d3\n"
+  "  lsl.w   #8,%d1\n"
+  "  or.b    %d3,%d1\n"
+  "  move.w  %d1,%d3\n"
+  "  swap    %d1\n"
+  "  move.w  %d3,%d1\n"
   "  jmp     .Lmemset_longs_end(%pc,%a1.w)\n"
   ".Lmemset_longs:\n"
   "  move.l  %d1,(%a0)+\n"
@@ -596,7 +605,7 @@ __asm__(
   "  beq.s   .Lmemset_done\n"
   "  move.b  %d1,(%a0)+\n"
   ".Lmemset_done:\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
   ".size memset,.-memset\n"
   ".popsection\n"
@@ -626,9 +635,8 @@ __asm__(
   ".type memcmp,@function\n"
   ".even\n"
   "memcmp:\n"
-  "  movea.l 4(%sp),%a0\n"
-  "  movea.l 8(%sp),%a1\n"
-  "  move.l  12(%sp),%d0\n"
+  // Arguments follow the toolchain ABI: lhs in a0, rhs in a1, count in d0, and the result returns in d0.
+  "  tst.l   %d0\n"
   "  beq.s   .Lmemcmp_equal\n"
   "  moveq   #12,%d1\n"
   "  cmp.l   %d1,%d0\n"
@@ -652,7 +660,9 @@ __asm__(
   ".Lmemcmp_large:\n"
   "  bra.w   _MemcmpLarge\n"
   ".Lmemcmp_long:\n"
-  "  tst.w   12(%sp)\n"
+  "  move.l  %d0,%d1\n"
+  "  swap    %d1\n"
+  "  tst.w   %d1\n"
   "  bne.s   .Lmemcmp_large\n"
   "  move.w  %a0,%d1\n"
   "  sub.w   %a1,%d1\n"
