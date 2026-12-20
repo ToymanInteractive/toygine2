@@ -108,11 +108,7 @@ function(terminal_application target)
     set(ARG_ENGINE_WARNINGS ON)
   endif ()
 
-  if (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
-    add_cartridge_executable(${target} ${ARG_SOURCES})
-  else ()
-    add_executable(${target} ${ARG_SOURCES})
-  endif ()
+  add_executable(${target} ${ARG_SOURCES})
 
   foreach (component MAJOR MINOR PATCH)
     if (DEFINED APP_VERSION_${component})
@@ -167,7 +163,7 @@ function(terminal_application target)
   elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii U")
     wut_create_rpx(${target})
   elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
-    # No extra packaging: add_cartridge_executable() already produces the ROM.
+    # No extra packaging: the cartridge add_executable() already produces the ROM.
   elseif (NOT TOYGINE_TARGET_PLATFORM_IS_DESKTOP)
     message(FATAL_ERROR "Unsupported TOYGINE_TARGET_PLATFORM: ${TOYGINE_TARGET_PLATFORM}")
   endif ()

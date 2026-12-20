@@ -86,7 +86,7 @@ else ()
   # Benchmarks built with the runner written for consoles
   #---------------------------------------------------------------------------------------------------------------------
 
-  find_package(Git QUIET)
+  find_program(GIT_EXECUTABLE git)
 
   set(TOYGINE_BENCHMARK_GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
@@ -101,13 +101,8 @@ else ()
   )
   set_target_properties(${TOYGINE_LIBRARY_NAME}-benchmarks-build-id PROPERTIES FOLDER "benchmarks")
 
-  # Sega MD has no plain executable: the cartridge linker script and its startup stub are what give the binary an entry.
-  if (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
-    add_cartridge_executable(${TOYGINE_LIBRARY_NAME}-benchmarks
-        ${TOYGINE_BENCHMARK_RUNNER_SRC} ${TOYGINE_MODULE_BENCHMARKS_SRC})
-  else ()
-    add_executable(${TOYGINE_LIBRARY_NAME}-benchmarks ${TOYGINE_BENCHMARK_RUNNER_SRC} ${TOYGINE_MODULE_BENCHMARKS_SRC})
-  endif ()
+  add_executable(${TOYGINE_LIBRARY_NAME}-benchmarks
+      ${TOYGINE_BENCHMARK_RUNNER_SRC} ${TOYGINE_MODULE_BENCHMARKS_SRC})
 
   add_dependencies(${TOYGINE_LIBRARY_NAME}-benchmarks ${TOYGINE_LIBRARY_NAME}-benchmarks-build-id)
 

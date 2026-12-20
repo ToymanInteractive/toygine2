@@ -43,8 +43,8 @@ Stamp targets with build-time version metadata derived from Git.
 #]=======================================================================]
 function(add_git_revision_definition target definition)
   set(GIT_COMMIT_HASH "")
-  find_package(Git)
-  if (GIT_FOUND)
+  find_program(GIT_EXECUTABLE git)
+  if (GIT_EXECUTABLE)
     execute_process(
         COMMAND ${GIT_EXECUTABLE} rev-parse --short HEAD
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
