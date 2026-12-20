@@ -26,6 +26,7 @@
 #include <time.h>
 
 #include "core.hpp"
+#include "core/detail/calendar_time_from_tm.hpp"
 #include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
@@ -66,17 +67,8 @@ SteadyClock::rep SteadyClock::frequency() noexcept {
 CalendarTime SystemClock::now() noexcept {
   const auto seconds = ::time(nullptr);
 
-  if (tm calendar{}; seconds > 0 && ::gmtime_r(&seconds, &calendar) != nullptr) {
-    return CalendarTime{.year            = static_cast<int16_t>(calendar.tm_year + 1900),
-                        .month           = static_cast<uint8_t>(calendar.tm_mon + 1),
-                        .day             = static_cast<uint8_t>(calendar.tm_mday),
-                        .dayOfWeek       = static_cast<uint8_t>(calendar.tm_wday),
-                        .hour            = static_cast<uint8_t>(calendar.tm_hour),
-                        .minute          = static_cast<uint8_t>(calendar.tm_min),
-                        .second          = static_cast<uint8_t>(calendar.tm_sec),
-                        .millisecond     = 0,
-                        .tzOffsetMinutes = 0};
-  }
+  if (tm calendar{}; seconds > 0 && ::gmtime_r(&seconds, &calendar) != nullptr)
+    return toy::detail::calendarTimeFromTm(calendar);
 
   return CalendarTime{};
 }

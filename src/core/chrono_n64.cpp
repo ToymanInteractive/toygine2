@@ -34,6 +34,7 @@
 #include <rtc.h>
 
 #include "core.hpp"
+#include "core/detail/calendar_time_from_tm.hpp"
 #include "core/detail/mul_div.hpp"
 
 namespace toy::chrono {
@@ -93,15 +94,7 @@ CalendarTime SystemClock::now() noexcept {
     const std::tm *   utc     = std::gmtime(&seconds);
 
     if (utc != nullptr)
-      return CalendarTime{.year            = static_cast<int16_t>(utc->tm_year + 1900),
-                          .month           = static_cast<uint8_t>(utc->tm_mon + 1),
-                          .day             = static_cast<uint8_t>(utc->tm_mday),
-                          .dayOfWeek       = static_cast<uint8_t>(utc->tm_wday),
-                          .hour            = static_cast<uint8_t>(utc->tm_hour),
-                          .minute          = static_cast<uint8_t>(utc->tm_min),
-                          .second          = static_cast<uint8_t>(utc->tm_sec),
-                          .millisecond     = 0,
-                          .tzOffsetMinutes = 0};
+      return toy::detail::calendarTimeFromTm(*utc);
   }
 
   return CalendarTime{};
