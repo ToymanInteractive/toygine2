@@ -33,7 +33,7 @@ namespace toy::detail {
   \brief  Multiplies \a value by \a multiplier, then divides by \a divisor, without an overflowing intermediate.
 
   The two-term form computes the quotient term and the remainder term separately: no intermediate exceeds 64 bits
-  while \a divisor * \a multiplier fits in int64_t. The result truncates toward zero.
+  while the exact result and \a divisor * \a multiplier fit in int64_t. The result truncates toward zero.
 
   \param  value       Count being converted.
   \param  multiplier  Units per second of the target scale.
@@ -41,7 +41,7 @@ namespace toy::detail {
 
   \return \a value * \a multiplier / \a divisor.
 
-  \pre    \a divisor is nonzero.
+  \pre    \a divisor is positive.
 */
 [[nodiscard]] constexpr int64_t mulDiv(int64_t value, int64_t multiplier, int64_t divisor) noexcept;
 

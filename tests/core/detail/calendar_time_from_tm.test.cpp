@@ -33,38 +33,29 @@ namespace toy::detail {
 
 namespace {
 
-static_assert(calendarTimeFromTm(std::tm{.tm_sec   = 56,
-                                         .tm_min   = 34,
-                                         .tm_hour  = 12,
-                                         .tm_mday  = 20,
-                                         .tm_mon   = 11,
-                                         .tm_year  = 126,
-                                         .tm_wday  = 0,
-                                         .tm_yday  = 353,
-                                         .tm_isdst = 0})
-                == toy::chrono::CalendarTime{.year            = 2026,
-                                             .month           = 12,
-                                             .day             = 20,
-                                             .dayOfWeek       = 0,
-                                             .hour            = 12,
-                                             .minute          = 34,
-                                             .second          = 56,
-                                             .millisecond     = 0,
-                                             .tzOffsetMinutes = 0},
-              "calendarTimeFromTm must map every tm field and zero the tail fields");
+// Positional initialization: the trailing extension fields of std::tm differ between platforms.
+constexpr std::tm makeTm(int second, int minute, int hour, int day, int month, int year, int dayOfWeek, int yearDay,
+                         int isDst) {
+  std::tm calendar{};
+
+  calendar.tm_sec   = second;
+  calendar.tm_min   = minute;
+  calendar.tm_hour  = hour;
+  calendar.tm_mday  = day;
+  calendar.tm_mon   = month;
+  calendar.tm_year  = year;
+  calendar.tm_wday  = dayOfWeek;
+  calendar.tm_yday  = yearDay;
+  calendar.tm_isdst = isDst;
+
+  return calendar;
+}
 
 } // namespace
 
 TEST_CASE("detail/calendar_time_from_tm/maps_broken_down_time") {
-  const std::tm winter = {.tm_sec   = 56,
-                          .tm_min   = 34,
-                          .tm_hour  = 12,
-                          .tm_mday  = 20,
-                          .tm_mon   = 11,
-                          .tm_year  = 126,
-                          .tm_wday  = 0,
-                          .tm_yday  = 353,
-                          .tm_isdst = 0};
+  // 2026-12-20, a Sunday.
+  const std::tm winter = makeTm(56, 34, 12, 20, 11, 126, 0, 353, 0);
 
   CHECK(calendarTimeFromTm(winter)
         == toy::chrono::CalendarTime{.year            = 2026,
@@ -77,26 +68,31 @@ TEST_CASE("detail/calendar_time_from_tm/maps_broken_down_time") {
                                      .millisecond     = 0,
                                      .tzOffsetMinutes = 0});
 
-  const std::tm summer = {.tm_sec   = 7,
-                          .tm_min   = 8,
-                          .tm_hour  = 9,
-                          .tm_mday  = 21,
-                          .tm_mon   = 5,
-                          .tm_year  = 126,
-                          .tm_wday  = 0,
-                          .tm_yday  = 171,
-                          .tm_isdst = 1};
+  // 2026-06-18, a Thursday carrying the daylight-saving flag.
+  const std::tm summer = makeTm(7, 8, 9, 18, 5, 126, 4, 168, 1);
 
   CHECK(calendarTimeFromTm(summer)
         == toy::chrono::CalendarTime{.year            = 2026,
                                      .month           = 6,
-                                     .day             = 21,
-                                     .dayOfWeek       = 0,
+                                     .day             = 18,
+                                     .dayOfWeek       = 4,
                                      .hour            = 9,
                                      .minute          = 8,
                                      .second          = 7,
                                      .millisecond     = 0,
                                      .tzOffsetMinutes = 0});
+
+  static_assert(calendarTimeFromTm(makeTm(56, 34, 12, 20, 11, 126, 0, 353, 0))
+                  == toy::chrono::CalendarTime{.year            = 2026,
+                                               .month           = 12,
+                                               .day             = 20,
+                                               .dayOfWeek       = 0,
+                                               .hour            = 12,
+                                               .minute          = 34,
+                                               .second          = 56,
+                                               .millisecond     = 0,
+                                               .tzOffsetMinutes = 0},
+                "calendarTimeFromTm must map every tm field and zero the tail fields");
 }
 
 } // namespace toy::detail
