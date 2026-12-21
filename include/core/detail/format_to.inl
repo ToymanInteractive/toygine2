@@ -207,7 +207,7 @@ template <typename SinkT>
 }
 
 template <typename SinkT>
-[[nodiscard]] constexpr size_t formatTimestampTo(SinkT & sink, int64_t milliseconds) noexcept {
+[[nodiscard]] constexpr size_t formatTimeStampTo(SinkT & sink, int64_t milliseconds) noexcept {
   assert_message(milliseconds >= 0, "a timestamp must not be negative");
 
   const auto totalMilliseconds = static_cast<uint64_t>(milliseconds);
@@ -288,7 +288,7 @@ template <typename SinkT>
     case FormatArgType::calendarTimeValue:
       return formatCalendarTimeTo(sink, arg.calendarTime);
     case FormatArgType::timeStampValue:
-      return formatTimestampTo(sink, arg.int64);
+      return formatTimeStampTo(sink, arg.int64);
     case FormatArgType::customValue:
       return formatCustomArgTo(sink, arg);
     case FormatArgType::nullptrValue:

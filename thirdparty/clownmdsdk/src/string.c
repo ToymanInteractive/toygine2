@@ -22,19 +22,18 @@
   \file   string.c
   \brief  Sega MD implementations of the \c string.h functions the ClownMDSDK overlay declares.
 
-  memcpy(), memset() and memcmp() are 68000 assembly that uses only the scratch registers d0, d1, a0 and a1; sizes of
-  64 KiB and more go to C fallbacks. Stack offsets follow the \c -mshort ABI, where \c int takes 16 bits, so memset()
-  finds the fill byte at 9(sp) and the count at 10(sp).
+  memcpy(), memset() and memcmp() are 68000 assembly that uses only the scratch registers d0-d3, a0 and a1. Sizes of
+  64 KiB and more go to C fallbacks. Arguments and results use the toolchain's register ABI.
 */
 
 #include <stdint.h>
 #include <string.h>
 
 /*!
-  \brief  Repeats a byte in all four bytes of an \c unsigned \c long.
+  \brief  Fills an \c unsigned \c long with copies of a byte.
 
   \param  ch  Byte value to repeat.
-  \return \a ch in every byte of the result.
+  \return \a ch repeated in every byte of the result.
   \pre    \a ch is in [0, 255]; a wider value corrupts the upper bytes.
 */
 static unsigned long _RepeatByteToUnsignedLong(const int ch)
@@ -52,7 +51,7 @@ static unsigned long _RepeatByteToUnsignedLong(const int ch)
   return value;
 }
 
-/// Handles sizes of 64 KiB and more, which the 16-bit counters of memcpy() cannot count; only its assembly calls it.
+/// Copies 64 KiB or more, beyond what the 16-bit counter in memcpy() can reach; only the assembly calls it.
 static __attribute__((used, noinline)) void* _MemcpyLarge(void* const dest, const void* const src, size_t count)
 {
   unsigned char *source = (unsigned char*)src;
@@ -155,20 +154,19 @@ static __attribute__((used, noinline)) void* _MemcpyLarge(void* const dest, cons
   return dest;
 }
 
-// Copies under 28 bytes use a byte table; longer ones align both pointers and move 64 bytes per pass.
+// Copies shorter than 28 bytes use a byte table; longer ones align both pointers and move 64 bytes per pass.
 __asm__(
   ".pushsection .text\n"
   ".globl memcpy\n"
   ".type memcpy,@function\n"
   ".even\n"
   "memcpy:\n"
-  "  movea.l 4(%sp),%a0\n"
-  "  movea.l 8(%sp),%a1\n"
-  "  move.l  12(%sp),%d0\n"
+  // Toolchain ABI: dest in a0, src in a1, count in d0; the pointer returns in a0.
+  "  move.l  %a0,%d2\n"
   "  moveq   #28,%d1\n"
   "  cmp.l   %d1,%d0\n"
   "  bcc.s   .Lmemcpy_long\n"
-  // Jumps back 'count' instructions from the end of the table.
+  // Jumps back count instructions from the end of the table.
   "  add.w   %d0,%d0\n"
   "  neg.w   %d0\n"
   "  jmp     .Lmemcpy_short_end(%pc,%d0.w)\n"
@@ -200,12 +198,14 @@ __asm__(
   "  move.b  (%a1)+,(%a0)+\n"
   "  move.b  (%a1)+,(%a0)+\n"
   ".Lmemcpy_short_end:\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
   ".Lmemcpy_large:\n"
   "  bra.w   _MemcpyLarge\n"
   ".Lmemcpy_long:\n"
-  "  tst.w   12(%sp)\n"
+  "  move.l  %d0,%d1\n"
+  "  swap    %d1\n"
+  "  tst.w   %d1\n"
   "  bne.s   .Lmemcpy_large\n"
   // The low bit of the pointer difference is set when the two pointers have different parity.
   "  move.w  %a0,%d1\n"
@@ -218,12 +218,11 @@ __asm__(
   "  move.b  (%a1)+,(%a0)+\n"
   "  subq.w  #1,%d0\n"
   ".Lmemcpy_even:\n"
-  // The high word of d1 keeps the count for the tail, the low word counts 64-byte passes for 'dbf'.
-  "  move.w  %d0,%d1\n"
-  "  swap    %d1\n"
+  // d3 keeps the count for the tail bits; d1 counts 64-byte passes for dbf.
+  "  move.w  %d0,%d3\n"
   "  move.w  %d0,%d1\n"
   "  lsr.w   #6,%d1\n"
-  // Enters the loop body past the longwords the first pass skips.
+  // Enters the loop so the first pass copies only the tail longwords.
   "  lsr.w   #1,%d0\n"
   "  andi.w  #0x1e,%d0\n"
   "  neg.w   %d0\n"
@@ -247,18 +246,17 @@ __asm__(
   "  move.l  (%a1)+,(%a0)+\n"
   ".Lmemcpy_longs_end:\n"
   "  dbf     %d1,.Lmemcpy_longs\n"
-  "  swap    %d1\n"
-  "  btst    #1,%d1\n"
+  "  btst    #1,%d3\n"
   "  beq.s   .Lmemcpy_no_word\n"
   "  move.w  (%a1)+,(%a0)+\n"
   ".Lmemcpy_no_word:\n"
-  "  btst    #0,%d1\n"
+  "  btst    #0,%d3\n"
   "  beq.s   .Lmemcpy_done\n"
   "  move.b  (%a1)+,(%a0)+\n"
   ".Lmemcpy_done:\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
-  // Pointers of different parity cannot move words, so this path copies 32 single bytes per loop pass.
+  // Pointers of different parity cannot move words, so this path copies 32 bytes per pass.
   ".Lmemcpy_bytes:\n"
   "  move.w  %d0,%d1\n"
   "  lsr.w   #5,%d1\n"
@@ -301,7 +299,7 @@ __asm__(
   "  move.b  (%a1)+,(%a0)+\n"
   ".Lmemcpy_bytes_end:\n"
   "  dbf     %d1,.Lmemcpy_bytes_loop\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
   ".size memcpy,.-memcpy\n"
   ".popsection\n"
@@ -412,7 +410,7 @@ void* memmove(void* const dest, const void* const src, size_t count)
   return dest;
 }
 
-/// Handles sizes of 64 KiB and more, which the 16-bit counter of memset() cannot count; only its assembly calls it.
+/// Fills 64 KiB or more, beyond what the 16-bit counter in memset() can reach; only the assembly calls it.
 static __attribute__((used, noinline)) void* _MemsetLarge(void* const dest, const int ch, size_t count)
 {
   unsigned char *destination = (unsigned char*)dest;
@@ -479,20 +477,26 @@ static __attribute__((used, noinline)) void* _MemsetLarge(void* const dest, cons
   return dest;
 }
 
-// Fills under 44 bytes use a byte table; longer ones align the pointer and store 64 bytes per pass.
+// Fills shorter than 44 bytes use a byte table; longer ones align the pointer and store 64 bytes per pass.
 __asm__(
   ".pushsection .text\n"
   ".globl memset\n"
   ".type memset,@function\n"
   ".even\n"
   "memset:\n"
-  "  movea.l 4(%sp),%a0\n"
-  "  move.l  10(%sp),%d0\n"
+  // Toolchain ABI: dest in a0, ch in d0, count in d1; the pointer returns in a0.
+  "  move.l  %a0,%d2\n"
+  "  move.l  %d1,%d3\n"
+  "  swap    %d3\n"
+  "  tst.w   %d3\n"
+  "  bne.s   .Lmemset_large\n"
+  "  move.b  %d0,%d3\n"
+  "  move.l  %d1,%d0\n"
   "  moveq   #44,%d1\n"
   "  cmp.l   %d1,%d0\n"
   "  bcc.s   .Lmemset_long\n"
-  "  move.b  9(%sp),%d1\n"
-  // Jumps back 'count' instructions from the end of the table.
+  "  move.b  %d3,%d1\n"
+  // Jumps back count instructions from the end of the table.
   "  add.w   %d0,%d0\n"
   "  neg.w   %d0\n"
   "  jmp     .Lmemset_short_end(%pc,%d0.w)\n"
@@ -540,33 +544,35 @@ __asm__(
   "  move.b  %d1,(%a0)+\n"
   "  move.b  %d1,(%a0)+\n"
   ".Lmemset_short_end:\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
   ".Lmemset_large:\n"
   "  bra.w   _MemsetLarge\n"
   ".Lmemset_long:\n"
-  "  tst.w   10(%sp)\n"
-  "  bne.s   .Lmemset_large\n"
   "  move.w  %a0,%d1\n"
   "  lsr.w   #1,%d1\n"
   "  bcc.s   .Lmemset_even\n"
-  "  move.b  9(%sp),(%a0)+\n"
+  "  move.b  %d3,(%a0)+\n"
   "  subq.w  #1,%d0\n"
   ".Lmemset_even:\n"
-  // The jump offset goes to a1, leaving d0 for the count (high word) and the pass counter (low word).
+  // PC-relative jmp takes an address register, so the offset goes to a1.
   "  move.w  %d0,%d1\n"
   "  lsr.w   #1,%d1\n"
   "  andi.w  #0x1e,%d1\n"
   "  neg.w   %d1\n"
   "  movea.w %d1,%a1\n"
-  "  move.w  %d0,%d1\n"
-  "  swap    %d0\n"
-  "  move.w  %d1,%d0\n"
+  // Repeats the fill byte across a longword without touching memory.
+  "  moveq   #0,%d1\n"
+  "  move.b  %d3,%d1\n"
+  "  move.l  %d1,%d3\n"
+  "  lsl.w   #8,%d1\n"
+  "  or.b    %d3,%d1\n"
+  "  move.w  %d1,%d3\n"
+  "  swap    %d1\n"
+  "  move.w  %d3,%d1\n"
+  // d3 keeps the count for the tail bits; d0 counts 64-byte passes for dbf.
+  "  move.w  %d0,%d3\n"
   "  lsr.w   #6,%d0\n"
-  // Spreads the byte over a longword through the argument slots, which belong to the callee.
-  "  move.b  9(%sp),8(%sp)\n"
-  "  move.w  8(%sp),10(%sp)\n"
-  "  move.l  8(%sp),%d1\n"
   "  jmp     .Lmemset_longs_end(%pc,%a1.w)\n"
   ".Lmemset_longs:\n"
   "  move.l  %d1,(%a0)+\n"
@@ -587,22 +593,21 @@ __asm__(
   "  move.l  %d1,(%a0)+\n"
   ".Lmemset_longs_end:\n"
   "  dbf     %d0,.Lmemset_longs\n"
-  "  swap    %d0\n"
-  "  btst    #1,%d0\n"
+  "  btst    #1,%d3\n"
   "  beq.s   .Lmemset_no_word\n"
   "  move.w  %d1,(%a0)+\n"
   ".Lmemset_no_word:\n"
-  "  btst    #0,%d0\n"
+  "  btst    #0,%d3\n"
   "  beq.s   .Lmemset_done\n"
   "  move.b  %d1,(%a0)+\n"
   ".Lmemset_done:\n"
-  "  move.l  4(%sp),%d0\n"
+  "  move.l  %d2,%a0\n"
   "  rts\n"
   ".size memset,.-memset\n"
   ".popsection\n"
 );
 
-/// Handles sizes of 64 KiB and more, which the 16-bit counters of memcmp() cannot count; only its assembly calls it.
+/// Compares 64 KiB or more, beyond what the 16-bit counter in memcmp() can reach; only the assembly calls it.
 static __attribute__((used, noinline)) int _MemcmpLarge(const void* const lhs, const void* const rhs,
                                                         const size_t count)
 {
@@ -610,7 +615,6 @@ static __attribute__((used, noinline)) int _MemcmpLarge(const void* const lhs, c
   const unsigned char* const right = rhs;
   size_t index;
 
-  // Report the ordering of the first pair of bytes that differ, compared as unsigned.
   for (index = 0; index != count; ++index)
     if (left[index] != right[index])
       return left[index] < right[index] ? -1 : 1;
@@ -618,17 +622,16 @@ static __attribute__((used, noinline)) int _MemcmpLarge(const void* const lhs, c
   return 0;
 }
 
-// Compares bytes under 12 bytes or on pointers of different parity, otherwise longwords.
-// On the big-endian 68000 the unsigned order of longwords is the byte order.
+// Sizes under 12 bytes and pointers of different parity compare bytes; everything else compares longwords.
+// The 68000 is big-endian, so longword order matches the unsigned byte order.
 __asm__(
   ".pushsection .text\n"
   ".globl memcmp\n"
   ".type memcmp,@function\n"
   ".even\n"
   "memcmp:\n"
-  "  movea.l 4(%sp),%a0\n"
-  "  movea.l 8(%sp),%a1\n"
-  "  move.l  12(%sp),%d0\n"
+  // Toolchain ABI: lhs in a0, rhs in a1, count in d0; the result returns in d0.
+  "  tst.l   %d0\n"
   "  beq.s   .Lmemcmp_equal\n"
   "  moveq   #12,%d1\n"
   "  cmp.l   %d1,%d0\n"
@@ -652,7 +655,9 @@ __asm__(
   ".Lmemcmp_large:\n"
   "  bra.w   _MemcmpLarge\n"
   ".Lmemcmp_long:\n"
-  "  tst.w   12(%sp)\n"
+  "  move.l  %d0,%d1\n"
+  "  swap    %d1\n"
+  "  tst.w   %d1\n"
   "  bne.s   .Lmemcmp_large\n"
   "  move.w  %a0,%d1\n"
   "  sub.w   %a1,%d1\n"
@@ -704,7 +709,7 @@ size_t strlen(const char* const str)
 {
   const char* end = str;
 
-  // Post-increment in the condition compiles to a two-instruction loop: 'tst.b (a0)+' and 'bne'.
+  // Post-increment in the condition compiles to two instructions: tst.b (a0)+ and bne.
   while (*end++ != '\0');
 
   return (size_t)(end - str - 1);
@@ -716,7 +721,7 @@ char* strncpy(char* const dest, const char* const src, const size_t count)
   const char* from = src;
   char* const end = dest + count;
 
-  // Copy the source with its terminator; the copied byte sets the flags, so no separate test is needed.
+  // Copies the source and its terminator; the assignment sets the flags, so the loop needs no separate test.
   while (to != end && (*to++ = *from++) != '\0');
 
   memset(to, '\0', (size_t)(end - to));

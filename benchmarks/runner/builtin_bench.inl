@@ -73,7 +73,7 @@ Bench & Bench::run(const char * name, Callable && operation) {
     return *this;
   }
 
-  array<std::uint32_t, detail::epochCount> epochs{};
+  std::array<std::uint32_t, detail::epochCount> epochs{};
 
   for (std::uint32_t & epoch : epochs)
     epoch = timeEpoch(iterations);
@@ -101,7 +101,7 @@ std::uint32_t Bench::_calibrate(Epoch & timeEpoch) const {
 }
 
 inline void Bench::_writeRow(const char * name, std::uint32_t iterations,
-                             const array<std::uint32_t, detail::epochCount> & epochs) noexcept {
+                             const std::array<std::uint32_t, detail::epochCount> & epochs) noexcept {
   detail::LineBuffer line{_output};
 
   line.addText("#csv ");
