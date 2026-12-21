@@ -34,7 +34,6 @@
 #include <cstdint>
 #include <span>
 
-
 namespace toy::benchmark::detail {
 
 /*!
