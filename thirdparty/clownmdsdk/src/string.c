@@ -22,8 +22,8 @@
   \file   string.c
   \brief  Sega MD implementations of the \c string.h functions the ClownMDSDK overlay declares.
 
-  memcpy(), memset() and memcmp() are 68000 assembly that uses only the scratch registers d0-d3, a0 and a1; sizes of
-  64 KiB and more go to C fallbacks. Arguments and return values follow the toolchain's register ABI.
+  memcpy(), memset() and memcmp() are 68000 assembly that uses only the scratch registers d0-d3, a0 and a1. Sizes of
+  64 KiB and more go to C fallbacks. Arguments and results use the toolchain's register ABI.
 */
 
 #include <stdint.h>
@@ -218,9 +218,8 @@ __asm__(
   "  move.b  (%a1)+,(%a0)+\n"
   "  subq.w  #1,%d0\n"
   ".Lmemcpy_even:\n"
-  // The high word of d1 keeps the count for the tail, the low word counts 64-byte passes for 'dbf'.
-  "  move.w  %d0,%d1\n"
-  "  swap    %d1\n"
+  // d3 keeps the count for the tail bits; d1 counts 64-byte passes for dbf.
+  "  move.w  %d0,%d3\n"
   "  move.w  %d0,%d1\n"
   "  lsr.w   #6,%d1\n"
   // Enters the loop so the first pass copies only the tail longwords.
@@ -247,12 +246,11 @@ __asm__(
   "  move.l  (%a1)+,(%a0)+\n"
   ".Lmemcpy_longs_end:\n"
   "  dbf     %d1,.Lmemcpy_longs\n"
-  "  swap    %d1\n"
-  "  btst    #1,%d1\n"
+  "  btst    #1,%d3\n"
   "  beq.s   .Lmemcpy_no_word\n"
   "  move.w  (%a1)+,(%a0)+\n"
   ".Lmemcpy_no_word:\n"
-  "  btst    #0,%d1\n"
+  "  btst    #0,%d3\n"
   "  beq.s   .Lmemcpy_done\n"
   "  move.b  (%a1)+,(%a0)+\n"
   ".Lmemcpy_done:\n"
@@ -554,7 +552,7 @@ __asm__(
   "  move.w  %a0,%d1\n"
   "  lsr.w   #1,%d1\n"
   "  bcc.s   .Lmemset_even\n"
-  "  move.b  9(%sp),(%a0)+\n"
+  "  move.b  %d3,(%a0)+\n"
   "  subq.w  #1,%d0\n"
   ".Lmemset_even:\n"
   // PC-relative jmp takes an address register, so the offset goes to a1.
@@ -563,10 +561,6 @@ __asm__(
   "  andi.w  #0x1e,%d1\n"
   "  neg.w   %d1\n"
   "  movea.w %d1,%a1\n"
-  "  move.w  %d0,%d1\n"
-  "  swap    %d0\n"
-  "  move.w  %d1,%d0\n"
-  "  lsr.w   #6,%d0\n"
   // Repeats the fill byte across a longword without touching memory.
   "  moveq   #0,%d1\n"
   "  move.b  %d3,%d1\n"
@@ -576,6 +570,9 @@ __asm__(
   "  move.w  %d1,%d3\n"
   "  swap    %d1\n"
   "  move.w  %d3,%d1\n"
+  // d3 keeps the count for the tail bits; d0 counts 64-byte passes for dbf.
+  "  move.w  %d0,%d3\n"
+  "  lsr.w   #6,%d0\n"
   "  jmp     .Lmemset_longs_end(%pc,%a1.w)\n"
   ".Lmemset_longs:\n"
   "  move.l  %d1,(%a0)+\n"
@@ -596,12 +593,11 @@ __asm__(
   "  move.l  %d1,(%a0)+\n"
   ".Lmemset_longs_end:\n"
   "  dbf     %d0,.Lmemset_longs\n"
-  "  swap    %d0\n"
-  "  btst    #1,%d0\n"
+  "  btst    #1,%d3\n"
   "  beq.s   .Lmemset_no_word\n"
   "  move.w  %d1,(%a0)+\n"
   ".Lmemset_no_word:\n"
-  "  btst    #0,%d0\n"
+  "  btst    #0,%d3\n"
   "  beq.s   .Lmemset_done\n"
   "  move.b  %d1,(%a0)+\n"
   ".Lmemset_done:\n"
