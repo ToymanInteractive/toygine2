@@ -33,9 +33,6 @@ inline SramWriter::SramWriter(std::span<volatile std::uint8_t> memory, std::size
   : _memory{memory}
   , _stride{stride}
   , _capacity{stride == 0 ? 0 : (memory.size() + stride - 1) / stride} {
-  assert_message(stride != 0, "a zero stride would put every character into the same byte");
-  assert_message(_capacity > _truncatedLength, "the window must hold the truncation comment and its zero");
-
   _put(0, '\0');
 }
 

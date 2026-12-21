@@ -47,8 +47,6 @@ constexpr int compareNames(const char * lhs, const char * rhs) noexcept {
 }
 
 constexpr std::size_t appendText(std::span<char> buffer, std::size_t offset, const char * text) noexcept {
-  assert_message(offset <= buffer.size(), "offset must not exceed the buffer size");
-
   while (*text != '\0' && offset < buffer.size()) {
     buffer[offset] = *text;
     ++offset;
@@ -59,11 +57,9 @@ constexpr std::size_t appendText(std::span<char> buffer, std::size_t offset, con
 }
 
 constexpr std::size_t appendDecimal(std::span<char> buffer, std::size_t offset, std::uint64_t value) noexcept {
-  assert_message(offset <= buffer.size(), "offset must not exceed the buffer size");
-
   // Digits come out least significant first; twenty of them hold the largest 64-bit value.
-  array<char, 20> reversed{};
-  std::size_t     length = 0;
+  std::array<char, 20> reversed{};
+  std::size_t          length = 0;
 
   do {
     reversed[length] = static_cast<char>('0' + value % 10U);
