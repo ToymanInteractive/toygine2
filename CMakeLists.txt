@@ -388,6 +388,8 @@ add_library(${TOYGINE_LIBRARY_NAME} STATIC ${SRC_LIST} ${HDR_LIST} ${INL_LIST})
 # The dispatcher platforms/platform_config.hpp selects the active target's values by its toolchain macro.
 target_include_directories(${TOYGINE_LIBRARY_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
+target_compile_features(${TOYGINE_LIBRARY_NAME} PUBLIC cxx_std_23)
+
 if (PREPROCESSOR_DEFINITIONS)
   target_compile_definitions(${TOYGINE_LIBRARY_NAME} PRIVATE ${PREPROCESSOR_DEFINITIONS})
 endif ()
