@@ -660,7 +660,6 @@ TEST_CASE("string/construction_from_iterators") {
   static_assert(singlePassDifference() == sampleLength + 1, "a single-pass range must be copied whole");
 }
 
-#if defined(__cpp_lib_ranges_to_container)
 // A single-pass range fills a relocating storage one character at a time.
 TEST_CASE("string/construction_single_pass_growth") {
   const Relocating string(SinglePassIterator(sampleText), SinglePassIterator(sampleText + sampleLength));
@@ -673,6 +672,7 @@ TEST_CASE("string/construction_single_pass_growth") {
                 "a single-pass range must fill a relocating storage without losing a character");
 }
 
+#if defined(__cpp_lib_ranges_to_container)
 // A range tagged with std::from_range is copied whole.
 TEST_CASE("string/construction_from_range_tag") {
   const Fixed string(std::from_range, StringView{sampleText});
