@@ -96,9 +96,10 @@ TEST_CASE("log/isink/call_sequence") {
   SequenceSink                 sink;
   toy::log::ISink &            target = sink;
   constexpr toy::log::Metadata meta{"m", "log_isink.test.cpp", 1, toy::log::Level::Info};
+  constexpr toy::StringView    text{"abc"};
 
   target.begin(meta, toy::chrono::TimeStamp{});
-  target.write("abc");
+  target.write({text.data(), text.size()});
   target.end();
 
   CHECK(sink.at(0) == SequenceSink::event::begin);

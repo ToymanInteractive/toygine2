@@ -74,12 +74,13 @@ namespace toy::log {
     size_t _bytes   = 0;
   };
 
-  static constexpr toy::log::Metadata metadata{"asset {} loaded", __FILE__, __LINE__, toy::log::Level::Info};
+  static constexpr toy::log::Metadata  metadata{"asset {} loaded", __FILE__, __LINE__, toy::log::Level::Info};
+  static constexpr toy::StringView message{"asset player loaded"};
 
   RecordCounterSink sink;
   toy::log::ISink & target = sink;
   target.begin(metadata, toy::chrono::TimeStamp{});
-  target.write("asset player loaded");
+  target.write({message.data(), message.size()});
   target.end();
   \endcode
 
