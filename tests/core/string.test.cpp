@@ -661,6 +661,18 @@ TEST_CASE("string/construction_from_iterators") {
 }
 
 #if defined(__cpp_lib_ranges_to_container)
+// A single-pass construction grows a storage that relocates its buffer as it fills.
+TEST_CASE("string/construction_single_pass_growth") {
+  const Relocating string(SinglePassIterator(sampleText), SinglePassIterator(sampleText + sampleLength));
+  CHECK(firstDifference(string, sampleText, sampleLength) == sampleLength + 1);
+
+  static_assert(firstDifference(Relocating(SinglePassIterator(sampleText),
+                                           SinglePassIterator(sampleText + sampleLength)),
+                                sampleText, sampleLength)
+                  == sampleLength + 1,
+                "a single-pass range must grow a relocating storage and keep every character");
+}
+
 // A range tagged with std::from_range is copied whole.
 TEST_CASE("string/construction_from_range_tag") {
   const Fixed string(std::from_range, StringView{sampleText});
@@ -2146,6 +2158,19 @@ TEST_CASE("string/replacement_from_single_pass") {
                 "what follows the run must make room for the rest of the source");
   static_assert(editedDifference(nearlyFull, "ababchijklmno") == fullMatch("ababchijklmno"),
                 "a full string must take a shorter single-pass replacement");
+}
+
+// A single-pass replacement grows a storage that relocates its buffer as it fills.
+TEST_CASE("string/replacement_single_pass_growth") {
+  constexpr auto growing = [](Relocating & string) {
+    string.replace(string.begin() + substringOffset, string.cbegin() + substringOffset + 1,
+                   SinglePassIterator(listedText), SinglePassIterator(listedText + listedLength));
+  };
+
+  CHECK(editedDifference<Relocating>(growing, "plabcyer") == fullMatch("plabcyer"));
+
+  static_assert(editedDifference<Relocating>(growing, "plabcyer") == fullMatch("plabcyer"),
+                "a single-pass replacement must grow a relocating storage");
 }
 
 // replace_with_range() takes a range whose end may have a type of its own, single-pass ranges included.

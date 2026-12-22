@@ -172,6 +172,22 @@ TEST_CASE("log/backend/nested_call_discarded") {
   toy::log::Backend::setSink(nullptr);
 }
 
+// Doubled braces in a log pattern reach the sink as single braces.
+TEST_CASE("log/backend/escaped_braces_stream_to_sink") {
+  toy::chrono::initialize();
+
+  RecordingSink sink;
+  toy::log::Backend::setSink(&sink);
+
+  constexpr toy::log::Metadata meta{"a{{b}}c", "log_backend.test.cpp", 1, toy::log::Level::Info};
+
+  toy::log::Backend::push(meta, "a{{b}}c");
+
+  CHECK(sink.text() == toy::StringView{"a{b}c"});
+
+  toy::log::Backend::setSink(nullptr);
+}
+
 // A message longer than LOG_MESSAGE_CAPACITY reaches the sink whole.
 TEST_CASE("log/backend/long_message_streams_whole") {
   toy::chrono::initialize();
