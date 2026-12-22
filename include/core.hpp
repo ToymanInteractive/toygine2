@@ -325,6 +325,7 @@ using std::strong_ordering;
 #include "core/format.hpp"
 #include "core/format_custom.hpp"
 #include "core/hashes.hpp"
+#include "core/log_backend.hpp"
 #include "core/log_isink.hpp"
 #include "core/log_level.hpp"
 #include "core/log_metadata.hpp"
@@ -342,6 +343,7 @@ using std::strong_ordering;
 #include "core/chrono_stopwatch.inl"
 #include "core/chrono_time_stamp.inl"
 #include "core/format.inl"
+#include "core/log_backend.inl"
 #include "core/string.inl"
 #include "core/string_view.inl"
 
