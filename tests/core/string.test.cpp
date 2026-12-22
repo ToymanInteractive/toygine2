@@ -661,7 +661,7 @@ TEST_CASE("string/construction_from_iterators") {
 }
 
 #if defined(__cpp_lib_ranges_to_container)
-// A single-pass construction grows a storage that relocates its buffer as it fills.
+// A single-pass range fills a relocating storage one character at a time.
 TEST_CASE("string/construction_single_pass_growth") {
   const Relocating string(SinglePassIterator(sampleText), SinglePassIterator(sampleText + sampleLength));
   CHECK(firstDifference(string, sampleText, sampleLength) == sampleLength + 1);
@@ -670,7 +670,7 @@ TEST_CASE("string/construction_single_pass_growth") {
                                            SinglePassIterator(sampleText + sampleLength)),
                                 sampleText, sampleLength)
                   == sampleLength + 1,
-                "a single-pass range must grow a relocating storage and keep every character");
+                "a single-pass range must fill a relocating storage without losing a character");
 }
 
 // A range tagged with std::from_range is copied whole.
@@ -2160,7 +2160,7 @@ TEST_CASE("string/replacement_from_single_pass") {
                 "a full string must take a shorter single-pass replacement");
 }
 
-// A single-pass replacement grows a storage that relocates its buffer as it fills.
+// A single-pass replacement grows a relocating storage one character at a time.
 TEST_CASE("string/replacement_single_pass_growth") {
   constexpr auto growing = [](Relocating & string) {
     string.replace(string.begin() + substringOffset, string.cbegin() + substringOffset + 1,
@@ -2170,7 +2170,7 @@ TEST_CASE("string/replacement_single_pass_growth") {
   CHECK(editedDifference<Relocating>(growing, "plabcyer") == fullMatch("plabcyer"));
 
   static_assert(editedDifference<Relocating>(growing, "plabcyer") == fullMatch("plabcyer"),
-                "a single-pass replacement must grow a relocating storage");
+                "a single-pass replacement must grow a relocating storage without losing a character");
 }
 
 // replace_with_range() takes a range whose end may have a type of its own, single-pass ranges included.
