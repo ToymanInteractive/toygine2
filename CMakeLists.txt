@@ -174,6 +174,7 @@ set(HDR_CORE_LIST
     include/core/log_level.hpp
     include/core/log_metadata.hpp
     include/core/log_record.hpp
+    include/core/log_backend.hpp
     include/core/memory.hpp
     include/core/platform.hpp
     include/core/string_like.hpp
@@ -184,6 +185,7 @@ set(INL_CORE_LIST
     include/core/chrono_calendar_time.inl
     include/core/chrono_stopwatch.inl
     include/core/chrono_time_stamp.inl
+    include/core/log_backend.inl
     include/core/detail/fixed_string_storage.inl
     include/core/detail/format_arg.inl
     include/core/detail/format_context.inl
