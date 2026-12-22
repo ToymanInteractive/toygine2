@@ -55,30 +55,28 @@ namespace toy::log {
   \code
   #include "core.hpp"
 
-  class LastRecordSink final : public toy::log::ISink {
+  class RecordCounterSink final : public toy::log::ISink {
   public:
-    ~LastRecordSink() noexcept override = default;
+    ~RecordCounterSink() noexcept = default;
 
-    void begin(const toy::log::Metadata & meta, toy::chrono::TimeStamp timestamp) noexcept override {
-      _meta      = &meta;
-      _timestamp = timestamp;
+    void begin(const toy::log::Metadata &, toy::chrono::TimeStamp) noexcept override {
+      ++_records;
     }
 
-    void write(toy::StringView text) noexcept override {
-      _text = text;
+    void write(toy::span<const char> text) noexcept override {
+      _bytes += text.size();
     }
 
     void end() noexcept override { }
 
   private:
-    const toy::log::Metadata * _meta      = nullptr;
-    toy::chrono::TimeStamp     _timestamp{};
-    toy::StringView            _text{};
+    size_t _records = 0;
+    size_t _bytes   = 0;
   };
 
   static constexpr toy::log::Metadata metadata{"asset {} loaded", __FILE__, __LINE__, toy::log::Level::Info};
 
-  LastRecordSink   sink;
+  RecordCounterSink sink;
   toy::log::ISink & target = sink;
   target.begin(metadata, toy::chrono::TimeStamp{});
   target.write("asset player loaded");
@@ -109,9 +107,6 @@ public:
   /// Constructs the interface part of a derived sink.
   ISink() noexcept = default;
 
-  /// Destroys the sink; virtual, so deleting a derived sink through a pointer to its interface runs its own destructor.
-  virtual ~ISink() noexcept;
-
   TOYGINE_NO_COPY_MOVE(ISink);
 
   /*!
@@ -138,12 +133,14 @@ public:
     directly, with no separator and no intermediate buffer.
 
     \param  text  Characters to write; several pieces arrive per record.
+    \post   The open record holds \a text appended after the pieces written before it; the record
+            stays open until end().
     \note   Borrows \a text for the call only; a sink that keeps the message copies it.
 
     \sa begin()
     \sa end()
   */
-  virtual void write(StringView text) noexcept = 0;
+  virtual void write(span<const char> text) noexcept = 0;
 
   /*!
     \brief  Closes the record begin() opened.
@@ -154,6 +151,11 @@ public:
     \sa begin()
   */
   virtual void end() noexcept = 0;
+
+protected:
+  /// Destroys the sink; protected and non-virtual, so only the derived type destroys it and no deleting destructor
+  /// reaches a heapless target.
+  ~ISink() noexcept;
 };
 
 } // namespace toy::log

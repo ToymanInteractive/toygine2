@@ -43,7 +43,7 @@ public:
     _events[_count++] = event::begin;
   }
 
-  void write(toy::StringView) noexcept override {
+  void write(toy::span<const char>) noexcept override {
     _events[_count++] = event::write;
   }
 
@@ -60,9 +60,37 @@ private:
   size_t               _count{0};
 };
 
+class BeginWriteSink : public toy::log::ISink {
+public:
+  void begin(const toy::log::Metadata &, toy::chrono::TimeStamp) noexcept override {}
+
+  void write(toy::span<const char>) noexcept override {}
+};
+
+class BeginEndSink : public toy::log::ISink {
+public:
+  void begin(const toy::log::Metadata &, toy::chrono::TimeStamp) noexcept override {}
+
+  void end() noexcept override {}
+};
+
+class WriteEndSink : public toy::log::ISink {
+public:
+  void write(toy::span<const char>) noexcept override {}
+
+  void end() noexcept override {}
+};
+
 } // namespace
 
-static_assert(std::is_abstract_v<toy::log::ISink>, "ISink stays an interface: all three operations are pure");
+TEST_CASE("log/isink/all_operations_pure") {
+  static_assert(std::is_abstract_v<toy::log::ISink>, "ISink stays an interface: begin, write and end are all pure");
+  static_assert(std::is_abstract_v<BeginWriteSink>, "a sink without end() stays abstract: end() is pure");
+  static_assert(std::is_abstract_v<BeginEndSink>, "a sink without write() stays abstract: write() is pure");
+  static_assert(std::is_abstract_v<WriteEndSink>, "a sink without begin() stays abstract: begin() is pure");
+  static_assert(!std::is_destructible_v<toy::log::ISink>,
+                "a sink is destroyed only through its own type: the interface destructor is protected");
+}
 
 TEST_CASE("log/isink/call_sequence") {
   SequenceSink                 sink;
