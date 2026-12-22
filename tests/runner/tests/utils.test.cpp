@@ -91,9 +91,9 @@ template <std::size_t Capacity>
 
 // absoluteValue drops the sign and leaves a positive value alone.
 TEST_CASE("test::detail/absolute_value/drops_the_sign") {
-  REQUIRE(toy::test::detail::absoluteValue(-1.5) == 1.5);
-  REQUIRE(toy::test::detail::absoluteValue(1.5) == 1.5);
-  REQUIRE(toy::test::detail::absoluteValue(0.0) == 0.0);
+  CHECK(toy::test::detail::absoluteValue(-1.5) == 1.5);
+  CHECK(toy::test::detail::absoluteValue(1.5) == 1.5);
+  CHECK(toy::test::detail::absoluteValue(0.0) == 0.0);
 
   static_assert(toy::test::detail::absoluteValue(-1.5) == 1.5, "a negative value must lose its sign");
   static_assert(toy::test::detail::absoluteValue(1.5) == 1.5, "a positive value must survive unchanged");
@@ -103,9 +103,9 @@ TEST_CASE("test::detail/absolute_value/drops_the_sign") {
 
 // compareNames orders by the first differing byte and reports equality as zero.
 TEST_CASE("test::detail/compare_names/orders_lexicographically") {
-  REQUIRE(toy::test::detail::compareNames("abc", "abd") < 0);
-  REQUIRE(toy::test::detail::compareNames("abd", "abc") > 0);
-  REQUIRE(toy::test::detail::compareNames("abc", "abc") == 0);
+  CHECK(toy::test::detail::compareNames("abc", "abd") < 0);
+  CHECK(toy::test::detail::compareNames("abd", "abc") > 0);
+  CHECK(toy::test::detail::compareNames("abc", "abc") == 0);
 
   static_assert(toy::test::detail::compareNames("abc", "abd") < 0, "abc must order before abd");
   static_assert(toy::test::detail::compareNames("abc", "abc") == 0, "equal names must compare equal");
@@ -113,8 +113,8 @@ TEST_CASE("test::detail/compare_names/orders_lexicographically") {
 
 // A prefix orders before the longer name that contains it.
 TEST_CASE("test::detail/compare_names/prefix_orders_first") {
-  REQUIRE(toy::test::detail::compareNames("core", "core/utils") < 0);
-  REQUIRE(toy::test::detail::compareNames("core/utils", "core") > 0);
+  CHECK(toy::test::detail::compareNames("core", "core/utils") < 0);
+  CHECK(toy::test::detail::compareNames("core/utils", "core") > 0);
 
   static_assert(toy::test::detail::compareNames("core", "core/utils") < 0,
                 "a prefix must order before the longer name");
@@ -122,7 +122,7 @@ TEST_CASE("test::detail/compare_names/prefix_orders_first") {
 
 // Bytes above 127 compare as unsigned, so ordering stays total on every target.
 TEST_CASE("test::detail/compare_names/compares_bytes_as_unsigned") {
-  REQUIRE(toy::test::detail::compareNames("\x{7f}", "\x{80}") < 0);
+  CHECK(toy::test::detail::compareNames("\x{7f}", "\x{80}") < 0);
 
   static_assert(toy::test::detail::compareNames("\x{7f}", "\x{80}") < 0, "byte 0x80 must order after byte 0x7f");
 }
@@ -132,9 +132,9 @@ TEST_CASE("test::detail/append_text/copies_and_advances_offset") {
   char              buffer[8] = {};
   const std::size_t written   = toy::test::detail::appendText(buffer, 0, "ok");
 
-  REQUIRE(written == 2);
-  REQUIRE(buffer[0] == 'o');
-  REQUIRE(buffer[1] == 'k');
+  CHECK(written == 2);
+  CHECK(buffer[0] == 'o');
+  CHECK(buffer[1] == 'k');
 
   constexpr auto copied = appendTextInto<8>("ok");
   static_assert(copied.written == 2, "appendText must return the offset past the two bytes it wrote");
@@ -147,8 +147,8 @@ TEST_CASE("test::detail/append_text/truncates_at_capacity") {
   char              buffer[3] = {};
   const std::size_t written   = toy::test::detail::appendText(buffer, 0, "abcdef");
 
-  REQUIRE(written == 3);
-  REQUIRE(buffer[2] == 'c');
+  CHECK(written == 3);
+  CHECK(buffer[2] == 'c');
 
   constexpr auto truncated = appendTextInto<3>("abcdef");
   static_assert(truncated.written == 3, "a truncated append must return the capacity");
@@ -160,8 +160,8 @@ TEST_CASE("test::detail/append_text/writes_nothing_at_a_full_buffer") {
   char              buffer[4] = {};
   const std::size_t written   = toy::test::detail::appendText(buffer, sizeof(buffer), "abc");
 
-  REQUIRE(written == sizeof(buffer));
-  REQUIRE(buffer[0] == '\0');
+  CHECK(written == sizeof(buffer));
+  CHECK(buffer[0] == '\0');
 
   constexpr auto full = appendTextAt<4>(4, "abc");
   static_assert(full.written == 4, "an append at capacity must return the capacity");
@@ -173,11 +173,11 @@ TEST_CASE("test::detail/append_escaped/escapes_hash_and_backslash") {
   char              buffer[16] = {};
   const std::size_t written    = toy::test::detail::appendEscaped(buffer, 0, "a#b\\c");
 
-  REQUIRE(written == 7);
-  REQUIRE(buffer[1] == '\\');
-  REQUIRE(buffer[2] == '#');
-  REQUIRE(buffer[4] == '\\');
-  REQUIRE(buffer[5] == '\\');
+  CHECK(written == 7);
+  CHECK(buffer[1] == '\\');
+  CHECK(buffer[2] == '#');
+  CHECK(buffer[4] == '\\');
+  CHECK(buffer[5] == '\\');
 
   constexpr auto escaped = appendEscapedInto<16>("a#b\\c");
   static_assert(escaped.written == 7, "two escaped bytes must cost one extra byte each");
@@ -202,9 +202,9 @@ TEST_CASE("test::detail/append_quoted/wraps_text_and_doubles_the_apostrophe") {
   char              buffer[16] = {};
   const std::size_t written    = toy::test::detail::appendQuoted(buffer, 0, "a'b");
 
-  REQUIRE(written == 6);
-  REQUIRE(buffer[0] == '\'');
-  REQUIRE(buffer[5] == '\'');
+  CHECK(written == 6);
+  CHECK(buffer[0] == '\'');
+  CHECK(buffer[5] == '\'');
 
   constexpr auto quoted = appendQuotedInto<16>("a'b");
   static_assert(quoted.written == 6, "two quotes and a doubled apostrophe must cost three bytes over the text");
@@ -242,9 +242,9 @@ TEST_CASE("test::detail/append_integer/writes_decimal_digits") {
   char              buffer[8] = {};
   const std::size_t written   = toy::test::detail::appendInteger(buffer, 0, 1024);
 
-  REQUIRE(written == 4);
-  REQUIRE(buffer[0] == '1');
-  REQUIRE(buffer[3] == '4');
+  CHECK(written == 4);
+  CHECK(buffer[0] == '1');
+  CHECK(buffer[3] == '4');
 
   constexpr auto formatted = appendIntegerInto<8>(1024);
   static_assert(formatted.written == 4, "1024 must format as four digits");
@@ -257,8 +257,8 @@ TEST_CASE("test::detail/append_integer/writes_zero_as_single_digit") {
   char              buffer[4] = {};
   const std::size_t written   = toy::test::detail::appendInteger(buffer, 0, 0);
 
-  REQUIRE(written == 1);
-  REQUIRE(buffer[0] == '0');
+  CHECK(written == 1);
+  CHECK(buffer[0] == '0');
 
   constexpr auto zero = appendIntegerInto<4>(0);
   static_assert(zero.written == 1, "zero must format as one digit");
@@ -270,10 +270,10 @@ TEST_CASE("test::detail/append_integer/writes_most_negative_value") {
   char              buffer[24] = {};
   const std::size_t written    = toy::test::detail::appendInteger(buffer, 0, -9223372036854775807LL - 1LL);
 
-  REQUIRE(written == 20);
-  REQUIRE(buffer[0] == '-');
-  REQUIRE(buffer[1] == '9');
-  REQUIRE(buffer[19] == '8');
+  CHECK(written == 20);
+  CHECK(buffer[0] == '-');
+  CHECK(buffer[1] == '9');
+  CHECK(buffer[19] == '8');
 
   constexpr auto mostNegative = appendIntegerInto<24>(-9223372036854775807LL - 1LL);
   static_assert(mostNegative.written == 20, "the most negative value must format as a sign and nineteen digits");
@@ -286,8 +286,8 @@ TEST_CASE("test::detail/append_integer/writes_nothing_at_a_full_buffer") {
   char              buffer[4] = {};
   const std::size_t written   = toy::test::detail::appendInteger(buffer, sizeof(buffer), -42);
 
-  REQUIRE(written == sizeof(buffer));
-  REQUIRE(buffer[0] == '\0');
+  CHECK(written == sizeof(buffer));
+  CHECK(buffer[0] == '\0');
 
   constexpr auto full = appendIntegerAt<4>(4, -42);
   static_assert(full.written == 4, "an append at capacity must return the capacity");

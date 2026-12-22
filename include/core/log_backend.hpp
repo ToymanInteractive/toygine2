@@ -96,6 +96,8 @@ namespace toy::log {
   * **Lifetime**: the installed sink is borrowed; the caller keeps it alive until setSink() installs another sink or
     \c nullptr. A sink replaced while push() is running still receives the rest of the open record and must stay alive
     until push() returns.
+  * **Single record owner**: one caller feeds an installed sink, through push() or direct \ref toy::log::ISink calls;
+    the recursion guard catches only push() called from inside push().
   * **Thread safety**: the backend synchronizes nothing; setSink() and push() are not safe to call concurrently.
   * **Determinism**: the message text depends only on the pattern and arguments; the time stamp comes from
     toy::chrono::TimeStamp::now().
