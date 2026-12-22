@@ -19,10 +19,10 @@
 //
 /*!
   \file   log_isink.hpp
-  \brief  Interface a log destination implements to receive formatted records.
+  \brief  Interface a log destination implements to receive streamed log records.
 
-  Defines \ref toy::log::ISink, the abstract base a sink derives from: a caller hands it one \ref toy::log::Record at a
-  time, and the derived class decides where the text goes.
+  Defines \ref toy::log::ISink, the abstract base a sink derives from to receive log records; the
+  derived class decides what reaches its destination.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -30,99 +30,133 @@
 #ifndef INCLUDE_CORE_LOG_ISINK_HPP_
 #define INCLUDE_CORE_LOG_ISINK_HPP_
 
-#include "log_record.hpp"
+#include "log_metadata.hpp"
 
 namespace toy::log {
 
 /*!
-  \class ISink
-  \brief Abstract destination of formatted log records.
+  \class  ISink
+  \brief  Abstract destination of streamed log records.
 
-  Interface with one operation: write() hands the sink a \ref toy::log::Record, and the derived class decides what
-  reaches its destination and whether it keeps the text. The interface holds no state, so the cost of a call and every
-  guarantee beyond it belong to the derived sink.
+  One record at a time: begin() opens it, write() delivers the message pieces, end() closes it.
+  The interface holds no state, so the cost of a call and every guarantee beyond it belong to the
+  derived sink.
 
   \section sink_features Key Features
 
-  * **Runtime polymorphism**: a caller writes through a \ref toy::log::ISink reference, so the destination changes
-    without recompiling the caller.
+  * **Runtime polymorphism**: a caller writes through a \ref toy::log::ISink reference, so the
+    destination changes without recompiling the caller.
   * **Fixed address**: copy and move are deleted, so a sink stays where its callers reference it.
-  * **No failure path**: write() is \c noexcept and returns nothing, so a call site handles no error.
-  * **Exception safety**: no operation throws; exceptions are off in the build.
+  * **No failure path**: every operation is \c noexcept and returns nothing, so a call site
+    handles no error.
 
   \section sink_usage Usage Example
 
   \code
   #include "core.hpp"
 
-  class LastRecordSink final : public toy::log::ISink {
+  class RecordCounterSink final : public toy::log::ISink {
   public:
-    LastRecordSink() noexcept = default;
+    ~RecordCounterSink() noexcept = default;
 
-    ~LastRecordSink() noexcept override = default;
-
-    TOYGINE_NO_COPY_MOVE(LastRecordSink);
-
-    void write(const toy::log::Record & record) noexcept override {
-      _last = record;
+    void begin(const toy::log::Metadata &, toy::chrono::TimeStamp) noexcept override {
+      ++_records;
     }
 
+    void write(toy::span<const char> text) noexcept override {
+      _bytes += text.size();
+    }
+
+    void end() noexcept override { }
+
   private:
-    toy::log::Record _last;
+    size_t _records = 0;
+    size_t _bytes   = 0;
   };
 
-  static constexpr toy::log::Metadata metadata{"asset {} loaded", __FILE__, __LINE__, toy::log::Level::Info};
+  static constexpr toy::log::Metadata  metadata{"asset {} loaded", __FILE__, __LINE__, toy::log::Level::Info};
+  static constexpr toy::StringView message{"asset player loaded"};
 
-  LastRecordSink   sink;
+  RecordCounterSink sink;
   toy::log::ISink & target = sink;
-  target.write({.meta = &metadata, .timestamp = 0, .message = "asset player loaded"});
+  target.begin(metadata, toy::chrono::TimeStamp{});
+  target.write({message.data(), message.size()});
+  target.end();
   \endcode
 
   \section sink_performance Performance Characteristics
 
-  * **write()**: one virtual call, plus whatever the derived sink does with the record.
-  * **Memory usage**: one pointer to the virtual table on common ABIs; a derived sink adds its own fields.
+  * **begin(), write(), end()**: one virtual call each, plus whatever the derived sink does.
+  * **Memory usage**: one pointer to the virtual table on common ABIs; a derived sink adds its
+    own fields.
 
   \section sink_safety Safety Guarantees
 
-  * **Lifetime**: the caller owns the record passed to write(), and the interface promises nothing about it once the
-    call returns, so a sink keeps a copy, never a pointer.
-  * **Contracts**: the interface checks nothing; each derived sink states what it requires of a record, a null
-    \ref toy::log::Record::meta included.
-  * **Memory safety**: the interface allocates nothing; a derived sink states its own allocation.
-  * **Thread safety**: nothing synchronizes a call. Whether write() may run on several threads at once is a property of
-    the derived sink.
+  * **Lifetime**: \a meta has to outlive the record it opens, and \a text the call it is passed
+    to; a sink that keeps either copies it.
+  * **Contracts**: the interface checks nothing; each derived sink states what it requires.
+  * **Memory safety**: the interface allocates nothing.
+  * **Thread safety**: nothing synchronizes a call. Whether one record may run on several threads
+    at once is a property of the derived sink.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
-  \section sink_compatibility Compatibility
-
-  * The interface allocates nothing and calls into no platform API, so it suits embedded and retro targets; a derived
-    sink states its own requirements.
-
-  \sa \ref toy::log::Record
   \sa \ref toy::log::Metadata
+  \sa \ref toy::chrono::TimeStamp
 */
 class ISink {
 public:
   /// Constructs the interface part of a derived sink.
   ISink() noexcept = default;
 
-  /// Destroys the sink; virtual, so deleting a derived sink through a pointer to its interface runs its own destructor.
-  virtual ~ISink() noexcept;
-
   TOYGINE_NO_COPY_MOVE(ISink);
 
   /*!
-    \brief Hands one formatted record to the sink.
+    \brief  Opens one record on the sink.
 
-    The derived sink decides what reaches its destination: the message text, the metadata the record points at, the
-    time stamp, or any part of them.
+    The derived sink decides what of the call it renders up front: the format string, the source
+    location, the severity, the time stamp, or none of them.
 
-    \param record Record to write, owned by the caller.
+    \param  meta       Metadata of the call the record streams from.
+    \param  timestamp  Time of the call.
+    \post   The sink is inside the record: write() delivers the message pieces until end() closes
+            the record.
+    \note   Borrows \a meta until end(); a sink that keeps it copies it.
 
-    \note Borrows \a record for the call only; a sink that keeps the message copies the record.
+    \sa write()
+    \sa end()
   */
-  virtual void write(const Record & record) noexcept = 0;
+  virtual void begin(const Metadata & meta, chrono::TimeStamp timestamp) noexcept = 0;
+
+  /*!
+    \brief  Streams one piece of the message text.
+
+    Pieces arrive in pattern order, a literal run or one rendered argument each, and join
+    directly, with no separator and no intermediate buffer.
+
+    \param  text  Characters to write; several pieces arrive per record.
+    \post   The open record holds \a text appended after the pieces written before it; the record
+            stays open until end().
+    \note   Borrows \a text for the call only; a sink that keeps the message copies it.
+
+    \sa begin()
+    \sa end()
+  */
+  virtual void write(span<const char> text) noexcept = 0;
+
+  /*!
+    \brief  Closes the record begin() opened.
+
+    \post   The sink is outside the record; the destination holds whatever the derived sink wrote
+            while the record was open.
+
+    \sa begin()
+  */
+  virtual void end() noexcept = 0;
+
+protected:
+  /// Destroys the sink; protected and non-virtual, so only the derived type destroys it and no deleting destructor
+  /// reaches a heapless target.
+  ~ISink() noexcept;
 };
 
 } // namespace toy::log
