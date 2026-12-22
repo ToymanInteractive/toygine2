@@ -31,7 +31,7 @@
 namespace toy::application {
 
 uint32_t BaseApplication::pid() noexcept {
-  static_assert(sizeof(uint32_t) >= sizeof(u32), "uint32_t must hold a 3DS process ID");
+  static_assert(sizeof(uint32_t) == sizeof(u32), "uint32_t must have the same size as u32");
 
   u32  id     = 0;
   auto result = svcGetProcessId(&id, CUR_PROCESS_HANDLE);

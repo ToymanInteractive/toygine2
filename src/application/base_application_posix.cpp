@@ -31,7 +31,7 @@
 namespace toy::application {
 
 uint32_t BaseApplication::pid() noexcept {
-  static_assert(sizeof(uint32_t) >= sizeof(pid_t), "uint32_t must hold a POSIX process ID");
+  static_assert(sizeof(uint32_t) == sizeof(pid_t), "uint32_t must have the same size as pid_t");
 
   return bit_cast<uint32_t>(::getpid());
 }
