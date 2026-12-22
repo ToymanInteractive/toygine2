@@ -43,10 +43,11 @@ void Backend::push(const Metadata & meta, std::type_identity_t<detail::FormatStr
   if (_sink == nullptr || _inRecord)
     return;
 
-  _inRecord = true;
-  _sink->begin(meta, chrono::TimeStamp::now());
+  ISink * const activeSink = _sink;
+  _inRecord                = true;
+  activeSink->begin(meta, chrono::TimeStamp::now());
 
-  detail::LogSinkAdapter adapter{_sink};
+  detail::LogSinkAdapter adapter{activeSink};
   if constexpr (sizeof...(Args) == 0)
     static_cast<void>(detail::walk(adapter, StringView{meta.format}, span<const detail::FormatArg>{}));
   else {
@@ -54,7 +55,7 @@ void Backend::push(const Metadata & meta, std::type_identity_t<detail::FormatStr
     static_cast<void>(detail::walk(adapter, StringView{meta.format}, span<const detail::FormatArg>{storage}));
   }
 
-  _sink->end();
+  activeSink->end();
   _inRecord = false;
 }
 

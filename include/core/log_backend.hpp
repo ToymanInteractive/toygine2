@@ -19,10 +19,10 @@
 //
 /*!
   \file   log_backend.hpp
-  \brief  Static entry point that streams log calls into the installed sink.
+  \brief  The path a log call takes from the format engine to the installed sink.
 
-  Defines \ref toy::log::Backend, which holds the process-wide sink pointer and streams a log call through the format
-  engine, and \ref toy::detail::LogSinkAdapter, which provides put() for the format walk over a sink.
+  Defines \ref toy::log::Backend, the static entry point that streams a formatted call into the installed sink, and
+  \ref toy::detail::LogSinkAdapter, the sink interface toy::detail::walk() writes through.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -43,13 +43,12 @@ namespace toy::log {
 
   \section backend_features Key Features
 
-  * **Single entry point**: push() validates the pattern at the call site, packs the arguments, and streams the message
-    through the installed \ref toy::log::ISink.
+  * **Single entry point**: push() packs the arguments and streams the message through the installed
+    \ref toy::log::ISink.
   * **Streaming output**: literal runs and rendered arguments reach the sink as pieces, with no intermediate buffer and
     no message length cap.
   * **Recursion guard**: a log call issued while a record is open returns without touching the sink.
   * **No-op without a sink**: with no sink installed, push() returns before reading the clock or opening a record.
-  * **No allocation**: every operation stays on the stack.
 
   \section backend_usage Usage Example
 
@@ -95,7 +94,8 @@ namespace toy::log {
 
   * **Contracts**: push() states its preconditions; the backend checks none of them itself.
   * **Lifetime**: the installed sink is borrowed; the caller keeps it alive until setSink() installs another sink or
-    \c nullptr.
+    \c nullptr. A sink replaced while push() is running still receives the rest of the open record and must stay alive
+    until push() returns.
   * **Thread safety**: the backend synchronizes nothing; setSink() and push() are not safe to call concurrently.
   * **Determinism**: the message text depends only on the pattern and arguments; the time stamp comes from
     toy::chrono::TimeStamp::now().
@@ -131,8 +131,9 @@ public:
   /*!
     \brief Streams one log call to the installed sink.
 
-    Opens a record on the installed sink with \a meta and the current time, walks \a meta.format with \a args through
-    the format engine, and closes the record.
+    Opens a record on the sink installed at entry with \a meta and the current time, walks \a meta.format with \a args
+    through the format engine, and closes the record. The whole record stays on that sink even if setSink() installs
+    another one during the call.
 
     \tparam Args Argument types; each one packs through toy::detail::packArg().
 
@@ -140,13 +141,14 @@ public:
     \param pattern Pattern checked against sizeof...(Args) at the call site; the walk reads \a meta.format.
     \param args    Arguments the placeholders name.
 
-    \pre toy::chrono::initialize() has run; toy::chrono::TimeStamp::now() enforces it on GBA and MD with
-         assert_message.
+    \pre toy::chrono::initialize() has run.
     \pre \a pattern is valid for sizeof...(Args); toy::detail::FormatString rejects any other at the call site.
     \pre \a meta.format is valid for sizeof...(Args), checked by assert_message in debug builds when the walk starts.
+    \pre The sink that receives the record stays alive until the call returns, even if setSink() replaces it during
+         the call.
 
-    \post With a sink installed and no record open, the sink has opened and closed one record carrying the rendered
-          message.
+    \post With a sink installed and no record open, the sink installed at entry has opened and closed one record
+          carrying the rendered message.
 
     \sa setSink()
     \sa sink()

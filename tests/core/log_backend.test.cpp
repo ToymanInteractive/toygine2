@@ -32,6 +32,12 @@ public:
   void begin(const toy::log::Metadata & meta, toy::chrono::TimeStamp) noexcept override {
     _meta  = &meta;
     _begun = true;
+    if (_nextSink != nullptr)
+      toy::log::Backend::setSink(_nextSink);
+  }
+
+  void replaceSinkOnBegin(toy::log::ISink * nextSink) noexcept {
+    _nextSink = nextSink;
   }
 
   void write(toy::span<const char> text) noexcept override {
@@ -69,6 +75,7 @@ private:
   char                       _buffer[512]{};
   size_t                     _length{0};
   const toy::log::Metadata * _meta{nullptr};
+  toy::log::ISink *          _nextSink{nullptr};
   bool                       _begun{false};
   bool                       _ended{false};
 };
@@ -91,7 +98,6 @@ size_t formatCustom(toy::detail::FormatContext sink, const InnerLogger &) noexce
 
 } // namespace nested
 
-// A call streams the rendered message into the installed sink as one closed record.
 TEST_CASE("log/backend/stream_pieces_to_sink") {
   toy::chrono::initialize();
 
@@ -110,7 +116,29 @@ TEST_CASE("log/backend/stream_pieces_to_sink") {
   toy::log::Backend::setSink(nullptr);
 }
 
-// Without an installed sink a call is a no-op that never opens a record.
+TEST_CASE("log/backend/sink_swap_keeps_record") {
+  toy::chrono::initialize();
+
+  RecordingSink replacement;
+  RecordingSink sink;
+  sink.replaceSinkOnBegin(&replacement);
+  toy::log::Backend::setSink(&sink);
+
+  constexpr toy::log::Metadata meta{"value={}", "log_backend.test.cpp", 1, toy::log::Level::Info};
+
+  toy::log::Backend::push(meta, "value={}", 7);
+
+  CHECK(sink.text() == toy::StringView{"value=7"});
+  CHECK(sink.begun());
+  CHECK(sink.ended());
+  CHECK_FALSE(replacement.begun());
+  CHECK_FALSE(replacement.ended());
+  CHECK(replacement.length() == 0);
+  CHECK(toy::log::Backend::sink() == &replacement);
+
+  toy::log::Backend::setSink(nullptr);
+}
+
 TEST_CASE("log/backend/no_sink_no_op") {
   toy::chrono::initialize();
 
@@ -159,7 +187,7 @@ TEST_CASE("log/backend/long_message_streams_whole") {
 
   toy::log::Backend::push(meta, longPattern);
 
-  CHECK(sink.length() == 300);
+  CHECK(sink.length() == std::char_traits<char>::length(longPattern));
 
   toy::log::Backend::setSink(nullptr);
 }
