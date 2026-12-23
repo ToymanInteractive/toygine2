@@ -117,15 +117,17 @@ public:
     location, the severity, the time stamp, or none of them.
 
     \param  meta       Metadata of the call the record streams from.
-    \param  timestamp  Time of the call.
+    \param  timeStamp  Time of the call.
+
     \post   The sink is inside the record: write() delivers the message pieces until end() closes
             the record.
+
     \note   Borrows \a meta until end(); a sink that keeps it copies it.
 
     \sa write()
     \sa end()
   */
-  virtual void begin(const Metadata & meta, chrono::TimeStamp timestamp) noexcept = 0;
+  virtual void begin(const Metadata & meta, chrono::TimeStamp timeStamp) noexcept = 0;
 
   /*!
     \brief  Streams one piece of the message text.
@@ -134,6 +136,7 @@ public:
     directly, with no separator and no intermediate buffer.
 
     \param  text  Characters to write; several pieces arrive per record.
+
     \post   The open record holds \a text appended after the pieces written before it; the record
             stays open until end().
     \note   Borrows \a text for the call only; a sink that keeps the message copies it.
