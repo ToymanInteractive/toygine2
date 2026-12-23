@@ -88,9 +88,9 @@
   do {                                                                                                                 \
     static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
                                                                                     toy::log::Level::Error};           \
-    []<typename... Args>(const Args &... args) {                                                                       \
+    [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, args...);                            \
+                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else
@@ -116,9 +116,9 @@
   do {                                                                                                                 \
     static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
                                                                                     toy::log::Level::Warn};            \
-    []<typename... Args>(const Args &... args) {                                                                       \
+    [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, args...);                            \
+                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else
@@ -144,9 +144,9 @@
   do {                                                                                                                 \
     static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
                                                                                     toy::log::Level::Info};            \
-    []<typename... Args>(const Args &... args) {                                                                       \
+    [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, args...);                            \
+                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else
@@ -172,9 +172,9 @@
   do {                                                                                                                 \
     static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
                                                                                     toy::log::Level::Debug};           \
-    []<typename... Args>(const Args &... args) {                                                                       \
+    [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, args...);                            \
+                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else
@@ -200,9 +200,9 @@
   do {                                                                                                                 \
     static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
                                                                                     toy::log::Level::Trace};           \
-    []<typename... Args>(const Args &... args) {                                                                       \
+    [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, args...);                            \
+                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else

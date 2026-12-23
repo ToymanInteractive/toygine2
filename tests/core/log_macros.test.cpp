@@ -73,6 +73,11 @@ public:
   TOYGINE_NO_COPY_MOVE(SinkGuard);
 };
 
+template <typename... Args>
+void logFromTemplate() {
+  LOG_INFO("value={}", 7);
+}
+
 } // namespace
 
 TEST_CASE("log/macros/emits_formatted_record") {
@@ -122,5 +127,20 @@ TEST_CASE("log/macros/level_gate_follows_log_max_level") {
 #else
   LOG_DEBUG("visible {}", 1);
   CHECK(sink.text() == toy::StringView{"visible 1"});
+#endif
+}
+
+TEST_CASE("log/macros/usable_in_template_function") {
+  toy::chrono::initialize();
+
+  RecordingSink sink;
+  SinkGuard     guard{&sink};
+
+  logFromTemplate<int>();
+
+#if LOG_MAX_LEVEL < 30
+  CHECK(sink.length() == 0);
+#else
+  CHECK(sink.text() == toy::StringView{"value=7"});
 #endif
 }
