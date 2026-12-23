@@ -176,6 +176,7 @@ set(HDR_CORE_LIST
     include/core/log_metadata.hpp
     include/core/log_record.hpp
     include/core/log_backend.hpp
+    include/core/log_sink.hpp
     include/core/memory.hpp
     include/core/platform.hpp
     include/core/string_like.hpp
@@ -235,7 +236,8 @@ set(INL_TERMINAL_LIST
 if (TOYGINE_TARGET_PLATFORM STREQUAL "Windows Desktop")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_windows.cpp)
+                            src/core/chrono_windows.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_windows.cpp)
 
@@ -244,7 +246,8 @@ if (TOYGINE_TARGET_PLATFORM STREQUAL "Windows Desktop")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_posix.cpp)
+                            src/core/chrono_posix.cpp
+                            src/core/log_sink_posix.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_posix.cpp)
 
@@ -253,7 +256,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "macOS Desktop")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_posix.cpp)
+                            src/core/chrono_posix.cpp
+                            src/core/log_sink_posix.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_posix.cpp)
 
@@ -266,7 +270,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
   list(APPEND PRIVATE_LIB_LIST font8x8::font8x8)
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_md.cpp)
+                            src/core/chrono_md.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_TERMINAL_LIST src/terminal/application_md.cpp
                                 src/terminal/application_tty.cpp
@@ -283,7 +288,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GBA")
                                font8x8::font8x8)
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_gba.cpp)
+                            src/core/chrono_gba.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_TERMINAL_LIST src/terminal/application_gba.cpp
                                 src/terminal/application_tty.cpp
@@ -298,7 +304,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo DS")
   list(APPEND PRIVATE_LIB_LIST font8x8::font8x8)
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_nds.cpp)
+                            src/core/chrono_nds.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_TERMINAL_LIST src/terminal/application_nds.cpp
                                 src/terminal/application_tty.cpp
@@ -309,7 +316,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo DS")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 3DS")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_3ds.cpp)
+                            src/core/chrono_3ds.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_3ds.cpp)
 
@@ -318,7 +326,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 3DS")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Switch")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_switch.cpp)
+                            src/core/chrono_switch.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_switch.cpp)
 
@@ -327,7 +336,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Switch")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 64")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_n64.cpp)
+                            src/core/chrono_n64.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
 
@@ -336,7 +346,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo 64")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GameCube")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_ogc.cpp)
+                            src/core/chrono_ogc.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
 
@@ -345,7 +356,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GameCube")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_ogc.cpp)
+                            src/core/chrono_ogc.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
 
@@ -354,7 +366,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii")
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii U")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_wii_u.cpp)
+                            src/core/chrono_wii_u.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_wii_u.cpp)
 
@@ -363,7 +376,8 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii U")
 else ()
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
-                            src/core/chrono_stub.cpp)
+                            src/core/chrono_stub.cpp
+                            src/core/log_sink_stub.cpp)
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_stub.cpp)
 
