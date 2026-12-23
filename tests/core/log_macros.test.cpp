@@ -60,45 +60,61 @@ private:
   const toy::log::Metadata * _meta{nullptr};
 };
 
+class SinkGuard final {
+public:
+  explicit SinkGuard(toy::log::ISink * sink) noexcept {
+    toy::log::Backend::setSink(sink);
+  }
+
+  ~SinkGuard() noexcept {
+    toy::log::Backend::setSink(nullptr);
+  }
+
+  TOYGINE_NO_COPY_MOVE(SinkGuard);
+};
+
 } // namespace
 
 TEST_CASE("log/macros/emits_formatted_record") {
   toy::chrono::initialize();
 
   RecordingSink sink;
-  toy::log::Backend::setSink(&sink);
+  SinkGuard     guard{&sink};
 
   LOG_INFO("value={}", 7);
 
+#if LOG_MAX_LEVEL < 30
+  CHECK(sink.length() == 0);
+#else
   CHECK(sink.text() == toy::StringView{"value=7"});
   REQUIRE(sink.meta() != nullptr);
   CHECK(sink.meta()->level == toy::log::Level::Info);
-  CHECK(toy::StringView{sink.meta()->file} == toy::StringView{"log_macros.test.cpp"});
-
-  toy::log::Backend::setSink(nullptr);
+  CHECK(toy::StringView{sink.meta()->file} == toy::StringView{TOY_LOG_FILE});
+#endif
 }
 
 TEST_CASE("log/macros/no_arguments") {
   toy::chrono::initialize();
 
   RecordingSink sink;
-  toy::log::Backend::setSink(&sink);
+  SinkGuard     guard{&sink};
 
   LOG_WARN("plain");
 
+#if LOG_MAX_LEVEL < 20
+  CHECK(sink.length() == 0);
+#else
   CHECK(sink.text() == toy::StringView{"plain"});
   REQUIRE(sink.meta() != nullptr);
   CHECK(sink.meta()->level == toy::log::Level::Warn);
-
-  toy::log::Backend::setSink(nullptr);
+#endif
 }
 
-// LOG_DEBUG emits with LOG_MAX_LEVEL at 40 or above and compiles out below; the case expects whichever build runs.
 TEST_CASE("log/macros/level_gate_follows_log_max_level") {
   toy::chrono::initialize();
 
   RecordingSink sink;
-  toy::log::Backend::setSink(&sink);
+  SinkGuard     guard{&sink};
 
 #if LOG_MAX_LEVEL < 40
   LOG_DEBUG("hidden {}", 1);
@@ -107,6 +123,4 @@ TEST_CASE("log/macros/level_gate_follows_log_max_level") {
   LOG_DEBUG("visible {}", 1);
   CHECK(sink.text() == toy::StringView{"visible 1"});
 #endif
-
-  toy::log::Backend::setSink(nullptr);
 }
