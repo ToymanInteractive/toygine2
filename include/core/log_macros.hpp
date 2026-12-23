@@ -22,7 +22,7 @@
   \brief  Call-site logging macros with a preprocessor level gate.
 
   Defines LOG_ERROR, LOG_WARN, LOG_INFO, LOG_DEBUG, and LOG_TRACE, which stream a formatted message through
-  toy::log::Backend at a fixed severity, and TOY_LOG_FILE, the file name they pass in the call metadata.
+  toy::log::Backend::push() at a fixed severity, and TOY_LOG_FILE, the file name recorded in \ref toy::log::Metadata.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -36,10 +36,10 @@
   \def    TOY_LOG_FILE
   \brief  Source file name the \c LOG_* macros record in \ref toy::log::Metadata.
 
-  Expands to \c __FILE_NAME__, where the compiler provides it, and to \c __FILE__ otherwise, so the metadata carries
-  just the file name instead of the path the compiler was given.
+  Prefers \c __FILE_NAME__ so metadata carries the base name instead of the full path, and falls back to
+  \c __FILE__ elsewhere.
 
-  \note Internal to the logging macros; call sites do not spell it.
+  \note Internal to the logging macros; call sites use the \c LOG_* macros instead.
 */
 #ifdef __FILE_NAME__
 #define TOY_LOG_FILE __FILE_NAME__
@@ -51,12 +51,11 @@
   \def    LOG_ERROR
   \brief  Logs a message at \ref toy::log::Level::Error through toy::log::Backend::push().
 
-  Expands to a toy::log::Backend::push() call whose metadata holds \a pattern, the call site's file and line, and
-  \ref toy::log::Level::Error. When LOG_MAX_LEVEL is below \c 10, the invocation expands to \c static_cast<void>(0),
-  so neither the pattern nor the arguments reach the binary.
+  When \c LOG_MAX_LEVEL is below \c 10, the invocation expands to \c static_cast<void>(0), so the pattern and
+  arguments never reach the binary.
 
-  \param pattern Format pattern checked against the arguments at the call site.
-  \param ...     Arguments the placeholders in \a pattern name; empty when \a pattern has none.
+  \param pattern Format pattern whose placeholders are checked against the arguments at the call site.
+  \param ...     Arguments for the placeholders in \a pattern; empty when the pattern has none.
 
   \pre toy::chrono::initialize() has run, as toy::log::Backend::push() requires.
 
@@ -76,12 +75,11 @@
   \def    LOG_WARN
   \brief  Logs a message at \ref toy::log::Level::Warn through toy::log::Backend::push().
 
-  Expands to a toy::log::Backend::push() call whose metadata holds \a pattern, the call site's file and line, and
-  \ref toy::log::Level::Warn. When LOG_MAX_LEVEL is below \c 20, the invocation expands to \c static_cast<void>(0),
-  so neither the pattern nor the arguments reach the binary.
+  When \c LOG_MAX_LEVEL is below \c 20, the invocation expands to \c static_cast<void>(0), so the pattern and
+  arguments never reach the binary.
 
-  \param pattern Format pattern checked against the arguments at the call site.
-  \param ...     Arguments the placeholders in \a pattern name; empty when \a pattern has none.
+  \param pattern Format pattern whose placeholders are checked against the arguments at the call site.
+  \param ...     Arguments for the placeholders in \a pattern; empty when the pattern has none.
 
   \pre toy::chrono::initialize() has run, as toy::log::Backend::push() requires.
 
@@ -101,12 +99,11 @@
   \def    LOG_INFO
   \brief  Logs a message at \ref toy::log::Level::Info through toy::log::Backend::push().
 
-  Expands to a toy::log::Backend::push() call whose metadata holds \a pattern, the call site's file and line, and
-  \ref toy::log::Level::Info. When LOG_MAX_LEVEL is below \c 30, the invocation expands to \c static_cast<void>(0),
-  so neither the pattern nor the arguments reach the binary.
+  When \c LOG_MAX_LEVEL is below \c 30, the invocation expands to \c static_cast<void>(0), so the pattern and
+  arguments never reach the binary.
 
-  \param pattern Format pattern checked against the arguments at the call site.
-  \param ...     Arguments the placeholders in \a pattern name; empty when \a pattern has none.
+  \param pattern Format pattern whose placeholders are checked against the arguments at the call site.
+  \param ...     Arguments for the placeholders in \a pattern; empty when the pattern has none.
 
   \pre toy::chrono::initialize() has run, as toy::log::Backend::push() requires.
 
@@ -126,12 +123,11 @@
   \def    LOG_DEBUG
   \brief  Logs a message at \ref toy::log::Level::Debug through toy::log::Backend::push().
 
-  Expands to a toy::log::Backend::push() call whose metadata holds \a pattern, the call site's file and line, and
-  \ref toy::log::Level::Debug. When LOG_MAX_LEVEL is below \c 40, the invocation expands to \c static_cast<void>(0),
-  so neither the pattern nor the arguments reach the binary.
+  When \c LOG_MAX_LEVEL is below \c 40, the invocation expands to \c static_cast<void>(0), so the pattern and
+  arguments never reach the binary.
 
-  \param pattern Format pattern checked against the arguments at the call site.
-  \param ...     Arguments the placeholders in \a pattern name; empty when \a pattern has none.
+  \param pattern Format pattern whose placeholders are checked against the arguments at the call site.
+  \param ...     Arguments for the placeholders in \a pattern; empty when the pattern has none.
 
   \pre toy::chrono::initialize() has run, as toy::log::Backend::push() requires.
 
@@ -151,12 +147,11 @@
   \def    LOG_TRACE
   \brief  Logs a message at \ref toy::log::Level::Trace through toy::log::Backend::push().
 
-  Expands to a toy::log::Backend::push() call whose metadata holds \a pattern, the call site's file and line, and
-  \ref toy::log::Level::Trace. When LOG_MAX_LEVEL is below \c 50, the invocation expands to \c static_cast<void>(0),
-  so neither the pattern nor the arguments reach the binary.
+  When \c LOG_MAX_LEVEL is below \c 50, the invocation expands to \c static_cast<void>(0), so the pattern and
+  arguments never reach the binary.
 
-  \param pattern Format pattern checked against the arguments at the call site.
-  \param ...     Arguments the placeholders in \a pattern name; empty when \a pattern has none.
+  \param pattern Format pattern whose placeholders are checked against the arguments at the call site.
+  \param ...     Arguments for the placeholders in \a pattern; empty when the pattern has none.
 
   \pre toy::chrono::initialize() has run, as toy::log::Backend::push() requires.
 

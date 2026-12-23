@@ -93,7 +93,7 @@ TEST_CASE("log/macros/no_arguments") {
   toy::log::Backend::setSink(nullptr);
 }
 
-// LOG_DEBUG compiles in at LOG_MAX_LEVEL 40 and above, and out below it; the case expects whichever build runs.
+// LOG_DEBUG emits with LOG_MAX_LEVEL at 40 or above and compiles out below; the case expects whichever build runs.
 TEST_CASE("log/macros/level_gate_follows_log_max_level") {
   toy::chrono::initialize();
 
