@@ -87322,68 +87322,6 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       return *this;
     }
 
-#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      pNext = pNext_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      pNext = pNext_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD & setMemoryClockRatioToPeak( float memoryClockRatioToPeak_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      memoryClockRatioToPeak = memoryClockRatioToPeak_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD && setMemoryClockRatioToPeak( float memoryClockRatioToPeak_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      memoryClockRatioToPeak = memoryClockRatioToPeak_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD & setEngineClockRatioToPeak( float engineClockRatioToPeak_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      engineClockRatioToPeak = engineClockRatioToPeak_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD && setEngineClockRatioToPeak( float engineClockRatioToPeak_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      engineClockRatioToPeak = engineClockRatioToPeak_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD & setMemoryClockFrequency( uint32_t memoryClockFrequency_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      memoryClockFrequency = memoryClockFrequency_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD && setMemoryClockFrequency( uint32_t memoryClockFrequency_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      memoryClockFrequency = memoryClockFrequency_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD & setEngineClockFrequency( uint32_t engineClockFrequency_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      engineClockFrequency = engineClockFrequency_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 GpaDeviceGetClockInfoAMD && setEngineClockFrequency( uint32_t engineClockFrequency_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      engineClockFrequency = engineClockFrequency_;
-      return std::move( *this );
-    }
-#endif /*VULKAN_HPP_NO_SETTERS*/
-
     operator VkGpaDeviceGetClockInfoAMD const &() const VULKAN_HPP_NOEXCEPT
     {
       return *reinterpret_cast<VkGpaDeviceGetClockInfoAMD const *>( this );
@@ -101642,498 +101580,6 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     using Type = ShaderModuleValidationCacheCreateInfoEXT;
   };
 
-#if defined( VK_ENABLE_BETA_EXTENSIONS )
-  //=== VK_KHR_portability_subset ===
-
-#  if defined( VK_ENABLE_BETA_EXTENSIONS )
-  // wrapper struct for struct VkPhysicalDevicePortabilitySubsetFeaturesKHR, see
-  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDevicePortabilitySubsetFeaturesKHR.html
-  struct PhysicalDevicePortabilitySubsetFeaturesKHR
-  {
-    using NativeType = VkPhysicalDevicePortabilitySubsetFeaturesKHR;
-
-    static bool const                                  allowDuplicate = false;
-    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDevicePortabilitySubsetFeaturesKHR;
-
-#    if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
-    VULKAN_HPP_CONSTEXPR PhysicalDevicePortabilitySubsetFeaturesKHR( Bool32 constantAlphaColorBlendFactors_         = {},
-                                                                     Bool32 events_                                 = {},
-                                                                     Bool32 imageViewFormatReinterpretation_        = {},
-                                                                     Bool32 imageViewFormatSwizzle_                 = {},
-                                                                     Bool32 imageView2DOn3DImage_                   = {},
-                                                                     Bool32 multisampleArrayImage_                  = {},
-                                                                     Bool32 mutableComparisonSamplers_              = {},
-                                                                     Bool32 pointPolygons_                          = {},
-                                                                     Bool32 samplerMipLodBias_                      = {},
-                                                                     Bool32 separateStencilMaskRef_                 = {},
-                                                                     Bool32 shaderSampleRateInterpolationFunctions_ = {},
-                                                                     Bool32 tessellationIsolines_                   = {},
-                                                                     Bool32 tessellationPointMode_                  = {},
-                                                                     Bool32 triangleFans_                           = {},
-                                                                     Bool32 vertexAttributeAccessBeyondStride_      = {},
-                                                                     void * pNext_                                  = nullptr ) VULKAN_HPP_NOEXCEPT
-      : pNext{ pNext_ }
-      , constantAlphaColorBlendFactors{ constantAlphaColorBlendFactors_ }
-      , events{ events_ }
-      , imageViewFormatReinterpretation{ imageViewFormatReinterpretation_ }
-      , imageViewFormatSwizzle{ imageViewFormatSwizzle_ }
-      , imageView2DOn3DImage{ imageView2DOn3DImage_ }
-      , multisampleArrayImage{ multisampleArrayImage_ }
-      , mutableComparisonSamplers{ mutableComparisonSamplers_ }
-      , pointPolygons{ pointPolygons_ }
-      , samplerMipLodBias{ samplerMipLodBias_ }
-      , separateStencilMaskRef{ separateStencilMaskRef_ }
-      , shaderSampleRateInterpolationFunctions{ shaderSampleRateInterpolationFunctions_ }
-      , tessellationIsolines{ tessellationIsolines_ }
-      , tessellationPointMode{ tessellationPointMode_ }
-      , triangleFans{ triangleFans_ }
-      , vertexAttributeAccessBeyondStride{ vertexAttributeAccessBeyondStride_ }
-    {
-    }
-
-    VULKAN_HPP_CONSTEXPR PhysicalDevicePortabilitySubsetFeaturesKHR( PhysicalDevicePortabilitySubsetFeaturesKHR const & rhs ) VULKAN_HPP_NOEXCEPT = default;
-
-    PhysicalDevicePortabilitySubsetFeaturesKHR( VkPhysicalDevicePortabilitySubsetFeaturesKHR const & rhs ) VULKAN_HPP_NOEXCEPT
-      : PhysicalDevicePortabilitySubsetFeaturesKHR( *reinterpret_cast<PhysicalDevicePortabilitySubsetFeaturesKHR const *>( &rhs ) )
-    {
-    }
-
-    PhysicalDevicePortabilitySubsetFeaturesKHR & operator=( PhysicalDevicePortabilitySubsetFeaturesKHR const & rhs ) VULKAN_HPP_NOEXCEPT = default;
-#    endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
-
-    PhysicalDevicePortabilitySubsetFeaturesKHR & operator=( VkPhysicalDevicePortabilitySubsetFeaturesKHR const & rhs ) VULKAN_HPP_NOEXCEPT
-    {
-      *this = *reinterpret_cast<PhysicalDevicePortabilitySubsetFeaturesKHR const *>( &rhs );
-      return *this;
-    }
-
-#    if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      pNext = pNext_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      pNext = pNext_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setConstantAlphaColorBlendFactors( Bool32 constantAlphaColorBlendFactors_ ) &
-      VULKAN_HPP_NOEXCEPT
-    {
-      constantAlphaColorBlendFactors = constantAlphaColorBlendFactors_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setConstantAlphaColorBlendFactors( Bool32 constantAlphaColorBlendFactors_ ) &&
-      VULKAN_HPP_NOEXCEPT
-    {
-      constantAlphaColorBlendFactors = constantAlphaColorBlendFactors_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setEvents( Bool32 events_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      events = events_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setEvents( Bool32 events_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      events = events_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setImageViewFormatReinterpretation( Bool32 imageViewFormatReinterpretation_ ) &
-      VULKAN_HPP_NOEXCEPT
-    {
-      imageViewFormatReinterpretation = imageViewFormatReinterpretation_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setImageViewFormatReinterpretation( Bool32 imageViewFormatReinterpretation_ ) &&
-      VULKAN_HPP_NOEXCEPT
-    {
-      imageViewFormatReinterpretation = imageViewFormatReinterpretation_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setImageViewFormatSwizzle( Bool32 imageViewFormatSwizzle_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      imageViewFormatSwizzle = imageViewFormatSwizzle_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setImageViewFormatSwizzle( Bool32 imageViewFormatSwizzle_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      imageViewFormatSwizzle = imageViewFormatSwizzle_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setImageView2DOn3DImage( Bool32 imageView2DOn3DImage_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      imageView2DOn3DImage = imageView2DOn3DImage_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setImageView2DOn3DImage( Bool32 imageView2DOn3DImage_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      imageView2DOn3DImage = imageView2DOn3DImage_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setMultisampleArrayImage( Bool32 multisampleArrayImage_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      multisampleArrayImage = multisampleArrayImage_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setMultisampleArrayImage( Bool32 multisampleArrayImage_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      multisampleArrayImage = multisampleArrayImage_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setMutableComparisonSamplers( Bool32 mutableComparisonSamplers_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      mutableComparisonSamplers = mutableComparisonSamplers_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setMutableComparisonSamplers( Bool32 mutableComparisonSamplers_ ) &&
-      VULKAN_HPP_NOEXCEPT
-    {
-      mutableComparisonSamplers = mutableComparisonSamplers_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setPointPolygons( Bool32 pointPolygons_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      pointPolygons = pointPolygons_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setPointPolygons( Bool32 pointPolygons_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      pointPolygons = pointPolygons_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setSamplerMipLodBias( Bool32 samplerMipLodBias_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      samplerMipLodBias = samplerMipLodBias_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setSamplerMipLodBias( Bool32 samplerMipLodBias_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      samplerMipLodBias = samplerMipLodBias_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setSeparateStencilMaskRef( Bool32 separateStencilMaskRef_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      separateStencilMaskRef = separateStencilMaskRef_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setSeparateStencilMaskRef( Bool32 separateStencilMaskRef_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      separateStencilMaskRef = separateStencilMaskRef_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR &
-      setShaderSampleRateInterpolationFunctions( Bool32 shaderSampleRateInterpolationFunctions_ ) &
-      VULKAN_HPP_NOEXCEPT
-    {
-      shaderSampleRateInterpolationFunctions = shaderSampleRateInterpolationFunctions_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR &&
-      setShaderSampleRateInterpolationFunctions( Bool32 shaderSampleRateInterpolationFunctions_ ) &&
-      VULKAN_HPP_NOEXCEPT
-    {
-      shaderSampleRateInterpolationFunctions = shaderSampleRateInterpolationFunctions_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setTessellationIsolines( Bool32 tessellationIsolines_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      tessellationIsolines = tessellationIsolines_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setTessellationIsolines( Bool32 tessellationIsolines_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      tessellationIsolines = tessellationIsolines_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setTessellationPointMode( Bool32 tessellationPointMode_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      tessellationPointMode = tessellationPointMode_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setTessellationPointMode( Bool32 tessellationPointMode_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      tessellationPointMode = tessellationPointMode_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setTriangleFans( Bool32 triangleFans_ ) & VULKAN_HPP_NOEXCEPT
-    {
-      triangleFans = triangleFans_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setTriangleFans( Bool32 triangleFans_ ) && VULKAN_HPP_NOEXCEPT
-    {
-      triangleFans = triangleFans_;
-      return std::move( *this );
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR & setVertexAttributeAccessBeyondStride( Bool32 vertexAttributeAccessBeyondStride_ ) &
-      VULKAN_HPP_NOEXCEPT
-    {
-      vertexAttributeAccessBeyondStride = vertexAttributeAccessBeyondStride_;
-      return *this;
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 PhysicalDevicePortabilitySubsetFeaturesKHR && setVertexAttributeAccessBeyondStride( Bool32 vertexAttributeAccessBeyondStride_ ) &&
-      VULKAN_HPP_NOEXCEPT
-    {
-      vertexAttributeAccessBeyondStride = vertexAttributeAccessBeyondStride_;
-      return std::move( *this );
-    }
-#    endif /*VULKAN_HPP_NO_SETTERS*/
-
-    operator VkPhysicalDevicePortabilitySubsetFeaturesKHR const &() const VULKAN_HPP_NOEXCEPT
-    {
-      return *reinterpret_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR const *>( this );
-    }
-
-    operator VkPhysicalDevicePortabilitySubsetFeaturesKHR &() VULKAN_HPP_NOEXCEPT
-    {
-      return *reinterpret_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR *>( this );
-    }
-
-    operator VkPhysicalDevicePortabilitySubsetFeaturesKHR const *() const VULKAN_HPP_NOEXCEPT
-    {
-      return reinterpret_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR const *>( this );
-    }
-
-    operator VkPhysicalDevicePortabilitySubsetFeaturesKHR *() VULKAN_HPP_NOEXCEPT
-    {
-      return reinterpret_cast<VkPhysicalDevicePortabilitySubsetFeaturesKHR *>( this );
-    }
-
-#    if defined( VULKAN_HPP_USE_REFLECT )
-    std::tuple<StructureType const &,
-               void * const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &,
-               Bool32 const &>
-      reflect() const VULKAN_HPP_NOEXCEPT
-    {
-      return std::tie( sType,
-                       pNext,
-                       constantAlphaColorBlendFactors,
-                       events,
-                       imageViewFormatReinterpretation,
-                       imageViewFormatSwizzle,
-                       imageView2DOn3DImage,
-                       multisampleArrayImage,
-                       mutableComparisonSamplers,
-                       pointPolygons,
-                       samplerMipLodBias,
-                       separateStencilMaskRef,
-                       shaderSampleRateInterpolationFunctions,
-                       tessellationIsolines,
-                       tessellationPointMode,
-                       triangleFans,
-                       vertexAttributeAccessBeyondStride );
-    }
-#    endif
-
-#    if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
-    auto operator<=>( PhysicalDevicePortabilitySubsetFeaturesKHR const & ) const = default;
-#    else
-    bool operator==( PhysicalDevicePortabilitySubsetFeaturesKHR const & rhs ) const VULKAN_HPP_NOEXCEPT
-    {
-#      if defined( VULKAN_HPP_USE_REFLECT )
-      return this->reflect() == rhs.reflect();
-#      else
-      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( constantAlphaColorBlendFactors == rhs.constantAlphaColorBlendFactors ) &&
-             ( events == rhs.events ) && ( imageViewFormatReinterpretation == rhs.imageViewFormatReinterpretation ) &&
-             ( imageViewFormatSwizzle == rhs.imageViewFormatSwizzle ) && ( imageView2DOn3DImage == rhs.imageView2DOn3DImage ) &&
-             ( multisampleArrayImage == rhs.multisampleArrayImage ) && ( mutableComparisonSamplers == rhs.mutableComparisonSamplers ) &&
-             ( pointPolygons == rhs.pointPolygons ) && ( samplerMipLodBias == rhs.samplerMipLodBias ) &&
-             ( separateStencilMaskRef == rhs.separateStencilMaskRef ) &&
-             ( shaderSampleRateInterpolationFunctions == rhs.shaderSampleRateInterpolationFunctions ) && ( tessellationIsolines == rhs.tessellationIsolines ) &&
-             ( tessellationPointMode == rhs.tessellationPointMode ) && ( triangleFans == rhs.triangleFans ) &&
-             ( vertexAttributeAccessBeyondStride == rhs.vertexAttributeAccessBeyondStride );
-#      endif
-    }
-
-    bool operator!=( PhysicalDevicePortabilitySubsetFeaturesKHR const & rhs ) const VULKAN_HPP_NOEXCEPT
-    {
-      return !operator==( rhs );
-    }
-#    endif
-
-  public:
-    StructureType sType                                  = StructureType::ePhysicalDevicePortabilitySubsetFeaturesKHR;
-    void *        pNext                                  = {};
-    Bool32        constantAlphaColorBlendFactors         = {};
-    Bool32        events                                 = {};
-    Bool32        imageViewFormatReinterpretation        = {};
-    Bool32        imageViewFormatSwizzle                 = {};
-    Bool32        imageView2DOn3DImage                   = {};
-    Bool32        multisampleArrayImage                  = {};
-    Bool32        mutableComparisonSamplers              = {};
-    Bool32        pointPolygons                          = {};
-    Bool32        samplerMipLodBias                      = {};
-    Bool32        separateStencilMaskRef                 = {};
-    Bool32        shaderSampleRateInterpolationFunctions = {};
-    Bool32        tessellationIsolines                   = {};
-    Bool32        tessellationPointMode                  = {};
-    Bool32        triangleFans                           = {};
-    Bool32        vertexAttributeAccessBeyondStride      = {};
-  };
-
-#    if 20 <= VULKAN_HPP_CPP_VERSION
-  template <>
-  struct CppType<VkPhysicalDevicePortabilitySubsetFeaturesKHR>
-  {
-    using Type = PhysicalDevicePortabilitySubsetFeaturesKHR;
-  };
-#    endif
-
-  template <>
-  struct CppType<StructureType, StructureType::ePhysicalDevicePortabilitySubsetFeaturesKHR>
-  {
-    using Type = PhysicalDevicePortabilitySubsetFeaturesKHR;
-  };
-#  endif /*VK_ENABLE_BETA_EXTENSIONS*/
-
-#  if defined( VK_ENABLE_BETA_EXTENSIONS )
-  // wrapper struct for struct VkPhysicalDevicePortabilitySubsetPropertiesKHR, see
-  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDevicePortabilitySubsetPropertiesKHR.html
-  struct PhysicalDevicePortabilitySubsetPropertiesKHR
-  {
-    using NativeType = VkPhysicalDevicePortabilitySubsetPropertiesKHR;
-
-    static bool const                                  allowDuplicate = false;
-    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDevicePortabilitySubsetPropertiesKHR;
-
-#    if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
-    VULKAN_HPP_CONSTEXPR PhysicalDevicePortabilitySubsetPropertiesKHR( uint32_t minVertexInputBindingStrideAlignment_ = {},
-                                                                       void *   pNext_                                = nullptr ) VULKAN_HPP_NOEXCEPT
-      : pNext{ pNext_ }
-      , minVertexInputBindingStrideAlignment{ minVertexInputBindingStrideAlignment_ }
-    {
-    }
-
-    VULKAN_HPP_CONSTEXPR PhysicalDevicePortabilitySubsetPropertiesKHR( PhysicalDevicePortabilitySubsetPropertiesKHR const & rhs ) VULKAN_HPP_NOEXCEPT = default;
-
-    PhysicalDevicePortabilitySubsetPropertiesKHR( VkPhysicalDevicePortabilitySubsetPropertiesKHR const & rhs ) VULKAN_HPP_NOEXCEPT
-      : PhysicalDevicePortabilitySubsetPropertiesKHR( *reinterpret_cast<PhysicalDevicePortabilitySubsetPropertiesKHR const *>( &rhs ) )
-    {
-    }
-
-    PhysicalDevicePortabilitySubsetPropertiesKHR & operator=( PhysicalDevicePortabilitySubsetPropertiesKHR const & rhs ) VULKAN_HPP_NOEXCEPT = default;
-#    endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
-
-    PhysicalDevicePortabilitySubsetPropertiesKHR & operator=( VkPhysicalDevicePortabilitySubsetPropertiesKHR const & rhs ) VULKAN_HPP_NOEXCEPT
-    {
-      *this = *reinterpret_cast<PhysicalDevicePortabilitySubsetPropertiesKHR const *>( &rhs );
-      return *this;
-    }
-
-    operator VkPhysicalDevicePortabilitySubsetPropertiesKHR const &() const VULKAN_HPP_NOEXCEPT
-    {
-      return *reinterpret_cast<VkPhysicalDevicePortabilitySubsetPropertiesKHR const *>( this );
-    }
-
-    operator VkPhysicalDevicePortabilitySubsetPropertiesKHR &() VULKAN_HPP_NOEXCEPT
-    {
-      return *reinterpret_cast<VkPhysicalDevicePortabilitySubsetPropertiesKHR *>( this );
-    }
-
-    operator VkPhysicalDevicePortabilitySubsetPropertiesKHR const *() const VULKAN_HPP_NOEXCEPT
-    {
-      return reinterpret_cast<VkPhysicalDevicePortabilitySubsetPropertiesKHR const *>( this );
-    }
-
-    operator VkPhysicalDevicePortabilitySubsetPropertiesKHR *() VULKAN_HPP_NOEXCEPT
-    {
-      return reinterpret_cast<VkPhysicalDevicePortabilitySubsetPropertiesKHR *>( this );
-    }
-
-#    if defined( VULKAN_HPP_USE_REFLECT )
-    std::tuple<StructureType const &, void * const &, uint32_t const &> reflect() const VULKAN_HPP_NOEXCEPT
-    {
-      return std::tie( sType, pNext, minVertexInputBindingStrideAlignment );
-    }
-#    endif
-
-#    if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
-    auto operator<=>( PhysicalDevicePortabilitySubsetPropertiesKHR const & ) const = default;
-#    else
-    bool operator==( PhysicalDevicePortabilitySubsetPropertiesKHR const & rhs ) const VULKAN_HPP_NOEXCEPT
-    {
-#      if defined( VULKAN_HPP_USE_REFLECT )
-      return this->reflect() == rhs.reflect();
-#      else
-      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( minVertexInputBindingStrideAlignment == rhs.minVertexInputBindingStrideAlignment );
-#      endif
-    }
-
-    bool operator!=( PhysicalDevicePortabilitySubsetPropertiesKHR const & rhs ) const VULKAN_HPP_NOEXCEPT
-    {
-      return !operator==( rhs );
-    }
-#    endif
-
-  public:
-    StructureType sType                                = StructureType::ePhysicalDevicePortabilitySubsetPropertiesKHR;
-    void *        pNext                                = {};
-    uint32_t      minVertexInputBindingStrideAlignment = {};
-  };
-
-#    if 20 <= VULKAN_HPP_CPP_VERSION
-  template <>
-  struct CppType<VkPhysicalDevicePortabilitySubsetPropertiesKHR>
-  {
-    using Type = PhysicalDevicePortabilitySubsetPropertiesKHR;
-  };
-#    endif
-
-  template <>
-  struct CppType<StructureType, StructureType::ePhysicalDevicePortabilitySubsetPropertiesKHR>
-  {
-    using Type = PhysicalDevicePortabilitySubsetPropertiesKHR;
-  };
-#  endif /*VK_ENABLE_BETA_EXTENSIONS*/
-#endif   /*VK_ENABLE_BETA_EXTENSIONS*/
-
   //=== VK_NV_shading_rate_image ===
 
   // wrapper struct for struct VkShadingRatePaletteNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkShadingRatePaletteNV.html
@@ -112932,7 +112378,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 
 #    if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
     VULKAN_HPP_CONSTEXPR
-      MetalSurfaceCreateInfoEXT( MetalSurfaceCreateFlagsEXT flags_ = {}, CAMetalLayer const * pLayer_ = {}, void const * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      MetalSurfaceCreateInfoEXT( MetalSurfaceCreateFlagsEXT flags_ = {}, CAMetalLayer * pLayer_ = {}, void const * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
       : pNext{ pNext_ }
       , flags{ flags_ }
       , pLayer{ pLayer_ }
@@ -112980,13 +112426,13 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 MetalSurfaceCreateInfoEXT & setPLayer( CAMetalLayer const * pLayer_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 MetalSurfaceCreateInfoEXT & setPLayer( CAMetalLayer * pLayer_ ) & VULKAN_HPP_NOEXCEPT
     {
       pLayer = pLayer_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 MetalSurfaceCreateInfoEXT && setPLayer( CAMetalLayer const * pLayer_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 MetalSurfaceCreateInfoEXT && setPLayer( CAMetalLayer * pLayer_ ) && VULKAN_HPP_NOEXCEPT
     {
       pLayer = pLayer_;
       return std::move( *this );
@@ -113014,8 +112460,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     }
 
 #    if defined( VULKAN_HPP_USE_REFLECT )
-    std::tuple<StructureType const &, void const * const &, MetalSurfaceCreateFlagsEXT const &, CAMetalLayer const * const &>
-      reflect() const VULKAN_HPP_NOEXCEPT
+    std::tuple<StructureType const &, void const * const &, MetalSurfaceCreateFlagsEXT const &, CAMetalLayer * const &> reflect() const VULKAN_HPP_NOEXCEPT
     {
       return std::tie( sType, pNext, flags, pLayer );
     }
@@ -113043,7 +112488,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     StructureType              sType  = StructureType::eMetalSurfaceCreateInfoEXT;
     void const *               pNext  = {};
     MetalSurfaceCreateFlagsEXT flags  = {};
-    CAMetalLayer const *       pLayer = {};
+    CAMetalLayer *             pLayer = {};
   };
 
 #    if 20 <= VULKAN_HPP_CPP_VERSION
@@ -143743,128 +143188,6 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     using Type = DeviceFaultCountsEXT;
   };
 
-  // wrapper struct for struct VkDeviceFaultInfoEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDeviceFaultInfoEXT.html
-  struct DeviceFaultInfoEXT
-  {
-    using NativeType = VkDeviceFaultInfoEXT;
-
-    static bool const                                  allowDuplicate = false;
-    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eDeviceFaultInfoEXT;
-
-#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
-    VULKAN_HPP_CONSTEXPR_14 DeviceFaultInfoEXT( std::array<char, VK_MAX_DESCRIPTION_SIZE> const & description_       = {},
-                                                DeviceFaultAddressInfoKHR *                       pAddressInfos_     = {},
-                                                DeviceFaultVendorInfoKHR *                        pVendorInfos_      = {},
-                                                void *                                            pVendorBinaryData_ = {},
-                                                void *                                            pNext_             = nullptr ) VULKAN_HPP_NOEXCEPT
-      : pNext{ pNext_ }
-      , description{ description_ }
-      , pAddressInfos{ pAddressInfos_ }
-      , pVendorInfos{ pVendorInfos_ }
-      , pVendorBinaryData{ pVendorBinaryData_ }
-    {
-    }
-
-    VULKAN_HPP_CONSTEXPR_14 DeviceFaultInfoEXT( DeviceFaultInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
-
-    DeviceFaultInfoEXT( VkDeviceFaultInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT : DeviceFaultInfoEXT( *reinterpret_cast<DeviceFaultInfoEXT const *>( &rhs ) ) {}
-
-    DeviceFaultInfoEXT & operator=( DeviceFaultInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
-#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
-
-    DeviceFaultInfoEXT & operator=( VkDeviceFaultInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT
-    {
-      *this = *reinterpret_cast<DeviceFaultInfoEXT const *>( &rhs );
-      return *this;
-    }
-
-    operator VkDeviceFaultInfoEXT const &() const VULKAN_HPP_NOEXCEPT
-    {
-      return *reinterpret_cast<VkDeviceFaultInfoEXT const *>( this );
-    }
-
-    operator VkDeviceFaultInfoEXT &() VULKAN_HPP_NOEXCEPT
-    {
-      return *reinterpret_cast<VkDeviceFaultInfoEXT *>( this );
-    }
-
-    operator VkDeviceFaultInfoEXT const *() const VULKAN_HPP_NOEXCEPT
-    {
-      return reinterpret_cast<VkDeviceFaultInfoEXT const *>( this );
-    }
-
-    operator VkDeviceFaultInfoEXT *() VULKAN_HPP_NOEXCEPT
-    {
-      return reinterpret_cast<VkDeviceFaultInfoEXT *>( this );
-    }
-
-#if defined( VULKAN_HPP_USE_REFLECT )
-    std::tuple<StructureType const &,
-               void * const &,
-               ArrayWrapper1D<char, VK_MAX_DESCRIPTION_SIZE> const &,
-               DeviceFaultAddressInfoKHR * const &,
-               DeviceFaultVendorInfoKHR * const &,
-               void * const &>
-      reflect() const VULKAN_HPP_NOEXCEPT
-    {
-      return std::tie( sType, pNext, description, pAddressInfos, pVendorInfos, pVendorBinaryData );
-    }
-#endif
-
-#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
-    std::strong_ordering operator<=>( DeviceFaultInfoEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
-    {
-      if ( auto cmp = sType <=> rhs.sType; cmp != 0 )
-        return cmp;
-      if ( auto cmp = pNext <=> rhs.pNext; cmp != 0 )
-        return cmp;
-      if ( auto cmp = strcmp( description, rhs.description ); cmp != 0 )
-        return ( cmp < 0 ) ? std::strong_ordering::less : std::strong_ordering::greater;
-      if ( auto cmp = pAddressInfos <=> rhs.pAddressInfos; cmp != 0 )
-        return cmp;
-      if ( auto cmp = pVendorInfos <=> rhs.pVendorInfos; cmp != 0 )
-        return cmp;
-      if ( auto cmp = pVendorBinaryData <=> rhs.pVendorBinaryData; cmp != 0 )
-        return cmp;
-
-      return std::strong_ordering::equivalent;
-    }
-#endif
-
-    bool operator==( DeviceFaultInfoEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
-    {
-      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( strcmp( description, rhs.description ) == 0 ) && ( pAddressInfos == rhs.pAddressInfos ) &&
-             ( pVendorInfos == rhs.pVendorInfos ) && ( pVendorBinaryData == rhs.pVendorBinaryData );
-    }
-
-    bool operator!=( DeviceFaultInfoEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
-    {
-      return !operator==( rhs );
-    }
-
-  public:
-    StructureType                                 sType             = StructureType::eDeviceFaultInfoEXT;
-    void *                                        pNext             = {};
-    ArrayWrapper1D<char, VK_MAX_DESCRIPTION_SIZE> description       = {};
-    DeviceFaultAddressInfoKHR *                   pAddressInfos     = {};
-    DeviceFaultVendorInfoKHR *                    pVendorInfos      = {};
-    void *                                        pVendorBinaryData = {};
-  };
-
-#if 20 <= VULKAN_HPP_CPP_VERSION
-  template <>
-  struct CppType<VkDeviceFaultInfoEXT>
-  {
-    using Type = DeviceFaultInfoEXT;
-  };
-#endif
-
-  template <>
-  struct CppType<StructureType, StructureType::eDeviceFaultInfoEXT>
-  {
-    using Type = DeviceFaultInfoEXT;
-  };
-
   // wrapper struct for struct VkDeviceFaultAddressInfoKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDeviceFaultAddressInfoKHR.html
   struct DeviceFaultAddressInfoKHR
   {
@@ -144052,6 +143375,128 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   };
 #endif
   using DeviceFaultVendorInfoEXT = DeviceFaultVendorInfoKHR;
+
+  // wrapper struct for struct VkDeviceFaultInfoEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDeviceFaultInfoEXT.html
+  struct DeviceFaultInfoEXT
+  {
+    using NativeType = VkDeviceFaultInfoEXT;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eDeviceFaultInfoEXT;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR_14 DeviceFaultInfoEXT( std::array<char, VK_MAX_DESCRIPTION_SIZE> const & description_       = {},
+                                                DeviceFaultAddressInfoKHR *                       pAddressInfos_     = {},
+                                                DeviceFaultVendorInfoKHR *                        pVendorInfos_      = {},
+                                                void *                                            pVendorBinaryData_ = {},
+                                                void *                                            pNext_             = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , description{ description_ }
+      , pAddressInfos{ pAddressInfos_ }
+      , pVendorInfos{ pVendorInfos_ }
+      , pVendorBinaryData{ pVendorBinaryData_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 DeviceFaultInfoEXT( DeviceFaultInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    DeviceFaultInfoEXT( VkDeviceFaultInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT : DeviceFaultInfoEXT( *reinterpret_cast<DeviceFaultInfoEXT const *>( &rhs ) ) {}
+
+    DeviceFaultInfoEXT & operator=( DeviceFaultInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    DeviceFaultInfoEXT & operator=( VkDeviceFaultInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<DeviceFaultInfoEXT const *>( &rhs );
+      return *this;
+    }
+
+    operator VkDeviceFaultInfoEXT const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkDeviceFaultInfoEXT const *>( this );
+    }
+
+    operator VkDeviceFaultInfoEXT &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkDeviceFaultInfoEXT *>( this );
+    }
+
+    operator VkDeviceFaultInfoEXT const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkDeviceFaultInfoEXT const *>( this );
+    }
+
+    operator VkDeviceFaultInfoEXT *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkDeviceFaultInfoEXT *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &,
+               void * const &,
+               ArrayWrapper1D<char, VK_MAX_DESCRIPTION_SIZE> const &,
+               DeviceFaultAddressInfoKHR * const &,
+               DeviceFaultVendorInfoKHR * const &,
+               void * const &>
+      reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, description, pAddressInfos, pVendorInfos, pVendorBinaryData );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    std::strong_ordering operator<=>( DeviceFaultInfoEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      if ( auto cmp = sType <=> rhs.sType; cmp != 0 )
+        return cmp;
+      if ( auto cmp = pNext <=> rhs.pNext; cmp != 0 )
+        return cmp;
+      if ( auto cmp = strcmp( description, rhs.description ); cmp != 0 )
+        return ( cmp < 0 ) ? std::strong_ordering::less : std::strong_ordering::greater;
+      if ( auto cmp = pAddressInfos <=> rhs.pAddressInfos; cmp != 0 )
+        return cmp;
+      if ( auto cmp = pVendorInfos <=> rhs.pVendorInfos; cmp != 0 )
+        return cmp;
+      if ( auto cmp = pVendorBinaryData <=> rhs.pVendorBinaryData; cmp != 0 )
+        return cmp;
+
+      return std::strong_ordering::equivalent;
+    }
+#endif
+
+    bool operator==( DeviceFaultInfoEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( strcmp( description, rhs.description ) == 0 ) && ( pAddressInfos == rhs.pAddressInfos ) &&
+             ( pVendorInfos == rhs.pVendorInfos ) && ( pVendorBinaryData == rhs.pVendorBinaryData );
+    }
+
+    bool operator!=( DeviceFaultInfoEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+
+  public:
+    StructureType                                 sType             = StructureType::eDeviceFaultInfoEXT;
+    void *                                        pNext             = {};
+    ArrayWrapper1D<char, VK_MAX_DESCRIPTION_SIZE> description       = {};
+    DeviceFaultAddressInfoKHR *                   pAddressInfos     = {};
+    DeviceFaultVendorInfoKHR *                    pVendorInfos      = {};
+    void *                                        pVendorBinaryData = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkDeviceFaultInfoEXT>
+  {
+    using Type = DeviceFaultInfoEXT;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eDeviceFaultInfoEXT>
+  {
+    using Type = DeviceFaultInfoEXT;
+  };
 
   // wrapper struct for struct VkDeviceFaultVendorBinaryHeaderVersionOneKHR, see
   // https://registry.khronos.org/vulkan/specs/latest/man/html/VkDeviceFaultVendorBinaryHeaderVersionOneKHR.html
@@ -156174,19 +155619,19 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       , indexBuffer( indexBuffer_ )
       , indexStride( indexStride_ )
       , baseTriangle( baseTriangle_ )
-      , usageCountsCount( static_cast<uint32_t>( usageCounts_.size() ) )
+      , usageCountsCount( static_cast<uint32_t>( !usageCounts_.empty() ? usageCounts_.size() : pUsageCounts_.size() ) )
       , pUsageCounts( usageCounts_.data() )
       , ppUsageCounts( pUsageCounts_.data() )
       , micromap( micromap_ )
     {
 #        ifdef VULKAN_HPP_NO_EXCEPTIONS
-      VULKAN_HPP_ASSERT( usageCounts_.empty() || pUsageCounts_.empty() || ( usageCounts_.size() == pUsageCounts_.size() ) );
+      VULKAN_HPP_ASSERT( ( !usageCounts_.empty() + !pUsageCounts_.empty() ) <= 1 );
 #        else
-      if ( !usageCounts_.empty() && !pUsageCounts_.empty() && ( usageCounts_.size() != pUsageCounts_.size() ) )
+      if ( 1 < ( !usageCounts_.empty() + !pUsageCounts_.empty() ) )
       {
         throw LogicError(
           VULKAN_HPP_NAMESPACE_STRING
-          "::AccelerationStructureTrianglesDisplacementMicromapNV::AccelerationStructureTrianglesDisplacementMicromapNV: !usageCounts_.empty() && !pUsageCounts_.empty() && ( usageCounts_.size() != pUsageCounts_.size() )" );
+          "::AccelerationStructureTrianglesDisplacementMicromapNV::AccelerationStructureTrianglesDisplacementMicromapNV: 1 < ( !usageCounts_.empty() + !pUsageCounts_.empty() )" );
       }
 #        endif /*VULKAN_HPP_NO_EXCEPTIONS*/
     }
@@ -162346,6 +161791,387 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   struct CppType<StructureType, StructureType::ePhysicalDeviceLinearColorAttachmentFeaturesNV>
   {
     using Type = PhysicalDeviceLinearColorAttachmentFeaturesNV;
+  };
+
+  //=== VK_NV_application_driver_state ===
+
+  // wrapper struct for struct VkPhysicalDeviceApplicationDriverStateFeaturesNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceApplicationDriverStateFeaturesNV.html
+  struct PhysicalDeviceApplicationDriverStateFeaturesNV
+  {
+    using NativeType = VkPhysicalDeviceApplicationDriverStateFeaturesNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceApplicationDriverStateFeaturesNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceApplicationDriverStateFeaturesNV( Bool32 applicationDriverState_ = {}, void * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , applicationDriverState{ applicationDriverState_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR
+      PhysicalDeviceApplicationDriverStateFeaturesNV( PhysicalDeviceApplicationDriverStateFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceApplicationDriverStateFeaturesNV( VkPhysicalDeviceApplicationDriverStateFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceApplicationDriverStateFeaturesNV( *reinterpret_cast<PhysicalDeviceApplicationDriverStateFeaturesNV const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceApplicationDriverStateFeaturesNV & operator=( PhysicalDeviceApplicationDriverStateFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceApplicationDriverStateFeaturesNV & operator=( VkPhysicalDeviceApplicationDriverStateFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceApplicationDriverStateFeaturesNV const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceApplicationDriverStateFeaturesNV & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceApplicationDriverStateFeaturesNV && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceApplicationDriverStateFeaturesNV & setApplicationDriverState( Bool32 applicationDriverState_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      applicationDriverState = applicationDriverState_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceApplicationDriverStateFeaturesNV && setApplicationDriverState( Bool32 applicationDriverState_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      applicationDriverState = applicationDriverState_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceApplicationDriverStateFeaturesNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceApplicationDriverStateFeaturesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceApplicationDriverStateFeaturesNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceApplicationDriverStateFeaturesNV *>( this );
+    }
+
+    operator VkPhysicalDeviceApplicationDriverStateFeaturesNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceApplicationDriverStateFeaturesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceApplicationDriverStateFeaturesNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceApplicationDriverStateFeaturesNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, applicationDriverState );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceApplicationDriverStateFeaturesNV const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceApplicationDriverStateFeaturesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( applicationDriverState == rhs.applicationDriverState );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceApplicationDriverStateFeaturesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                  = StructureType::ePhysicalDeviceApplicationDriverStateFeaturesNV;
+    void *        pNext                  = {};
+    Bool32        applicationDriverState = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceApplicationDriverStateFeaturesNV>
+  {
+    using Type = PhysicalDeviceApplicationDriverStateFeaturesNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceApplicationDriverStateFeaturesNV>
+  {
+    using Type = PhysicalDeviceApplicationDriverStateFeaturesNV;
+  };
+
+  // wrapper struct for struct VkPhysicalDeviceApplicationDriverStatePropertiesNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceApplicationDriverStatePropertiesNV.html
+  struct PhysicalDeviceApplicationDriverStatePropertiesNV
+  {
+    using NativeType = VkPhysicalDeviceApplicationDriverStatePropertiesNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceApplicationDriverStatePropertiesNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceApplicationDriverStatePropertiesNV( std::array<uint8_t, VK_UUID_SIZE> const & driverStateCompatUUID_ = {},
+                                                                              void *                                    pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , driverStateCompatUUID{ driverStateCompatUUID_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR_14
+      PhysicalDeviceApplicationDriverStatePropertiesNV( PhysicalDeviceApplicationDriverStatePropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceApplicationDriverStatePropertiesNV( VkPhysicalDeviceApplicationDriverStatePropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceApplicationDriverStatePropertiesNV( *reinterpret_cast<PhysicalDeviceApplicationDriverStatePropertiesNV const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceApplicationDriverStatePropertiesNV & operator=( PhysicalDeviceApplicationDriverStatePropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceApplicationDriverStatePropertiesNV & operator=( VkPhysicalDeviceApplicationDriverStatePropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceApplicationDriverStatePropertiesNV const *>( &rhs );
+      return *this;
+    }
+
+    operator VkPhysicalDeviceApplicationDriverStatePropertiesNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceApplicationDriverStatePropertiesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceApplicationDriverStatePropertiesNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceApplicationDriverStatePropertiesNV *>( this );
+    }
+
+    operator VkPhysicalDeviceApplicationDriverStatePropertiesNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceApplicationDriverStatePropertiesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceApplicationDriverStatePropertiesNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceApplicationDriverStatePropertiesNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, ArrayWrapper1D<uint8_t, VK_UUID_SIZE> const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, driverStateCompatUUID );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceApplicationDriverStatePropertiesNV const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceApplicationDriverStatePropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( driverStateCompatUUID == rhs.driverStateCompatUUID );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceApplicationDriverStatePropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType                         sType                 = StructureType::ePhysicalDeviceApplicationDriverStatePropertiesNV;
+    void *                                pNext                 = {};
+    ArrayWrapper1D<uint8_t, VK_UUID_SIZE> driverStateCompatUUID = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceApplicationDriverStatePropertiesNV>
+  {
+    using Type = PhysicalDeviceApplicationDriverStatePropertiesNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceApplicationDriverStatePropertiesNV>
+  {
+    using Type = PhysicalDeviceApplicationDriverStatePropertiesNV;
+  };
+
+  // wrapper struct for struct VkApplicationDriverStateRestoreInfoNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkApplicationDriverStateRestoreInfoNV.html
+  struct ApplicationDriverStateRestoreInfoNV
+  {
+    using NativeType = VkApplicationDriverStateRestoreInfoNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eApplicationDriverStateRestoreInfoNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR
+      ApplicationDriverStateRestoreInfoNV( size_t restoreDataSize_ = {}, void const * pRestoreData_ = {}, void const * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , restoreDataSize{ restoreDataSize_ }
+      , pRestoreData{ pRestoreData_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR ApplicationDriverStateRestoreInfoNV( ApplicationDriverStateRestoreInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    ApplicationDriverStateRestoreInfoNV( VkApplicationDriverStateRestoreInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : ApplicationDriverStateRestoreInfoNV( *reinterpret_cast<ApplicationDriverStateRestoreInfoNV const *>( &rhs ) )
+    {
+    }
+
+#  if !defined( VULKAN_HPP_DISABLE_ENHANCED_MODE )
+    template <typename T>
+    ApplicationDriverStateRestoreInfoNV( ArrayProxyNoTemporaries<T const> const & restoreData_, void const * pNext_ = nullptr )
+      : pNext( pNext_ ), restoreDataSize( restoreData_.size() * sizeof( T ) ), pRestoreData( restoreData_.data() )
+    {
+    }
+#  endif /*VULKAN_HPP_DISABLE_ENHANCED_MODE*/
+
+    ApplicationDriverStateRestoreInfoNV & operator=( ApplicationDriverStateRestoreInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    ApplicationDriverStateRestoreInfoNV & operator=( VkApplicationDriverStateRestoreInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<ApplicationDriverStateRestoreInfoNV const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 ApplicationDriverStateRestoreInfoNV & setPNext( void const * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 ApplicationDriverStateRestoreInfoNV && setPNext( void const * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 ApplicationDriverStateRestoreInfoNV & setRestoreDataSize( size_t restoreDataSize_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      restoreDataSize = restoreDataSize_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 ApplicationDriverStateRestoreInfoNV && setRestoreDataSize( size_t restoreDataSize_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      restoreDataSize = restoreDataSize_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 ApplicationDriverStateRestoreInfoNV & setPRestoreData( void const * pRestoreData_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pRestoreData = pRestoreData_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 ApplicationDriverStateRestoreInfoNV && setPRestoreData( void const * pRestoreData_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pRestoreData = pRestoreData_;
+      return std::move( *this );
+    }
+
+#  if !defined( VULKAN_HPP_DISABLE_ENHANCED_MODE )
+    template <typename T>
+    ApplicationDriverStateRestoreInfoNV & setRestoreData( ArrayProxyNoTemporaries<T const> const & restoreData_ ) VULKAN_HPP_NOEXCEPT
+    {
+      restoreDataSize = restoreData_.size() * sizeof( T );
+      pRestoreData    = restoreData_.data();
+      return *this;
+    }
+#  endif /*VULKAN_HPP_DISABLE_ENHANCED_MODE*/
+#endif   /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkApplicationDriverStateRestoreInfoNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkApplicationDriverStateRestoreInfoNV const *>( this );
+    }
+
+    operator VkApplicationDriverStateRestoreInfoNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkApplicationDriverStateRestoreInfoNV *>( this );
+    }
+
+    operator VkApplicationDriverStateRestoreInfoNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkApplicationDriverStateRestoreInfoNV const *>( this );
+    }
+
+    operator VkApplicationDriverStateRestoreInfoNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkApplicationDriverStateRestoreInfoNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void const * const &, size_t const &, void const * const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, restoreDataSize, pRestoreData );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( ApplicationDriverStateRestoreInfoNV const & ) const = default;
+#else
+    bool operator==( ApplicationDriverStateRestoreInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( restoreDataSize == rhs.restoreDataSize ) && ( pRestoreData == rhs.pRestoreData );
+#  endif
+    }
+
+    bool operator!=( ApplicationDriverStateRestoreInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType           = StructureType::eApplicationDriverStateRestoreInfoNV;
+    void const *  pNext           = {};
+    size_t        restoreDataSize = {};
+    void const *  pRestoreData    = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkApplicationDriverStateRestoreInfoNV>
+  {
+    using Type = ApplicationDriverStateRestoreInfoNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eApplicationDriverStateRestoreInfoNV>
+  {
+    using Type = ApplicationDriverStateRestoreInfoNV;
   };
 
   //=== VK_KHR_shader_maximal_reconvergence ===
@@ -176910,21 +176736,21 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 
   //=== VK_NV_cooperative_vector ===
 
-  // wrapper struct for struct VkPhysicalDeviceCooperativeVectorPropertiesNV, see
-  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceCooperativeVectorPropertiesNV.html
-  struct PhysicalDeviceCooperativeVectorPropertiesNV
+  // wrapper struct for struct VkPhysicalDeviceCooperativeVectorPropertiesEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceCooperativeVectorPropertiesEXT.html
+  struct PhysicalDeviceCooperativeVectorPropertiesEXT
   {
-    using NativeType = VkPhysicalDeviceCooperativeVectorPropertiesNV;
+    using NativeType = VkPhysicalDeviceCooperativeVectorPropertiesEXT;
 
     static bool const                                  allowDuplicate = false;
-    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceCooperativeVectorPropertiesNV;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceCooperativeVectorPropertiesEXT;
 
 #if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
-    VULKAN_HPP_CONSTEXPR PhysicalDeviceCooperativeVectorPropertiesNV( ShaderStageFlags cooperativeVectorSupportedStages_             = {},
-                                                                      Bool32           cooperativeVectorTrainingFloat16Accumulation_ = {},
-                                                                      Bool32           cooperativeVectorTrainingFloat32Accumulation_ = {},
-                                                                      uint32_t         maxCooperativeVectorComponents_               = {},
-                                                                      void *           pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceCooperativeVectorPropertiesEXT( ShaderStageFlags cooperativeVectorSupportedStages_             = {},
+                                                                       Bool32           cooperativeVectorTrainingFloat16Accumulation_ = {},
+                                                                       Bool32           cooperativeVectorTrainingFloat32Accumulation_ = {},
+                                                                       uint32_t         maxCooperativeVectorComponents_               = {},
+                                                                       void *           pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
       : pNext{ pNext_ }
       , cooperativeVectorSupportedStages{ cooperativeVectorSupportedStages_ }
       , cooperativeVectorTrainingFloat16Accumulation{ cooperativeVectorTrainingFloat16Accumulation_ }
@@ -176933,40 +176759,40 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     {
     }
 
-    VULKAN_HPP_CONSTEXPR PhysicalDeviceCooperativeVectorPropertiesNV( PhysicalDeviceCooperativeVectorPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceCooperativeVectorPropertiesEXT( PhysicalDeviceCooperativeVectorPropertiesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
 
-    PhysicalDeviceCooperativeVectorPropertiesNV( VkPhysicalDeviceCooperativeVectorPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
-      : PhysicalDeviceCooperativeVectorPropertiesNV( *reinterpret_cast<PhysicalDeviceCooperativeVectorPropertiesNV const *>( &rhs ) )
+    PhysicalDeviceCooperativeVectorPropertiesEXT( VkPhysicalDeviceCooperativeVectorPropertiesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceCooperativeVectorPropertiesEXT( *reinterpret_cast<PhysicalDeviceCooperativeVectorPropertiesEXT const *>( &rhs ) )
     {
     }
 
-    PhysicalDeviceCooperativeVectorPropertiesNV & operator=( PhysicalDeviceCooperativeVectorPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+    PhysicalDeviceCooperativeVectorPropertiesEXT & operator=( PhysicalDeviceCooperativeVectorPropertiesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
 #endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
 
-    PhysicalDeviceCooperativeVectorPropertiesNV & operator=( VkPhysicalDeviceCooperativeVectorPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    PhysicalDeviceCooperativeVectorPropertiesEXT & operator=( VkPhysicalDeviceCooperativeVectorPropertiesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
     {
-      *this = *reinterpret_cast<PhysicalDeviceCooperativeVectorPropertiesNV const *>( &rhs );
+      *this = *reinterpret_cast<PhysicalDeviceCooperativeVectorPropertiesEXT const *>( &rhs );
       return *this;
     }
 
-    operator VkPhysicalDeviceCooperativeVectorPropertiesNV const &() const VULKAN_HPP_NOEXCEPT
+    operator VkPhysicalDeviceCooperativeVectorPropertiesEXT const &() const VULKAN_HPP_NOEXCEPT
     {
-      return *reinterpret_cast<VkPhysicalDeviceCooperativeVectorPropertiesNV const *>( this );
+      return *reinterpret_cast<VkPhysicalDeviceCooperativeVectorPropertiesEXT const *>( this );
     }
 
-    operator VkPhysicalDeviceCooperativeVectorPropertiesNV &() VULKAN_HPP_NOEXCEPT
+    operator VkPhysicalDeviceCooperativeVectorPropertiesEXT &() VULKAN_HPP_NOEXCEPT
     {
-      return *reinterpret_cast<VkPhysicalDeviceCooperativeVectorPropertiesNV *>( this );
+      return *reinterpret_cast<VkPhysicalDeviceCooperativeVectorPropertiesEXT *>( this );
     }
 
-    operator VkPhysicalDeviceCooperativeVectorPropertiesNV const *() const VULKAN_HPP_NOEXCEPT
+    operator VkPhysicalDeviceCooperativeVectorPropertiesEXT const *() const VULKAN_HPP_NOEXCEPT
     {
-      return reinterpret_cast<VkPhysicalDeviceCooperativeVectorPropertiesNV const *>( this );
+      return reinterpret_cast<VkPhysicalDeviceCooperativeVectorPropertiesEXT const *>( this );
     }
 
-    operator VkPhysicalDeviceCooperativeVectorPropertiesNV *() VULKAN_HPP_NOEXCEPT
+    operator VkPhysicalDeviceCooperativeVectorPropertiesEXT *() VULKAN_HPP_NOEXCEPT
     {
-      return reinterpret_cast<VkPhysicalDeviceCooperativeVectorPropertiesNV *>( this );
+      return reinterpret_cast<VkPhysicalDeviceCooperativeVectorPropertiesEXT *>( this );
     }
 
 #if defined( VULKAN_HPP_USE_REFLECT )
@@ -176983,9 +176809,9 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #endif
 
 #if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
-    auto operator<=>( PhysicalDeviceCooperativeVectorPropertiesNV const & ) const = default;
+    auto operator<=>( PhysicalDeviceCooperativeVectorPropertiesEXT const & ) const = default;
 #else
-    bool operator==( PhysicalDeviceCooperativeVectorPropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    bool operator==( PhysicalDeviceCooperativeVectorPropertiesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
     {
 #  if defined( VULKAN_HPP_USE_REFLECT )
       return this->reflect() == rhs.reflect();
@@ -176997,14 +176823,14 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #  endif
     }
 
-    bool operator!=( PhysicalDeviceCooperativeVectorPropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    bool operator!=( PhysicalDeviceCooperativeVectorPropertiesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
     {
       return !operator==( rhs );
     }
 #endif
 
   public:
-    StructureType    sType                                        = StructureType::ePhysicalDeviceCooperativeVectorPropertiesNV;
+    StructureType    sType                                        = StructureType::ePhysicalDeviceCooperativeVectorPropertiesEXT;
     void *           pNext                                        = {};
     ShaderStageFlags cooperativeVectorSupportedStages             = {};
     Bool32           cooperativeVectorTrainingFloat16Accumulation = {};
@@ -177014,17 +176840,19 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 
 #if 20 <= VULKAN_HPP_CPP_VERSION
   template <>
-  struct CppType<VkPhysicalDeviceCooperativeVectorPropertiesNV>
+  struct CppType<VkPhysicalDeviceCooperativeVectorPropertiesEXT>
   {
-    using Type = PhysicalDeviceCooperativeVectorPropertiesNV;
+    using Type = PhysicalDeviceCooperativeVectorPropertiesEXT;
   };
 #endif
 
   template <>
-  struct CppType<StructureType, StructureType::ePhysicalDeviceCooperativeVectorPropertiesNV>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceCooperativeVectorPropertiesEXT>
   {
-    using Type = PhysicalDeviceCooperativeVectorPropertiesNV;
+    using Type = PhysicalDeviceCooperativeVectorPropertiesEXT;
   };
+
+  using PhysicalDeviceCooperativeVectorPropertiesNV = PhysicalDeviceCooperativeVectorPropertiesEXT;
 
   // wrapper struct for struct VkPhysicalDeviceCooperativeVectorFeaturesNV, see
   // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceCooperativeVectorFeaturesNV.html
@@ -177167,23 +176995,23 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     using Type = PhysicalDeviceCooperativeVectorFeaturesNV;
   };
 
-  // wrapper struct for struct VkCooperativeVectorPropertiesNV, see
-  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkCooperativeVectorPropertiesNV.html
-  struct CooperativeVectorPropertiesNV
+  // wrapper struct for struct VkCooperativeVectorPropertiesEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkCooperativeVectorPropertiesEXT.html
+  struct CooperativeVectorPropertiesEXT
   {
-    using NativeType = VkCooperativeVectorPropertiesNV;
+    using NativeType = VkCooperativeVectorPropertiesEXT;
 
     static bool const                                  allowDuplicate = false;
-    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eCooperativeVectorPropertiesNV;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eCooperativeVectorPropertiesEXT;
 
 #if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
-    VULKAN_HPP_CONSTEXPR CooperativeVectorPropertiesNV( ComponentTypeKHR inputType_            = ComponentTypeKHR::eFloat16,
-                                                        ComponentTypeKHR inputInterpretation_  = ComponentTypeKHR::eFloat16,
-                                                        ComponentTypeKHR matrixInterpretation_ = ComponentTypeKHR::eFloat16,
-                                                        ComponentTypeKHR biasInterpretation_   = ComponentTypeKHR::eFloat16,
-                                                        ComponentTypeKHR resultType_           = ComponentTypeKHR::eFloat16,
-                                                        Bool32           transpose_            = {},
-                                                        void *           pNext_                = nullptr ) VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR CooperativeVectorPropertiesEXT( ComponentTypeKHR inputType_            = ComponentTypeKHR::eFloat16,
+                                                         ComponentTypeKHR inputInterpretation_  = ComponentTypeKHR::eFloat16,
+                                                         ComponentTypeKHR matrixInterpretation_ = ComponentTypeKHR::eFloat16,
+                                                         ComponentTypeKHR biasInterpretation_   = ComponentTypeKHR::eFloat16,
+                                                         ComponentTypeKHR resultType_           = ComponentTypeKHR::eFloat16,
+                                                         Bool32           transpose_            = {},
+                                                         void *           pNext_                = nullptr ) VULKAN_HPP_NOEXCEPT
       : pNext{ pNext_ }
       , inputType{ inputType_ }
       , inputInterpretation{ inputInterpretation_ }
@@ -177194,126 +177022,126 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     {
     }
 
-    VULKAN_HPP_CONSTEXPR CooperativeVectorPropertiesNV( CooperativeVectorPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+    VULKAN_HPP_CONSTEXPR CooperativeVectorPropertiesEXT( CooperativeVectorPropertiesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
 
-    CooperativeVectorPropertiesNV( VkCooperativeVectorPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
-      : CooperativeVectorPropertiesNV( *reinterpret_cast<CooperativeVectorPropertiesNV const *>( &rhs ) )
+    CooperativeVectorPropertiesEXT( VkCooperativeVectorPropertiesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+      : CooperativeVectorPropertiesEXT( *reinterpret_cast<CooperativeVectorPropertiesEXT const *>( &rhs ) )
     {
     }
 
-    CooperativeVectorPropertiesNV & operator=( CooperativeVectorPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+    CooperativeVectorPropertiesEXT & operator=( CooperativeVectorPropertiesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
 #endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
 
-    CooperativeVectorPropertiesNV & operator=( VkCooperativeVectorPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    CooperativeVectorPropertiesEXT & operator=( VkCooperativeVectorPropertiesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
     {
-      *this = *reinterpret_cast<CooperativeVectorPropertiesNV const *>( &rhs );
+      *this = *reinterpret_cast<CooperativeVectorPropertiesEXT const *>( &rhs );
       return *this;
     }
 
 #if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
     {
       pNext = pNext_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
     {
       pNext = pNext_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV & setInputType( ComponentTypeKHR inputType_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT & setInputType( ComponentTypeKHR inputType_ ) & VULKAN_HPP_NOEXCEPT
     {
       inputType = inputType_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV && setInputType( ComponentTypeKHR inputType_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT && setInputType( ComponentTypeKHR inputType_ ) && VULKAN_HPP_NOEXCEPT
     {
       inputType = inputType_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV & setInputInterpretation( ComponentTypeKHR inputInterpretation_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT & setInputInterpretation( ComponentTypeKHR inputInterpretation_ ) & VULKAN_HPP_NOEXCEPT
     {
       inputInterpretation = inputInterpretation_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV && setInputInterpretation( ComponentTypeKHR inputInterpretation_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT && setInputInterpretation( ComponentTypeKHR inputInterpretation_ ) && VULKAN_HPP_NOEXCEPT
     {
       inputInterpretation = inputInterpretation_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV & setMatrixInterpretation( ComponentTypeKHR matrixInterpretation_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT & setMatrixInterpretation( ComponentTypeKHR matrixInterpretation_ ) & VULKAN_HPP_NOEXCEPT
     {
       matrixInterpretation = matrixInterpretation_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV && setMatrixInterpretation( ComponentTypeKHR matrixInterpretation_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT && setMatrixInterpretation( ComponentTypeKHR matrixInterpretation_ ) && VULKAN_HPP_NOEXCEPT
     {
       matrixInterpretation = matrixInterpretation_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV & setBiasInterpretation( ComponentTypeKHR biasInterpretation_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT & setBiasInterpretation( ComponentTypeKHR biasInterpretation_ ) & VULKAN_HPP_NOEXCEPT
     {
       biasInterpretation = biasInterpretation_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV && setBiasInterpretation( ComponentTypeKHR biasInterpretation_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT && setBiasInterpretation( ComponentTypeKHR biasInterpretation_ ) && VULKAN_HPP_NOEXCEPT
     {
       biasInterpretation = biasInterpretation_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV & setResultType( ComponentTypeKHR resultType_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT & setResultType( ComponentTypeKHR resultType_ ) & VULKAN_HPP_NOEXCEPT
     {
       resultType = resultType_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV && setResultType( ComponentTypeKHR resultType_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT && setResultType( ComponentTypeKHR resultType_ ) && VULKAN_HPP_NOEXCEPT
     {
       resultType = resultType_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV & setTranspose( Bool32 transpose_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT & setTranspose( Bool32 transpose_ ) & VULKAN_HPP_NOEXCEPT
     {
       transpose = transpose_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesNV && setTranspose( Bool32 transpose_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 CooperativeVectorPropertiesEXT && setTranspose( Bool32 transpose_ ) && VULKAN_HPP_NOEXCEPT
     {
       transpose = transpose_;
       return std::move( *this );
     }
 #endif /*VULKAN_HPP_NO_SETTERS*/
 
-    operator VkCooperativeVectorPropertiesNV const &() const VULKAN_HPP_NOEXCEPT
+    operator VkCooperativeVectorPropertiesEXT const &() const VULKAN_HPP_NOEXCEPT
     {
-      return *reinterpret_cast<VkCooperativeVectorPropertiesNV const *>( this );
+      return *reinterpret_cast<VkCooperativeVectorPropertiesEXT const *>( this );
     }
 
-    operator VkCooperativeVectorPropertiesNV &() VULKAN_HPP_NOEXCEPT
+    operator VkCooperativeVectorPropertiesEXT &() VULKAN_HPP_NOEXCEPT
     {
-      return *reinterpret_cast<VkCooperativeVectorPropertiesNV *>( this );
+      return *reinterpret_cast<VkCooperativeVectorPropertiesEXT *>( this );
     }
 
-    operator VkCooperativeVectorPropertiesNV const *() const VULKAN_HPP_NOEXCEPT
+    operator VkCooperativeVectorPropertiesEXT const *() const VULKAN_HPP_NOEXCEPT
     {
-      return reinterpret_cast<VkCooperativeVectorPropertiesNV const *>( this );
+      return reinterpret_cast<VkCooperativeVectorPropertiesEXT const *>( this );
     }
 
-    operator VkCooperativeVectorPropertiesNV *() VULKAN_HPP_NOEXCEPT
+    operator VkCooperativeVectorPropertiesEXT *() VULKAN_HPP_NOEXCEPT
     {
-      return reinterpret_cast<VkCooperativeVectorPropertiesNV *>( this );
+      return reinterpret_cast<VkCooperativeVectorPropertiesEXT *>( this );
     }
 
 #if defined( VULKAN_HPP_USE_REFLECT )
@@ -177332,9 +177160,9 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #endif
 
 #if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
-    auto operator<=>( CooperativeVectorPropertiesNV const & ) const = default;
+    auto operator<=>( CooperativeVectorPropertiesEXT const & ) const = default;
 #else
-    bool operator==( CooperativeVectorPropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    bool operator==( CooperativeVectorPropertiesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
     {
 #  if defined( VULKAN_HPP_USE_REFLECT )
       return this->reflect() == rhs.reflect();
@@ -177345,14 +177173,14 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #  endif
     }
 
-    bool operator!=( CooperativeVectorPropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    bool operator!=( CooperativeVectorPropertiesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
     {
       return !operator==( rhs );
     }
 #endif
 
   public:
-    StructureType    sType                = StructureType::eCooperativeVectorPropertiesNV;
+    StructureType    sType                = StructureType::eCooperativeVectorPropertiesEXT;
     void *           pNext                = {};
     ComponentTypeKHR inputType            = ComponentTypeKHR::eFloat16;
     ComponentTypeKHR inputInterpretation  = ComponentTypeKHR::eFloat16;
@@ -177364,41 +177192,43 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 
 #if 20 <= VULKAN_HPP_CPP_VERSION
   template <>
-  struct CppType<VkCooperativeVectorPropertiesNV>
+  struct CppType<VkCooperativeVectorPropertiesEXT>
   {
-    using Type = CooperativeVectorPropertiesNV;
+    using Type = CooperativeVectorPropertiesEXT;
   };
 #endif
 
   template <>
-  struct CppType<StructureType, StructureType::eCooperativeVectorPropertiesNV>
+  struct CppType<StructureType, StructureType::eCooperativeVectorPropertiesEXT>
   {
-    using Type = CooperativeVectorPropertiesNV;
+    using Type = CooperativeVectorPropertiesEXT;
   };
 
-  // wrapper struct for struct VkConvertCooperativeVectorMatrixInfoNV, see
-  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkConvertCooperativeVectorMatrixInfoNV.html
-  struct ConvertCooperativeVectorMatrixInfoNV
+  using CooperativeVectorPropertiesNV = CooperativeVectorPropertiesEXT;
+
+  // wrapper struct for struct VkConvertCooperativeVectorMatrixInfoEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkConvertCooperativeVectorMatrixInfoEXT.html
+  struct ConvertCooperativeVectorMatrixInfoEXT
   {
-    using NativeType = VkConvertCooperativeVectorMatrixInfoNV;
+    using NativeType = VkConvertCooperativeVectorMatrixInfoEXT;
 
     static bool const                                  allowDuplicate = false;
-    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eConvertCooperativeVectorMatrixInfoNV;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eConvertCooperativeVectorMatrixInfoEXT;
 
 #if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV( size_t                          srcSize_          = {},
-                                                                  DeviceOrHostAddressConstKHR     srcData_          = {},
-                                                                  size_t *                        pDstSize_         = {},
-                                                                  DeviceOrHostAddressKHR          dstData_          = {},
-                                                                  ComponentTypeKHR                srcComponentType_ = ComponentTypeKHR::eFloat16,
-                                                                  ComponentTypeKHR                dstComponentType_ = ComponentTypeKHR::eFloat16,
-                                                                  uint32_t                        numRows_          = {},
-                                                                  uint32_t                        numColumns_       = {},
-                                                                  CooperativeVectorMatrixLayoutNV srcLayout_ = CooperativeVectorMatrixLayoutNV::eRowMajor,
-                                                                  size_t                          srcStride_ = {},
-                                                                  CooperativeVectorMatrixLayoutNV dstLayout_ = CooperativeVectorMatrixLayoutNV::eRowMajor,
-                                                                  size_t                          dstStride_ = {},
-                                                                  void const *                    pNext_     = nullptr ) VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT( size_t                           srcSize_          = {},
+                                                                   DeviceOrHostAddressConstKHR      srcData_          = {},
+                                                                   size_t *                         pDstSize_         = {},
+                                                                   DeviceOrHostAddressKHR           dstData_          = {},
+                                                                   ComponentTypeKHR                 srcComponentType_ = ComponentTypeKHR::eFloat16,
+                                                                   ComponentTypeKHR                 dstComponentType_ = ComponentTypeKHR::eFloat16,
+                                                                   uint32_t                         numRows_          = {},
+                                                                   uint32_t                         numColumns_       = {},
+                                                                   CooperativeVectorMatrixLayoutEXT srcLayout_ = CooperativeVectorMatrixLayoutEXT::eRowMajor,
+                                                                   size_t                           srcStride_ = {},
+                                                                   CooperativeVectorMatrixLayoutEXT dstLayout_ = CooperativeVectorMatrixLayoutEXT::eRowMajor,
+                                                                   size_t                           dstStride_ = {},
+                                                                   void const *                     pNext_     = nullptr ) VULKAN_HPP_NOEXCEPT
       : pNext{ pNext_ }
       , srcSize{ srcSize_ }
       , srcData{ srcData_ }
@@ -177415,198 +177245,198 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     {
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV( ConvertCooperativeVectorMatrixInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT( ConvertCooperativeVectorMatrixInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
 
-    ConvertCooperativeVectorMatrixInfoNV( VkConvertCooperativeVectorMatrixInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
-      : ConvertCooperativeVectorMatrixInfoNV( *reinterpret_cast<ConvertCooperativeVectorMatrixInfoNV const *>( &rhs ) )
+    ConvertCooperativeVectorMatrixInfoEXT( VkConvertCooperativeVectorMatrixInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+      : ConvertCooperativeVectorMatrixInfoEXT( *reinterpret_cast<ConvertCooperativeVectorMatrixInfoEXT const *>( &rhs ) )
     {
     }
 
-    ConvertCooperativeVectorMatrixInfoNV & operator=( ConvertCooperativeVectorMatrixInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+    ConvertCooperativeVectorMatrixInfoEXT & operator=( ConvertCooperativeVectorMatrixInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
 #endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
 
-    ConvertCooperativeVectorMatrixInfoNV & operator=( VkConvertCooperativeVectorMatrixInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    ConvertCooperativeVectorMatrixInfoEXT & operator=( VkConvertCooperativeVectorMatrixInfoEXT const & rhs ) VULKAN_HPP_NOEXCEPT
     {
-      *this = *reinterpret_cast<ConvertCooperativeVectorMatrixInfoNV const *>( &rhs );
+      *this = *reinterpret_cast<ConvertCooperativeVectorMatrixInfoEXT const *>( &rhs );
       return *this;
     }
 
 #if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setPNext( void const * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setPNext( void const * pNext_ ) & VULKAN_HPP_NOEXCEPT
     {
       pNext = pNext_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setPNext( void const * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setPNext( void const * pNext_ ) && VULKAN_HPP_NOEXCEPT
     {
       pNext = pNext_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setSrcSize( size_t srcSize_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setSrcSize( size_t srcSize_ ) & VULKAN_HPP_NOEXCEPT
     {
       srcSize = srcSize_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setSrcSize( size_t srcSize_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setSrcSize( size_t srcSize_ ) && VULKAN_HPP_NOEXCEPT
     {
       srcSize = srcSize_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setSrcData( DeviceOrHostAddressConstKHR const & srcData_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setSrcData( DeviceOrHostAddressConstKHR const & srcData_ ) & VULKAN_HPP_NOEXCEPT
     {
       srcData = srcData_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setSrcData( DeviceOrHostAddressConstKHR const & srcData_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setSrcData( DeviceOrHostAddressConstKHR const & srcData_ ) && VULKAN_HPP_NOEXCEPT
     {
       srcData = srcData_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setPDstSize( size_t * pDstSize_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setPDstSize( size_t * pDstSize_ ) & VULKAN_HPP_NOEXCEPT
     {
       pDstSize = pDstSize_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setPDstSize( size_t * pDstSize_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setPDstSize( size_t * pDstSize_ ) && VULKAN_HPP_NOEXCEPT
     {
       pDstSize = pDstSize_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setDstData( DeviceOrHostAddressKHR const & dstData_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setDstData( DeviceOrHostAddressKHR const & dstData_ ) & VULKAN_HPP_NOEXCEPT
     {
       dstData = dstData_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setDstData( DeviceOrHostAddressKHR const & dstData_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setDstData( DeviceOrHostAddressKHR const & dstData_ ) && VULKAN_HPP_NOEXCEPT
     {
       dstData = dstData_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setSrcComponentType( ComponentTypeKHR srcComponentType_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setSrcComponentType( ComponentTypeKHR srcComponentType_ ) & VULKAN_HPP_NOEXCEPT
     {
       srcComponentType = srcComponentType_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setSrcComponentType( ComponentTypeKHR srcComponentType_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setSrcComponentType( ComponentTypeKHR srcComponentType_ ) && VULKAN_HPP_NOEXCEPT
     {
       srcComponentType = srcComponentType_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setDstComponentType( ComponentTypeKHR dstComponentType_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setDstComponentType( ComponentTypeKHR dstComponentType_ ) & VULKAN_HPP_NOEXCEPT
     {
       dstComponentType = dstComponentType_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setDstComponentType( ComponentTypeKHR dstComponentType_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setDstComponentType( ComponentTypeKHR dstComponentType_ ) && VULKAN_HPP_NOEXCEPT
     {
       dstComponentType = dstComponentType_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setNumRows( uint32_t numRows_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setNumRows( uint32_t numRows_ ) & VULKAN_HPP_NOEXCEPT
     {
       numRows = numRows_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setNumRows( uint32_t numRows_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setNumRows( uint32_t numRows_ ) && VULKAN_HPP_NOEXCEPT
     {
       numRows = numRows_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setNumColumns( uint32_t numColumns_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setNumColumns( uint32_t numColumns_ ) & VULKAN_HPP_NOEXCEPT
     {
       numColumns = numColumns_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setNumColumns( uint32_t numColumns_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setNumColumns( uint32_t numColumns_ ) && VULKAN_HPP_NOEXCEPT
     {
       numColumns = numColumns_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setSrcLayout( CooperativeVectorMatrixLayoutNV srcLayout_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setSrcLayout( CooperativeVectorMatrixLayoutEXT srcLayout_ ) & VULKAN_HPP_NOEXCEPT
     {
       srcLayout = srcLayout_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setSrcLayout( CooperativeVectorMatrixLayoutNV srcLayout_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setSrcLayout( CooperativeVectorMatrixLayoutEXT srcLayout_ ) && VULKAN_HPP_NOEXCEPT
     {
       srcLayout = srcLayout_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setSrcStride( size_t srcStride_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setSrcStride( size_t srcStride_ ) & VULKAN_HPP_NOEXCEPT
     {
       srcStride = srcStride_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setSrcStride( size_t srcStride_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setSrcStride( size_t srcStride_ ) && VULKAN_HPP_NOEXCEPT
     {
       srcStride = srcStride_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setDstLayout( CooperativeVectorMatrixLayoutNV dstLayout_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setDstLayout( CooperativeVectorMatrixLayoutEXT dstLayout_ ) & VULKAN_HPP_NOEXCEPT
     {
       dstLayout = dstLayout_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setDstLayout( CooperativeVectorMatrixLayoutNV dstLayout_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setDstLayout( CooperativeVectorMatrixLayoutEXT dstLayout_ ) && VULKAN_HPP_NOEXCEPT
     {
       dstLayout = dstLayout_;
       return std::move( *this );
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV & setDstStride( size_t dstStride_ ) & VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT & setDstStride( size_t dstStride_ ) & VULKAN_HPP_NOEXCEPT
     {
       dstStride = dstStride_;
       return *this;
     }
 
-    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoNV && setDstStride( size_t dstStride_ ) && VULKAN_HPP_NOEXCEPT
+    VULKAN_HPP_CONSTEXPR_14 ConvertCooperativeVectorMatrixInfoEXT && setDstStride( size_t dstStride_ ) && VULKAN_HPP_NOEXCEPT
     {
       dstStride = dstStride_;
       return std::move( *this );
     }
 #endif /*VULKAN_HPP_NO_SETTERS*/
 
-    operator VkConvertCooperativeVectorMatrixInfoNV const &() const VULKAN_HPP_NOEXCEPT
+    operator VkConvertCooperativeVectorMatrixInfoEXT const &() const VULKAN_HPP_NOEXCEPT
     {
-      return *reinterpret_cast<VkConvertCooperativeVectorMatrixInfoNV const *>( this );
+      return *reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( this );
     }
 
-    operator VkConvertCooperativeVectorMatrixInfoNV &() VULKAN_HPP_NOEXCEPT
+    operator VkConvertCooperativeVectorMatrixInfoEXT &() VULKAN_HPP_NOEXCEPT
     {
-      return *reinterpret_cast<VkConvertCooperativeVectorMatrixInfoNV *>( this );
+      return *reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT *>( this );
     }
 
-    operator VkConvertCooperativeVectorMatrixInfoNV const *() const VULKAN_HPP_NOEXCEPT
+    operator VkConvertCooperativeVectorMatrixInfoEXT const *() const VULKAN_HPP_NOEXCEPT
     {
-      return reinterpret_cast<VkConvertCooperativeVectorMatrixInfoNV const *>( this );
+      return reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( this );
     }
 
-    operator VkConvertCooperativeVectorMatrixInfoNV *() VULKAN_HPP_NOEXCEPT
+    operator VkConvertCooperativeVectorMatrixInfoEXT *() VULKAN_HPP_NOEXCEPT
     {
-      return reinterpret_cast<VkConvertCooperativeVectorMatrixInfoNV *>( this );
+      return reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT *>( this );
     }
 
 #if defined( VULKAN_HPP_USE_REFLECT )
@@ -177620,9 +177450,9 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
                ComponentTypeKHR const &,
                uint32_t const &,
                uint32_t const &,
-               CooperativeVectorMatrixLayoutNV const &,
+               CooperativeVectorMatrixLayoutEXT const &,
                size_t const &,
-               CooperativeVectorMatrixLayoutNV const &,
+               CooperativeVectorMatrixLayoutEXT const &,
                size_t const &>
       reflect() const VULKAN_HPP_NOEXCEPT
     {
@@ -177644,35 +177474,37 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #endif
 
   public:
-    StructureType                   sType            = StructureType::eConvertCooperativeVectorMatrixInfoNV;
-    void const *                    pNext            = {};
-    size_t                          srcSize          = {};
-    DeviceOrHostAddressConstKHR     srcData          = {};
-    size_t *                        pDstSize         = {};
-    DeviceOrHostAddressKHR          dstData          = {};
-    ComponentTypeKHR                srcComponentType = ComponentTypeKHR::eFloat16;
-    ComponentTypeKHR                dstComponentType = ComponentTypeKHR::eFloat16;
-    uint32_t                        numRows          = {};
-    uint32_t                        numColumns       = {};
-    CooperativeVectorMatrixLayoutNV srcLayout        = CooperativeVectorMatrixLayoutNV::eRowMajor;
-    size_t                          srcStride        = {};
-    CooperativeVectorMatrixLayoutNV dstLayout        = CooperativeVectorMatrixLayoutNV::eRowMajor;
-    size_t                          dstStride        = {};
+    StructureType                    sType            = StructureType::eConvertCooperativeVectorMatrixInfoEXT;
+    void const *                     pNext            = {};
+    size_t                           srcSize          = {};
+    DeviceOrHostAddressConstKHR      srcData          = {};
+    size_t *                         pDstSize         = {};
+    DeviceOrHostAddressKHR           dstData          = {};
+    ComponentTypeKHR                 srcComponentType = ComponentTypeKHR::eFloat16;
+    ComponentTypeKHR                 dstComponentType = ComponentTypeKHR::eFloat16;
+    uint32_t                         numRows          = {};
+    uint32_t                         numColumns       = {};
+    CooperativeVectorMatrixLayoutEXT srcLayout        = CooperativeVectorMatrixLayoutEXT::eRowMajor;
+    size_t                           srcStride        = {};
+    CooperativeVectorMatrixLayoutEXT dstLayout        = CooperativeVectorMatrixLayoutEXT::eRowMajor;
+    size_t                           dstStride        = {};
   };
 
 #if 20 <= VULKAN_HPP_CPP_VERSION
   template <>
-  struct CppType<VkConvertCooperativeVectorMatrixInfoNV>
+  struct CppType<VkConvertCooperativeVectorMatrixInfoEXT>
   {
-    using Type = ConvertCooperativeVectorMatrixInfoNV;
+    using Type = ConvertCooperativeVectorMatrixInfoEXT;
   };
 #endif
 
   template <>
-  struct CppType<StructureType, StructureType::eConvertCooperativeVectorMatrixInfoNV>
+  struct CppType<StructureType, StructureType::eConvertCooperativeVectorMatrixInfoEXT>
   {
-    using Type = ConvertCooperativeVectorMatrixInfoNV;
+    using Type = ConvertCooperativeVectorMatrixInfoEXT;
   };
+
+  using ConvertCooperativeVectorMatrixInfoNV = ConvertCooperativeVectorMatrixInfoEXT;
 
   //=== VK_NV_extended_sparse_address_space ===
 
@@ -183548,6 +183380,46 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       *this = *reinterpret_cast<QueueFamilyDataGraphPropertiesARM const *>( &rhs );
       return *this;
     }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 QueueFamilyDataGraphPropertiesARM & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 QueueFamilyDataGraphPropertiesARM && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 QueueFamilyDataGraphPropertiesARM & setEngine( PhysicalDeviceDataGraphProcessingEngineARM const & engine_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      engine = engine_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 QueueFamilyDataGraphPropertiesARM && setEngine( PhysicalDeviceDataGraphProcessingEngineARM const & engine_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      engine = engine_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 QueueFamilyDataGraphPropertiesARM & setOperation( PhysicalDeviceDataGraphOperationSupportARM const & operation_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      operation = operation_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 QueueFamilyDataGraphPropertiesARM && setOperation( PhysicalDeviceDataGraphOperationSupportARM const & operation_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      operation = operation_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
 
     operator VkQueueFamilyDataGraphPropertiesARM const &() const VULKAN_HPP_NOEXCEPT
     {
@@ -217492,6 +217364,144 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     using Type = PhysicalDeviceComputeOccupancyPriorityFeaturesNV;
   };
 
+#if defined( VK_ENABLE_BETA_EXTENSIONS )
+  //=== VK_AMDX_multi_level_acceleration_structure ===
+
+#  if defined( VK_ENABLE_BETA_EXTENSIONS )
+  // wrapper struct for struct VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX.html
+  struct PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX
+  {
+    using NativeType = VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX;
+
+#    if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX( Bool32 multiLevelAccelerationStructure_ = {},
+                                                                                    void * pNext_                           = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , multiLevelAccelerationStructure{ multiLevelAccelerationStructure_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX( PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const & rhs )
+      VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX( VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX(
+          *reinterpret_cast<PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX &
+      operator=( PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#    endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX &
+      operator=( VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const *>( &rhs );
+      return *this;
+    }
+
+#    if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX &
+      setMultiLevelAccelerationStructure( Bool32 multiLevelAccelerationStructure_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      multiLevelAccelerationStructure = multiLevelAccelerationStructure_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX &&
+      setMultiLevelAccelerationStructure( Bool32 multiLevelAccelerationStructure_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      multiLevelAccelerationStructure = multiLevelAccelerationStructure_;
+      return std::move( *this );
+    }
+#    endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const *>( this );
+    }
+
+    operator VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX *>( this );
+    }
+
+    operator VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const *>( this );
+    }
+
+    operator VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX *>( this );
+    }
+
+#    if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, multiLevelAccelerationStructure );
+    }
+#    endif
+
+#    if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const & ) const = default;
+#    else
+    bool operator==( PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#      if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#      else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( multiLevelAccelerationStructure == rhs.multiLevelAccelerationStructure );
+#      endif
+    }
+
+    bool operator!=( PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#    endif
+
+  public:
+    StructureType sType                           = StructureType::ePhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX;
+    void *        pNext                           = {};
+    Bool32        multiLevelAccelerationStructure = {};
+  };
+
+#    if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX>
+  {
+    using Type = PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX;
+  };
+#    endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX>
+  {
+    using Type = PhysicalDeviceMultiLevelAccelerationStructureFeaturesAMDX;
+  };
+#  endif /*VK_ENABLE_BETA_EXTENSIONS*/
+#endif   /*VK_ENABLE_BETA_EXTENSIONS*/
+
   //=== VK_KHR_maintenance11 ===
 
   // wrapper struct for struct VkPhysicalDeviceMaintenance11FeaturesKHR, see
@@ -220476,6 +220486,136 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     using Type = DataGraphPipelineSessionNeuralStatisticsCreateInfoARM;
   };
 
+  //=== VK_EXT_external_semaphore_drm_syncobj ===
+
+  // wrapper struct for struct VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT.html
+  struct PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT
+  {
+    using NativeType = VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT( Bool32 externalSemaphoreDrmSyncobj_ = {},
+                                                                               void * pNext_                       = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , externalSemaphoreDrmSyncobj{ externalSemaphoreDrmSyncobj_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR
+      PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT( PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT( VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT( *reinterpret_cast<PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT &
+      operator=( PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT & operator=( VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT & setExternalSemaphoreDrmSyncobj( Bool32 externalSemaphoreDrmSyncobj_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      externalSemaphoreDrmSyncobj = externalSemaphoreDrmSyncobj_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT && setExternalSemaphoreDrmSyncobj( Bool32 externalSemaphoreDrmSyncobj_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      externalSemaphoreDrmSyncobj = externalSemaphoreDrmSyncobj_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const *>( this );
+    }
+
+    operator VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT *>( this );
+    }
+
+    operator VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const *>( this );
+    }
+
+    operator VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, externalSemaphoreDrmSyncobj );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( externalSemaphoreDrmSyncobj == rhs.externalSemaphoreDrmSyncobj );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                       = StructureType::ePhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT;
+    void *        pNext                       = {};
+    Bool32        externalSemaphoreDrmSyncobj = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT>
+  {
+    using Type = PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT>
+  {
+    using Type = PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT;
+  };
+
   //=== VK_EXT_primitive_restart_index ===
 
   // wrapper struct for struct VkPhysicalDevicePrimitiveRestartIndexFeaturesEXT, see
@@ -220600,6 +220740,362 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   struct CppType<StructureType, StructureType::ePhysicalDevicePrimitiveRestartIndexFeaturesEXT>
   {
     using Type = PhysicalDevicePrimitiveRestartIndexFeaturesEXT;
+  };
+
+  //=== VK_EXT_vertex_address_binding_unrestricted ===
+
+  // wrapper struct for struct VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT.html
+  struct PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT
+  {
+    using NativeType = VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT( Bool32 vertexAddressBindingUnrestricted_ = {},
+                                                                                    void * pNext_                            = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , vertexAddressBindingUnrestricted{ vertexAddressBindingUnrestricted_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT( PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const & rhs )
+      VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT( VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT(
+          *reinterpret_cast<PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT &
+      operator=( PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT &
+      operator=( VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT &
+      setVertexAddressBindingUnrestricted( Bool32 vertexAddressBindingUnrestricted_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      vertexAddressBindingUnrestricted = vertexAddressBindingUnrestricted_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT &&
+      setVertexAddressBindingUnrestricted( Bool32 vertexAddressBindingUnrestricted_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      vertexAddressBindingUnrestricted = vertexAddressBindingUnrestricted_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const *>( this );
+    }
+
+    operator VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT *>( this );
+    }
+
+    operator VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const *>( this );
+    }
+
+    operator VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, vertexAddressBindingUnrestricted );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( vertexAddressBindingUnrestricted == rhs.vertexAddressBindingUnrestricted );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                            = StructureType::ePhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT;
+    void *        pNext                            = {};
+    Bool32        vertexAddressBindingUnrestricted = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT>
+  {
+    using Type = PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT>
+  {
+    using Type = PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT;
+  };
+
+  //=== VK_KHR_maintenance12 ===
+
+  // wrapper struct for struct VkPhysicalDeviceMaintenance12FeaturesKHR, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceMaintenance12FeaturesKHR.html
+  struct PhysicalDeviceMaintenance12FeaturesKHR
+  {
+    using NativeType = VkPhysicalDeviceMaintenance12FeaturesKHR;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceMaintenance12FeaturesKHR;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceMaintenance12FeaturesKHR( Bool32 maintenance12_ = {}, void * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , maintenance12{ maintenance12_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceMaintenance12FeaturesKHR( PhysicalDeviceMaintenance12FeaturesKHR const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceMaintenance12FeaturesKHR( VkPhysicalDeviceMaintenance12FeaturesKHR const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceMaintenance12FeaturesKHR( *reinterpret_cast<PhysicalDeviceMaintenance12FeaturesKHR const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceMaintenance12FeaturesKHR & operator=( PhysicalDeviceMaintenance12FeaturesKHR const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceMaintenance12FeaturesKHR & operator=( VkPhysicalDeviceMaintenance12FeaturesKHR const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceMaintenance12FeaturesKHR const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceMaintenance12FeaturesKHR & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceMaintenance12FeaturesKHR && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceMaintenance12FeaturesKHR & setMaintenance12( Bool32 maintenance12_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      maintenance12 = maintenance12_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceMaintenance12FeaturesKHR && setMaintenance12( Bool32 maintenance12_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      maintenance12 = maintenance12_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceMaintenance12FeaturesKHR const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceMaintenance12FeaturesKHR const *>( this );
+    }
+
+    operator VkPhysicalDeviceMaintenance12FeaturesKHR &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceMaintenance12FeaturesKHR *>( this );
+    }
+
+    operator VkPhysicalDeviceMaintenance12FeaturesKHR const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceMaintenance12FeaturesKHR const *>( this );
+    }
+
+    operator VkPhysicalDeviceMaintenance12FeaturesKHR *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceMaintenance12FeaturesKHR *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, maintenance12 );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceMaintenance12FeaturesKHR const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceMaintenance12FeaturesKHR const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( maintenance12 == rhs.maintenance12 );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceMaintenance12FeaturesKHR const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType         = StructureType::ePhysicalDeviceMaintenance12FeaturesKHR;
+    void *        pNext         = {};
+    Bool32        maintenance12 = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceMaintenance12FeaturesKHR>
+  {
+    using Type = PhysicalDeviceMaintenance12FeaturesKHR;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceMaintenance12FeaturesKHR>
+  {
+    using Type = PhysicalDeviceMaintenance12FeaturesKHR;
+  };
+
+  // wrapper struct for struct VkPhysicalDeviceMaintenance12PropertiesKHR, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceMaintenance12PropertiesKHR.html
+  struct PhysicalDeviceMaintenance12PropertiesKHR
+  {
+    using NativeType = VkPhysicalDeviceMaintenance12PropertiesKHR;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceMaintenance12PropertiesKHR;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceMaintenance12PropertiesKHR( uint32_t maxInputAttachmentIndex_ = {}, void * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , maxInputAttachmentIndex{ maxInputAttachmentIndex_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceMaintenance12PropertiesKHR( PhysicalDeviceMaintenance12PropertiesKHR const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceMaintenance12PropertiesKHR( VkPhysicalDeviceMaintenance12PropertiesKHR const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceMaintenance12PropertiesKHR( *reinterpret_cast<PhysicalDeviceMaintenance12PropertiesKHR const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceMaintenance12PropertiesKHR & operator=( PhysicalDeviceMaintenance12PropertiesKHR const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceMaintenance12PropertiesKHR & operator=( VkPhysicalDeviceMaintenance12PropertiesKHR const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceMaintenance12PropertiesKHR const *>( &rhs );
+      return *this;
+    }
+
+    operator VkPhysicalDeviceMaintenance12PropertiesKHR const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceMaintenance12PropertiesKHR const *>( this );
+    }
+
+    operator VkPhysicalDeviceMaintenance12PropertiesKHR &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceMaintenance12PropertiesKHR *>( this );
+    }
+
+    operator VkPhysicalDeviceMaintenance12PropertiesKHR const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceMaintenance12PropertiesKHR const *>( this );
+    }
+
+    operator VkPhysicalDeviceMaintenance12PropertiesKHR *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceMaintenance12PropertiesKHR *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, uint32_t const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, maxInputAttachmentIndex );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceMaintenance12PropertiesKHR const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceMaintenance12PropertiesKHR const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( maxInputAttachmentIndex == rhs.maxInputAttachmentIndex );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceMaintenance12PropertiesKHR const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                   = StructureType::ePhysicalDeviceMaintenance12PropertiesKHR;
+    void *        pNext                   = {};
+    uint32_t      maxInputAttachmentIndex = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceMaintenance12PropertiesKHR>
+  {
+    using Type = PhysicalDeviceMaintenance12PropertiesKHR;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceMaintenance12PropertiesKHR>
+  {
+    using Type = PhysicalDeviceMaintenance12PropertiesKHR;
   };
 
   //=== VK_EXT_image_tiling_control ===
@@ -220980,6 +221476,301 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   struct CppType<StructureType, StructureType::ePhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV>
   {
     using Type = PhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV;
+  };
+
+  //=== VK_EXT_cooperative_vector ===
+
+  // wrapper struct for struct VkPhysicalDeviceCooperativeVectorFeaturesEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceCooperativeVectorFeaturesEXT.html
+  struct PhysicalDeviceCooperativeVectorFeaturesEXT
+  {
+    using NativeType = VkPhysicalDeviceCooperativeVectorFeaturesEXT;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceCooperativeVectorFeaturesEXT;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceCooperativeVectorFeaturesEXT( Bool32 cooperativeVector_                   = {},
+                                                                     Bool32 cooperativeVectorTraining_           = {},
+                                                                     Bool32 cooperativeVectorRobustBufferAccess_ = {},
+                                                                     void * pNext_                               = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , cooperativeVector{ cooperativeVector_ }
+      , cooperativeVectorTraining{ cooperativeVectorTraining_ }
+      , cooperativeVectorRobustBufferAccess{ cooperativeVectorRobustBufferAccess_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceCooperativeVectorFeaturesEXT( PhysicalDeviceCooperativeVectorFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceCooperativeVectorFeaturesEXT( VkPhysicalDeviceCooperativeVectorFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceCooperativeVectorFeaturesEXT( *reinterpret_cast<PhysicalDeviceCooperativeVectorFeaturesEXT const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceCooperativeVectorFeaturesEXT & operator=( PhysicalDeviceCooperativeVectorFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceCooperativeVectorFeaturesEXT & operator=( VkPhysicalDeviceCooperativeVectorFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceCooperativeVectorFeaturesEXT const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceCooperativeVectorFeaturesEXT & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceCooperativeVectorFeaturesEXT && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceCooperativeVectorFeaturesEXT & setCooperativeVector( Bool32 cooperativeVector_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      cooperativeVector = cooperativeVector_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceCooperativeVectorFeaturesEXT && setCooperativeVector( Bool32 cooperativeVector_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      cooperativeVector = cooperativeVector_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceCooperativeVectorFeaturesEXT & setCooperativeVectorTraining( Bool32 cooperativeVectorTraining_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      cooperativeVectorTraining = cooperativeVectorTraining_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceCooperativeVectorFeaturesEXT && setCooperativeVectorTraining( Bool32 cooperativeVectorTraining_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      cooperativeVectorTraining = cooperativeVectorTraining_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceCooperativeVectorFeaturesEXT & setCooperativeVectorRobustBufferAccess( Bool32 cooperativeVectorRobustBufferAccess_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      cooperativeVectorRobustBufferAccess = cooperativeVectorRobustBufferAccess_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceCooperativeVectorFeaturesEXT &&
+      setCooperativeVectorRobustBufferAccess( Bool32 cooperativeVectorRobustBufferAccess_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      cooperativeVectorRobustBufferAccess = cooperativeVectorRobustBufferAccess_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceCooperativeVectorFeaturesEXT const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceCooperativeVectorFeaturesEXT const *>( this );
+    }
+
+    operator VkPhysicalDeviceCooperativeVectorFeaturesEXT &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceCooperativeVectorFeaturesEXT *>( this );
+    }
+
+    operator VkPhysicalDeviceCooperativeVectorFeaturesEXT const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceCooperativeVectorFeaturesEXT const *>( this );
+    }
+
+    operator VkPhysicalDeviceCooperativeVectorFeaturesEXT *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceCooperativeVectorFeaturesEXT *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &, Bool32 const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, cooperativeVector, cooperativeVectorTraining, cooperativeVectorRobustBufferAccess );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceCooperativeVectorFeaturesEXT const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceCooperativeVectorFeaturesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( cooperativeVector == rhs.cooperativeVector ) &&
+             ( cooperativeVectorTraining == rhs.cooperativeVectorTraining ) &&
+             ( cooperativeVectorRobustBufferAccess == rhs.cooperativeVectorRobustBufferAccess );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceCooperativeVectorFeaturesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                               = StructureType::ePhysicalDeviceCooperativeVectorFeaturesEXT;
+    void *        pNext                               = {};
+    Bool32        cooperativeVector                   = {};
+    Bool32        cooperativeVectorTraining           = {};
+    Bool32        cooperativeVectorRobustBufferAccess = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceCooperativeVectorFeaturesEXT>
+  {
+    using Type = PhysicalDeviceCooperativeVectorFeaturesEXT;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceCooperativeVectorFeaturesEXT>
+  {
+    using Type = PhysicalDeviceCooperativeVectorFeaturesEXT;
+  };
+
+  //=== VK_EXT_shader_early_and_late_fragment_tests ===
+
+  // wrapper struct for struct VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT.html
+  struct PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT
+  {
+    using NativeType = VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT( Bool32 shaderEarlyAndLateFragmentTests_ = {},
+                                                                                   void * pNext_                           = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , shaderEarlyAndLateFragmentTests{ shaderEarlyAndLateFragmentTests_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT( PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const & rhs )
+      VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT( VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT( *reinterpret_cast<PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT &
+      operator=( PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT &
+      operator=( VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT &
+      setShaderEarlyAndLateFragmentTests( Bool32 shaderEarlyAndLateFragmentTests_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      shaderEarlyAndLateFragmentTests = shaderEarlyAndLateFragmentTests_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT &&
+      setShaderEarlyAndLateFragmentTests( Bool32 shaderEarlyAndLateFragmentTests_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      shaderEarlyAndLateFragmentTests = shaderEarlyAndLateFragmentTests_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const *>( this );
+    }
+
+    operator VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT *>( this );
+    }
+
+    operator VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const *>( this );
+    }
+
+    operator VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, shaderEarlyAndLateFragmentTests );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( shaderEarlyAndLateFragmentTests == rhs.shaderEarlyAndLateFragmentTests );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                           = StructureType::ePhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT;
+    void *        pNext                           = {};
+    Bool32        shaderEarlyAndLateFragmentTests = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT>
+  {
+    using Type = PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT>
+  {
+    using Type = PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT;
   };
 
   //=== VK_NV_private_data_base_handle ===
@@ -221605,6 +222396,1875 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   struct CppType<StructureType, StructureType::eBufferDeviceAddressAlignmentAllocateInfoVALVE>
   {
     using Type = BufferDeviceAddressAlignmentAllocateInfoVALVE;
+  };
+
+  //=== VK_NV_ycbcr_image_mipmaps ===
+
+  // wrapper struct for struct VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV.html
+  struct PhysicalDeviceYcbcrImageMipmapsFeaturesNV
+  {
+    using NativeType = VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceYcbcrImageMipmapsFeaturesNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceYcbcrImageMipmapsFeaturesNV( Bool32 ycbcrImageMipmaps_ = {}, void * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , ycbcrImageMipmaps{ ycbcrImageMipmaps_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceYcbcrImageMipmapsFeaturesNV( PhysicalDeviceYcbcrImageMipmapsFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceYcbcrImageMipmapsFeaturesNV( VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceYcbcrImageMipmapsFeaturesNV( *reinterpret_cast<PhysicalDeviceYcbcrImageMipmapsFeaturesNV const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceYcbcrImageMipmapsFeaturesNV & operator=( PhysicalDeviceYcbcrImageMipmapsFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceYcbcrImageMipmapsFeaturesNV & operator=( VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceYcbcrImageMipmapsFeaturesNV const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceYcbcrImageMipmapsFeaturesNV & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceYcbcrImageMipmapsFeaturesNV && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceYcbcrImageMipmapsFeaturesNV & setYcbcrImageMipmaps( Bool32 ycbcrImageMipmaps_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      ycbcrImageMipmaps = ycbcrImageMipmaps_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceYcbcrImageMipmapsFeaturesNV && setYcbcrImageMipmaps( Bool32 ycbcrImageMipmaps_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      ycbcrImageMipmaps = ycbcrImageMipmaps_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV *>( this );
+    }
+
+    operator VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, ycbcrImageMipmaps );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceYcbcrImageMipmapsFeaturesNV const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceYcbcrImageMipmapsFeaturesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( ycbcrImageMipmaps == rhs.ycbcrImageMipmaps );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceYcbcrImageMipmapsFeaturesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType             = StructureType::ePhysicalDeviceYcbcrImageMipmapsFeaturesNV;
+    void *        pNext             = {};
+    Bool32        ycbcrImageMipmaps = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceYcbcrImageMipmapsFeaturesNV>
+  {
+    using Type = PhysicalDeviceYcbcrImageMipmapsFeaturesNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceYcbcrImageMipmapsFeaturesNV>
+  {
+    using Type = PhysicalDeviceYcbcrImageMipmapsFeaturesNV;
+  };
+
+  // wrapper struct for struct VkYcbcrImageMipmapsImageFormatPropertiesNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkYcbcrImageMipmapsImageFormatPropertiesNV.html
+  struct YcbcrImageMipmapsImageFormatPropertiesNV
+  {
+    using NativeType = VkYcbcrImageMipmapsImageFormatPropertiesNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eYcbcrImageMipmapsImageFormatPropertiesNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR YcbcrImageMipmapsImageFormatPropertiesNV( Bool32 multiLevelViews_           = {},
+                                                                   Bool32 multiLevelYcbcrConversion_ = {},
+                                                                   Bool32 preciseLevelDimensions_    = {},
+                                                                   void * pNext_                     = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , multiLevelViews{ multiLevelViews_ }
+      , multiLevelYcbcrConversion{ multiLevelYcbcrConversion_ }
+      , preciseLevelDimensions{ preciseLevelDimensions_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR YcbcrImageMipmapsImageFormatPropertiesNV( YcbcrImageMipmapsImageFormatPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    YcbcrImageMipmapsImageFormatPropertiesNV( VkYcbcrImageMipmapsImageFormatPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : YcbcrImageMipmapsImageFormatPropertiesNV( *reinterpret_cast<YcbcrImageMipmapsImageFormatPropertiesNV const *>( &rhs ) )
+    {
+    }
+
+    YcbcrImageMipmapsImageFormatPropertiesNV & operator=( YcbcrImageMipmapsImageFormatPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    YcbcrImageMipmapsImageFormatPropertiesNV & operator=( VkYcbcrImageMipmapsImageFormatPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<YcbcrImageMipmapsImageFormatPropertiesNV const *>( &rhs );
+      return *this;
+    }
+
+    operator VkYcbcrImageMipmapsImageFormatPropertiesNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkYcbcrImageMipmapsImageFormatPropertiesNV const *>( this );
+    }
+
+    operator VkYcbcrImageMipmapsImageFormatPropertiesNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkYcbcrImageMipmapsImageFormatPropertiesNV *>( this );
+    }
+
+    operator VkYcbcrImageMipmapsImageFormatPropertiesNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkYcbcrImageMipmapsImageFormatPropertiesNV const *>( this );
+    }
+
+    operator VkYcbcrImageMipmapsImageFormatPropertiesNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkYcbcrImageMipmapsImageFormatPropertiesNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &, Bool32 const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, multiLevelViews, multiLevelYcbcrConversion, preciseLevelDimensions );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( YcbcrImageMipmapsImageFormatPropertiesNV const & ) const = default;
+#else
+    bool operator==( YcbcrImageMipmapsImageFormatPropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( multiLevelViews == rhs.multiLevelViews ) &&
+             ( multiLevelYcbcrConversion == rhs.multiLevelYcbcrConversion ) && ( preciseLevelDimensions == rhs.preciseLevelDimensions );
+#  endif
+    }
+
+    bool operator!=( YcbcrImageMipmapsImageFormatPropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                     = StructureType::eYcbcrImageMipmapsImageFormatPropertiesNV;
+    void *        pNext                     = {};
+    Bool32        multiLevelViews           = {};
+    Bool32        multiLevelYcbcrConversion = {};
+    Bool32        preciseLevelDimensions    = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkYcbcrImageMipmapsImageFormatPropertiesNV>
+  {
+    using Type = YcbcrImageMipmapsImageFormatPropertiesNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eYcbcrImageMipmapsImageFormatPropertiesNV>
+  {
+    using Type = YcbcrImageMipmapsImageFormatPropertiesNV;
+  };
+
+  //=== VK_NV_video_encode_downsampled_pictures ===
+
+  // wrapper struct for struct VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV.html
+  struct PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV
+  {
+    using NativeType = VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV( Bool32 videoEncodeDownsampledPictures_ = {},
+                                                                                 void * pNext_                          = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , videoEncodeDownsampledPictures{ videoEncodeDownsampledPictures_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV( PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const & rhs )
+      VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV( VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV( *reinterpret_cast<PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV &
+      operator=( PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV &
+      operator=( VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV &
+      setVideoEncodeDownsampledPictures( Bool32 videoEncodeDownsampledPictures_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      videoEncodeDownsampledPictures = videoEncodeDownsampledPictures_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV &&
+      setVideoEncodeDownsampledPictures( Bool32 videoEncodeDownsampledPictures_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      videoEncodeDownsampledPictures = videoEncodeDownsampledPictures_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV *>( this );
+    }
+
+    operator VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, videoEncodeDownsampledPictures );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( videoEncodeDownsampledPictures == rhs.videoEncodeDownsampledPictures );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                          = StructureType::ePhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV;
+    void *        pNext                          = {};
+    Bool32        videoEncodeDownsampledPictures = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV>
+  {
+    using Type = PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV>
+  {
+    using Type = PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV;
+  };
+
+  // wrapper struct for struct VkVideoEncodeDownsampledPicturesCapabilitiesNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledPicturesCapabilitiesNV.html
+  struct VideoEncodeDownsampledPicturesCapabilitiesNV
+  {
+    using NativeType = VkVideoEncodeDownsampledPicturesCapabilitiesNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eVideoEncodeDownsampledPicturesCapabilitiesNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR VideoEncodeDownsampledPicturesCapabilitiesNV( VideoEncodeDownsampledPicturesCapabilityFlagsNV flags_                         = {},
+                                                                       VideoEncodeDownsampledReferenceSourceFlagsNV    supportedReferenceSources_     = {},
+                                                                       Extent2D                                        minEncodeInputCodedExtent_     = {},
+                                                                       VideoEncodeDownsampleFactorFlagsNV              supportedDownsampleFactors_    = {},
+                                                                       VideoEncodeDownsampledPictureComponentFlagsNV   requiredComponents_            = {},
+                                                                       Extent2D                                        downsampledPictureGranularity_ = {},
+                                                                       void *                                          pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , flags{ flags_ }
+      , supportedReferenceSources{ supportedReferenceSources_ }
+      , minEncodeInputCodedExtent{ minEncodeInputCodedExtent_ }
+      , supportedDownsampleFactors{ supportedDownsampleFactors_ }
+      , requiredComponents{ requiredComponents_ }
+      , downsampledPictureGranularity{ downsampledPictureGranularity_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR VideoEncodeDownsampledPicturesCapabilitiesNV( VideoEncodeDownsampledPicturesCapabilitiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    VideoEncodeDownsampledPicturesCapabilitiesNV( VkVideoEncodeDownsampledPicturesCapabilitiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : VideoEncodeDownsampledPicturesCapabilitiesNV( *reinterpret_cast<VideoEncodeDownsampledPicturesCapabilitiesNV const *>( &rhs ) )
+    {
+    }
+
+    VideoEncodeDownsampledPicturesCapabilitiesNV & operator=( VideoEncodeDownsampledPicturesCapabilitiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    VideoEncodeDownsampledPicturesCapabilitiesNV & operator=( VkVideoEncodeDownsampledPicturesCapabilitiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<VideoEncodeDownsampledPicturesCapabilitiesNV const *>( &rhs );
+      return *this;
+    }
+
+    operator VkVideoEncodeDownsampledPicturesCapabilitiesNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeDownsampledPicturesCapabilitiesNV const *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPicturesCapabilitiesNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeDownsampledPicturesCapabilitiesNV *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPicturesCapabilitiesNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeDownsampledPicturesCapabilitiesNV const *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPicturesCapabilitiesNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeDownsampledPicturesCapabilitiesNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &,
+               void * const &,
+               VideoEncodeDownsampledPicturesCapabilityFlagsNV const &,
+               VideoEncodeDownsampledReferenceSourceFlagsNV const &,
+               Extent2D const &,
+               VideoEncodeDownsampleFactorFlagsNV const &,
+               VideoEncodeDownsampledPictureComponentFlagsNV const &,
+               Extent2D const &>
+      reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType,
+                       pNext,
+                       flags,
+                       supportedReferenceSources,
+                       minEncodeInputCodedExtent,
+                       supportedDownsampleFactors,
+                       requiredComponents,
+                       downsampledPictureGranularity );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( VideoEncodeDownsampledPicturesCapabilitiesNV const & ) const = default;
+#else
+    bool operator==( VideoEncodeDownsampledPicturesCapabilitiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( flags == rhs.flags ) && ( supportedReferenceSources == rhs.supportedReferenceSources ) &&
+             ( minEncodeInputCodedExtent == rhs.minEncodeInputCodedExtent ) && ( supportedDownsampleFactors == rhs.supportedDownsampleFactors ) &&
+             ( requiredComponents == rhs.requiredComponents ) && ( downsampledPictureGranularity == rhs.downsampledPictureGranularity );
+#  endif
+    }
+
+    bool operator!=( VideoEncodeDownsampledPicturesCapabilitiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType                                   sType                         = StructureType::eVideoEncodeDownsampledPicturesCapabilitiesNV;
+    void *                                          pNext                         = {};
+    VideoEncodeDownsampledPicturesCapabilityFlagsNV flags                         = {};
+    VideoEncodeDownsampledReferenceSourceFlagsNV    supportedReferenceSources     = {};
+    Extent2D                                        minEncodeInputCodedExtent     = {};
+    VideoEncodeDownsampleFactorFlagsNV              supportedDownsampleFactors    = {};
+    VideoEncodeDownsampledPictureComponentFlagsNV   requiredComponents            = {};
+    Extent2D                                        downsampledPictureGranularity = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkVideoEncodeDownsampledPicturesCapabilitiesNV>
+  {
+    using Type = VideoEncodeDownsampledPicturesCapabilitiesNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eVideoEncodeDownsampledPicturesCapabilitiesNV>
+  {
+    using Type = VideoEncodeDownsampledPicturesCapabilitiesNV;
+  };
+
+  // wrapper struct for struct VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV.html
+  struct VideoEncodeQualityLevelDownsampledPicturesPropertiesNV
+  {
+    using NativeType = VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eVideoEncodeQualityLevelDownsampledPicturesPropertiesNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR VideoEncodeQualityLevelDownsampledPicturesPropertiesNV(
+      Bool32                                          prefersDownsampledPictures_ = {},
+      VideoEncodeDownsampledReferenceSourceFlagBitsNV preferredReferenceSource_   = VideoEncodeDownsampledReferenceSourceFlagBitsNV::eNone,
+      VideoEncodeDownsampleFactorFlagsNV              usedDownsampleFactors_      = {},
+      void *                                          pNext_                      = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , prefersDownsampledPictures{ prefersDownsampledPictures_ }
+      , preferredReferenceSource{ preferredReferenceSource_ }
+      , usedDownsampleFactors{ usedDownsampleFactors_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR VideoEncodeQualityLevelDownsampledPicturesPropertiesNV( VideoEncodeQualityLevelDownsampledPicturesPropertiesNV const & rhs )
+      VULKAN_HPP_NOEXCEPT = default;
+
+    VideoEncodeQualityLevelDownsampledPicturesPropertiesNV( VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : VideoEncodeQualityLevelDownsampledPicturesPropertiesNV( *reinterpret_cast<VideoEncodeQualityLevelDownsampledPicturesPropertiesNV const *>( &rhs ) )
+    {
+    }
+
+    VideoEncodeQualityLevelDownsampledPicturesPropertiesNV &
+      operator=( VideoEncodeQualityLevelDownsampledPicturesPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    VideoEncodeQualityLevelDownsampledPicturesPropertiesNV &
+      operator=( VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<VideoEncodeQualityLevelDownsampledPicturesPropertiesNV const *>( &rhs );
+      return *this;
+    }
+
+    operator VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV const *>( this );
+    }
+
+    operator VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV *>( this );
+    }
+
+    operator VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV const *>( this );
+    }
+
+    operator VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &,
+               void * const &,
+               Bool32 const &,
+               VideoEncodeDownsampledReferenceSourceFlagBitsNV const &,
+               VideoEncodeDownsampleFactorFlagsNV const &>
+      reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, prefersDownsampledPictures, preferredReferenceSource, usedDownsampleFactors );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( VideoEncodeQualityLevelDownsampledPicturesPropertiesNV const & ) const = default;
+#else
+    bool operator==( VideoEncodeQualityLevelDownsampledPicturesPropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( prefersDownsampledPictures == rhs.prefersDownsampledPictures ) &&
+             ( preferredReferenceSource == rhs.preferredReferenceSource ) && ( usedDownsampleFactors == rhs.usedDownsampleFactors );
+#  endif
+    }
+
+    bool operator!=( VideoEncodeQualityLevelDownsampledPicturesPropertiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType                                   sType                      = StructureType::eVideoEncodeQualityLevelDownsampledPicturesPropertiesNV;
+    void *                                          pNext                      = {};
+    Bool32                                          prefersDownsampledPictures = {};
+    VideoEncodeDownsampledReferenceSourceFlagBitsNV preferredReferenceSource   = VideoEncodeDownsampledReferenceSourceFlagBitsNV::eNone;
+    VideoEncodeDownsampleFactorFlagsNV              usedDownsampleFactors      = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV>
+  {
+    using Type = VideoEncodeQualityLevelDownsampledPicturesPropertiesNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eVideoEncodeQualityLevelDownsampledPicturesPropertiesNV>
+  {
+    using Type = VideoEncodeQualityLevelDownsampledPicturesPropertiesNV;
+  };
+
+  // wrapper struct for struct VkVideoEncodeDownsampledPicturesInfoNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledPicturesInfoNV.html
+  struct VideoEncodeDownsampledPicturesInfoNV
+  {
+    using NativeType = VkVideoEncodeDownsampledPicturesInfoNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eVideoEncodeDownsampledPicturesInfoNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR VideoEncodeDownsampledPicturesInfoNV(
+      VideoEncodeDownsampleFactorFlagsNV              downsampleFactors_            = {},
+      uint32_t                                        downsampledInputPictureCount_ = {},
+      VideoPictureResourceInfoKHR const *             pDownsampledInputPictures_    = {},
+      VideoEncodeDownsamplingFilterClassNV            filterClass_                  = VideoEncodeDownsamplingFilterClassNV::eLowPass,
+      VideoEncodeDownsampledReferenceSourceFlagBitsNV referenceSource_              = VideoEncodeDownsampledReferenceSourceFlagBitsNV::eNone,
+      VideoEncodeDownsampledPictureComponentFlagsNV   components_                   = {},
+      void const *                                    pNext_                        = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , downsampleFactors{ downsampleFactors_ }
+      , downsampledInputPictureCount{ downsampledInputPictureCount_ }
+      , pDownsampledInputPictures{ pDownsampledInputPictures_ }
+      , filterClass{ filterClass_ }
+      , referenceSource{ referenceSource_ }
+      , components{ components_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR VideoEncodeDownsampledPicturesInfoNV( VideoEncodeDownsampledPicturesInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    VideoEncodeDownsampledPicturesInfoNV( VkVideoEncodeDownsampledPicturesInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : VideoEncodeDownsampledPicturesInfoNV( *reinterpret_cast<VideoEncodeDownsampledPicturesInfoNV const *>( &rhs ) )
+    {
+    }
+
+#  if !defined( VULKAN_HPP_DISABLE_ENHANCED_MODE )
+    VideoEncodeDownsampledPicturesInfoNV(
+      VideoEncodeDownsampleFactorFlagsNV                                 downsampleFactors_,
+      ArrayProxyNoTemporaries<VideoPictureResourceInfoKHR const> const & downsampledInputPictures_,
+      VideoEncodeDownsamplingFilterClassNV                               filterClass_     = VideoEncodeDownsamplingFilterClassNV::eLowPass,
+      VideoEncodeDownsampledReferenceSourceFlagBitsNV                    referenceSource_ = VideoEncodeDownsampledReferenceSourceFlagBitsNV::eNone,
+      VideoEncodeDownsampledPictureComponentFlagsNV                      components_      = {},
+      void const *                                                       pNext_           = nullptr )
+      : pNext( pNext_ )
+      , downsampleFactors( downsampleFactors_ )
+      , downsampledInputPictureCount( static_cast<uint32_t>( downsampledInputPictures_.size() ) )
+      , pDownsampledInputPictures( downsampledInputPictures_.data() )
+      , filterClass( filterClass_ )
+      , referenceSource( referenceSource_ )
+      , components( components_ )
+    {
+    }
+#  endif /*VULKAN_HPP_DISABLE_ENHANCED_MODE*/
+
+    VideoEncodeDownsampledPicturesInfoNV & operator=( VideoEncodeDownsampledPicturesInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    VideoEncodeDownsampledPicturesInfoNV & operator=( VkVideoEncodeDownsampledPicturesInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<VideoEncodeDownsampledPicturesInfoNV const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV & setPNext( void const * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV && setPNext( void const * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV & setDownsampleFactors( VideoEncodeDownsampleFactorFlagsNV downsampleFactors_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      downsampleFactors = downsampleFactors_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV && setDownsampleFactors( VideoEncodeDownsampleFactorFlagsNV downsampleFactors_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      downsampleFactors = downsampleFactors_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV & setDownsampledInputPictureCount( uint32_t downsampledInputPictureCount_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      downsampledInputPictureCount = downsampledInputPictureCount_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV && setDownsampledInputPictureCount( uint32_t downsampledInputPictureCount_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      downsampledInputPictureCount = downsampledInputPictureCount_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV &
+      setPDownsampledInputPictures( VideoPictureResourceInfoKHR const * pDownsampledInputPictures_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      pDownsampledInputPictures = pDownsampledInputPictures_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV &&
+      setPDownsampledInputPictures( VideoPictureResourceInfoKHR const * pDownsampledInputPictures_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      pDownsampledInputPictures = pDownsampledInputPictures_;
+      return std::move( *this );
+    }
+
+#  if !defined( VULKAN_HPP_DISABLE_ENHANCED_MODE )
+    VideoEncodeDownsampledPicturesInfoNV &
+      setDownsampledInputPictures( ArrayProxyNoTemporaries<VideoPictureResourceInfoKHR const> const & downsampledInputPictures_ ) VULKAN_HPP_NOEXCEPT
+    {
+      downsampledInputPictureCount = static_cast<uint32_t>( downsampledInputPictures_.size() );
+      pDownsampledInputPictures    = downsampledInputPictures_.data();
+      return *this;
+    }
+#  endif /*VULKAN_HPP_DISABLE_ENHANCED_MODE*/
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV & setFilterClass( VideoEncodeDownsamplingFilterClassNV filterClass_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      filterClass = filterClass_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV && setFilterClass( VideoEncodeDownsamplingFilterClassNV filterClass_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      filterClass = filterClass_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV & setReferenceSource( VideoEncodeDownsampledReferenceSourceFlagBitsNV referenceSource_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      referenceSource = referenceSource_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV && setReferenceSource( VideoEncodeDownsampledReferenceSourceFlagBitsNV referenceSource_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      referenceSource = referenceSource_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV & setComponents( VideoEncodeDownsampledPictureComponentFlagsNV components_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      components = components_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesInfoNV && setComponents( VideoEncodeDownsampledPictureComponentFlagsNV components_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      components = components_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkVideoEncodeDownsampledPicturesInfoNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeDownsampledPicturesInfoNV const *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPicturesInfoNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeDownsampledPicturesInfoNV *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPicturesInfoNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeDownsampledPicturesInfoNV const *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPicturesInfoNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeDownsampledPicturesInfoNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &,
+               void const * const &,
+               VideoEncodeDownsampleFactorFlagsNV const &,
+               uint32_t const &,
+               VideoPictureResourceInfoKHR const * const &,
+               VideoEncodeDownsamplingFilterClassNV const &,
+               VideoEncodeDownsampledReferenceSourceFlagBitsNV const &,
+               VideoEncodeDownsampledPictureComponentFlagsNV const &>
+      reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, downsampleFactors, downsampledInputPictureCount, pDownsampledInputPictures, filterClass, referenceSource, components );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( VideoEncodeDownsampledPicturesInfoNV const & ) const = default;
+#else
+    bool operator==( VideoEncodeDownsampledPicturesInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( downsampleFactors == rhs.downsampleFactors ) &&
+             ( downsampledInputPictureCount == rhs.downsampledInputPictureCount ) && ( pDownsampledInputPictures == rhs.pDownsampledInputPictures ) &&
+             ( filterClass == rhs.filterClass ) && ( referenceSource == rhs.referenceSource ) && ( components == rhs.components );
+#  endif
+    }
+
+    bool operator!=( VideoEncodeDownsampledPicturesInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType                                   sType                        = StructureType::eVideoEncodeDownsampledPicturesInfoNV;
+    void const *                                    pNext                        = {};
+    VideoEncodeDownsampleFactorFlagsNV              downsampleFactors            = {};
+    uint32_t                                        downsampledInputPictureCount = {};
+    VideoPictureResourceInfoKHR const *             pDownsampledInputPictures    = {};
+    VideoEncodeDownsamplingFilterClassNV            filterClass                  = VideoEncodeDownsamplingFilterClassNV::eLowPass;
+    VideoEncodeDownsampledReferenceSourceFlagBitsNV referenceSource              = VideoEncodeDownsampledReferenceSourceFlagBitsNV::eNone;
+    VideoEncodeDownsampledPictureComponentFlagsNV   components                   = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkVideoEncodeDownsampledPicturesInfoNV>
+  {
+    using Type = VideoEncodeDownsampledPicturesInfoNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eVideoEncodeDownsampledPicturesInfoNV>
+  {
+    using Type = VideoEncodeDownsampledPicturesInfoNV;
+  };
+
+  // wrapper struct for struct VkVideoEncodeDownsampledPicturesSessionCreateInfoNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledPicturesSessionCreateInfoNV.html
+  struct VideoEncodeDownsampledPicturesSessionCreateInfoNV
+  {
+    using NativeType = VkVideoEncodeDownsampledPicturesSessionCreateInfoNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eVideoEncodeDownsampledPicturesSessionCreateInfoNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR VideoEncodeDownsampledPicturesSessionCreateInfoNV( VideoEncodeDownsampleFactorFlagsNV downsampleFactors_ = {},
+                                                                            void const *                       pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , downsampleFactors{ downsampleFactors_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR
+      VideoEncodeDownsampledPicturesSessionCreateInfoNV( VideoEncodeDownsampledPicturesSessionCreateInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    VideoEncodeDownsampledPicturesSessionCreateInfoNV( VkVideoEncodeDownsampledPicturesSessionCreateInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : VideoEncodeDownsampledPicturesSessionCreateInfoNV( *reinterpret_cast<VideoEncodeDownsampledPicturesSessionCreateInfoNV const *>( &rhs ) )
+    {
+    }
+
+    VideoEncodeDownsampledPicturesSessionCreateInfoNV &
+      operator=( VideoEncodeDownsampledPicturesSessionCreateInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    VideoEncodeDownsampledPicturesSessionCreateInfoNV & operator=( VkVideoEncodeDownsampledPicturesSessionCreateInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<VideoEncodeDownsampledPicturesSessionCreateInfoNV const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesSessionCreateInfoNV & setPNext( void const * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesSessionCreateInfoNV && setPNext( void const * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesSessionCreateInfoNV & setDownsampleFactors( VideoEncodeDownsampleFactorFlagsNV downsampleFactors_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      downsampleFactors = downsampleFactors_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPicturesSessionCreateInfoNV &&
+      setDownsampleFactors( VideoEncodeDownsampleFactorFlagsNV downsampleFactors_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      downsampleFactors = downsampleFactors_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkVideoEncodeDownsampledPicturesSessionCreateInfoNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeDownsampledPicturesSessionCreateInfoNV const *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPicturesSessionCreateInfoNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeDownsampledPicturesSessionCreateInfoNV *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPicturesSessionCreateInfoNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeDownsampledPicturesSessionCreateInfoNV const *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPicturesSessionCreateInfoNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeDownsampledPicturesSessionCreateInfoNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void const * const &, VideoEncodeDownsampleFactorFlagsNV const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, downsampleFactors );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( VideoEncodeDownsampledPicturesSessionCreateInfoNV const & ) const = default;
+#else
+    bool operator==( VideoEncodeDownsampledPicturesSessionCreateInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( downsampleFactors == rhs.downsampleFactors );
+#  endif
+    }
+
+    bool operator!=( VideoEncodeDownsampledPicturesSessionCreateInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType                      sType             = StructureType::eVideoEncodeDownsampledPicturesSessionCreateInfoNV;
+    void const *                       pNext             = {};
+    VideoEncodeDownsampleFactorFlagsNV downsampleFactors = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkVideoEncodeDownsampledPicturesSessionCreateInfoNV>
+  {
+    using Type = VideoEncodeDownsampledPicturesSessionCreateInfoNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eVideoEncodeDownsampledPicturesSessionCreateInfoNV>
+  {
+    using Type = VideoEncodeDownsampledPicturesSessionCreateInfoNV;
+  };
+
+  // wrapper struct for struct VkVideoEncodeDownsampledPictureImageCreateInfoNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledPictureImageCreateInfoNV.html
+  struct VideoEncodeDownsampledPictureImageCreateInfoNV
+  {
+    using NativeType = VkVideoEncodeDownsampledPictureImageCreateInfoNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eVideoEncodeDownsampledPictureImageCreateInfoNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR VideoEncodeDownsampledPictureImageCreateInfoNV( VideoEncodeDownsampleFactorFlagsNV downsampleFactors_ = {},
+                                                                         void const *                       pNext_             = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , downsampleFactors{ downsampleFactors_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR
+      VideoEncodeDownsampledPictureImageCreateInfoNV( VideoEncodeDownsampledPictureImageCreateInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    VideoEncodeDownsampledPictureImageCreateInfoNV( VkVideoEncodeDownsampledPictureImageCreateInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : VideoEncodeDownsampledPictureImageCreateInfoNV( *reinterpret_cast<VideoEncodeDownsampledPictureImageCreateInfoNV const *>( &rhs ) )
+    {
+    }
+
+    VideoEncodeDownsampledPictureImageCreateInfoNV & operator=( VideoEncodeDownsampledPictureImageCreateInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    VideoEncodeDownsampledPictureImageCreateInfoNV & operator=( VkVideoEncodeDownsampledPictureImageCreateInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<VideoEncodeDownsampledPictureImageCreateInfoNV const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPictureImageCreateInfoNV & setPNext( void const * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPictureImageCreateInfoNV && setPNext( void const * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPictureImageCreateInfoNV & setDownsampleFactors( VideoEncodeDownsampleFactorFlagsNV downsampleFactors_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      downsampleFactors = downsampleFactors_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeDownsampledPictureImageCreateInfoNV && setDownsampleFactors( VideoEncodeDownsampleFactorFlagsNV downsampleFactors_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      downsampleFactors = downsampleFactors_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkVideoEncodeDownsampledPictureImageCreateInfoNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeDownsampledPictureImageCreateInfoNV const *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPictureImageCreateInfoNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeDownsampledPictureImageCreateInfoNV *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPictureImageCreateInfoNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeDownsampledPictureImageCreateInfoNV const *>( this );
+    }
+
+    operator VkVideoEncodeDownsampledPictureImageCreateInfoNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeDownsampledPictureImageCreateInfoNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void const * const &, VideoEncodeDownsampleFactorFlagsNV const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, downsampleFactors );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( VideoEncodeDownsampledPictureImageCreateInfoNV const & ) const = default;
+#else
+    bool operator==( VideoEncodeDownsampledPictureImageCreateInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( downsampleFactors == rhs.downsampleFactors );
+#  endif
+    }
+
+    bool operator!=( VideoEncodeDownsampledPictureImageCreateInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType                      sType             = StructureType::eVideoEncodeDownsampledPictureImageCreateInfoNV;
+    void const *                       pNext             = {};
+    VideoEncodeDownsampleFactorFlagsNV downsampleFactors = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkVideoEncodeDownsampledPictureImageCreateInfoNV>
+  {
+    using Type = VideoEncodeDownsampledPictureImageCreateInfoNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eVideoEncodeDownsampledPictureImageCreateInfoNV>
+  {
+    using Type = VideoEncodeDownsampledPictureImageCreateInfoNV;
+  };
+
+  //=== VK_NV_video_encode_rate_limited_quantization_map ===
+
+  // wrapper struct for struct VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV.html
+  struct PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV
+  {
+    using NativeType = VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV( Bool32 videoEncodeRateLimitedQuantizationMap_ = {},
+                                                                                        void * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , videoEncodeRateLimitedQuantizationMap{ videoEncodeRateLimitedQuantizationMap_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV(
+      PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV( VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const & rhs )
+      VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV(
+          *reinterpret_cast<PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV &
+      operator=( PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV &
+      operator=( VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV &
+      setVideoEncodeRateLimitedQuantizationMap( Bool32 videoEncodeRateLimitedQuantizationMap_ ) &
+      VULKAN_HPP_NOEXCEPT
+    {
+      videoEncodeRateLimitedQuantizationMap = videoEncodeRateLimitedQuantizationMap_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV &&
+      setVideoEncodeRateLimitedQuantizationMap( Bool32 videoEncodeRateLimitedQuantizationMap_ ) &&
+      VULKAN_HPP_NOEXCEPT
+    {
+      videoEncodeRateLimitedQuantizationMap = videoEncodeRateLimitedQuantizationMap_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV *>( this );
+    }
+
+    operator VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const *>( this );
+    }
+
+    operator VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, videoEncodeRateLimitedQuantizationMap );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( videoEncodeRateLimitedQuantizationMap == rhs.videoEncodeRateLimitedQuantizationMap );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                                 = StructureType::ePhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV;
+    void *        pNext                                 = {};
+    Bool32        videoEncodeRateLimitedQuantizationMap = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV>
+  {
+    using Type = PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV>
+  {
+    using Type = PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV;
+  };
+
+  // wrapper struct for struct VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV.html
+  struct VideoEncodeRateLimitedQuantizationMapCapabilitiesNV
+  {
+    using NativeType = VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eVideoEncodeRateLimitedQuantizationMapCapabilitiesNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR VideoEncodeRateLimitedQuantizationMapCapabilitiesNV( VideoEncodeRateLimitedQuantizationMapFlagsNV rateLimitedDeltaFlags_ = {},
+                                                                              void * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , rateLimitedDeltaFlags{ rateLimitedDeltaFlags_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR
+      VideoEncodeRateLimitedQuantizationMapCapabilitiesNV( VideoEncodeRateLimitedQuantizationMapCapabilitiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    VideoEncodeRateLimitedQuantizationMapCapabilitiesNV( VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : VideoEncodeRateLimitedQuantizationMapCapabilitiesNV( *reinterpret_cast<VideoEncodeRateLimitedQuantizationMapCapabilitiesNV const *>( &rhs ) )
+    {
+    }
+
+    VideoEncodeRateLimitedQuantizationMapCapabilitiesNV &
+      operator=( VideoEncodeRateLimitedQuantizationMapCapabilitiesNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    VideoEncodeRateLimitedQuantizationMapCapabilitiesNV & operator=( VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<VideoEncodeRateLimitedQuantizationMapCapabilitiesNV const *>( &rhs );
+      return *this;
+    }
+
+    operator VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV const *>( this );
+    }
+
+    operator VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV *>( this );
+    }
+
+    operator VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV const *>( this );
+    }
+
+    operator VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, VideoEncodeRateLimitedQuantizationMapFlagsNV const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, rateLimitedDeltaFlags );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( VideoEncodeRateLimitedQuantizationMapCapabilitiesNV const & ) const = default;
+#else
+    bool operator==( VideoEncodeRateLimitedQuantizationMapCapabilitiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( rateLimitedDeltaFlags == rhs.rateLimitedDeltaFlags );
+#  endif
+    }
+
+    bool operator!=( VideoEncodeRateLimitedQuantizationMapCapabilitiesNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType                                sType                 = StructureType::eVideoEncodeRateLimitedQuantizationMapCapabilitiesNV;
+    void *                                       pNext                 = {};
+    VideoEncodeRateLimitedQuantizationMapFlagsNV rateLimitedDeltaFlags = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV>
+  {
+    using Type = VideoEncodeRateLimitedQuantizationMapCapabilitiesNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eVideoEncodeRateLimitedQuantizationMapCapabilitiesNV>
+  {
+    using Type = VideoEncodeRateLimitedQuantizationMapCapabilitiesNV;
+  };
+
+  // wrapper struct for struct VkVideoEncodeRateLimitedQuantizationMapInfoNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeRateLimitedQuantizationMapInfoNV.html
+  struct VideoEncodeRateLimitedQuantizationMapInfoNV
+  {
+    using NativeType = VkVideoEncodeRateLimitedQuantizationMapInfoNV;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eVideoEncodeRateLimitedQuantizationMapInfoNV;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR VideoEncodeRateLimitedQuantizationMapInfoNV( Bool32 rateLimited_ = {}, void const * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , rateLimited{ rateLimited_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR VideoEncodeRateLimitedQuantizationMapInfoNV( VideoEncodeRateLimitedQuantizationMapInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    VideoEncodeRateLimitedQuantizationMapInfoNV( VkVideoEncodeRateLimitedQuantizationMapInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+      : VideoEncodeRateLimitedQuantizationMapInfoNV( *reinterpret_cast<VideoEncodeRateLimitedQuantizationMapInfoNV const *>( &rhs ) )
+    {
+    }
+
+    VideoEncodeRateLimitedQuantizationMapInfoNV & operator=( VideoEncodeRateLimitedQuantizationMapInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    VideoEncodeRateLimitedQuantizationMapInfoNV & operator=( VkVideoEncodeRateLimitedQuantizationMapInfoNV const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<VideoEncodeRateLimitedQuantizationMapInfoNV const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeRateLimitedQuantizationMapInfoNV & setPNext( void const * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeRateLimitedQuantizationMapInfoNV && setPNext( void const * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeRateLimitedQuantizationMapInfoNV & setRateLimited( Bool32 rateLimited_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      rateLimited = rateLimited_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 VideoEncodeRateLimitedQuantizationMapInfoNV && setRateLimited( Bool32 rateLimited_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      rateLimited = rateLimited_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkVideoEncodeRateLimitedQuantizationMapInfoNV const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeRateLimitedQuantizationMapInfoNV const *>( this );
+    }
+
+    operator VkVideoEncodeRateLimitedQuantizationMapInfoNV &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkVideoEncodeRateLimitedQuantizationMapInfoNV *>( this );
+    }
+
+    operator VkVideoEncodeRateLimitedQuantizationMapInfoNV const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeRateLimitedQuantizationMapInfoNV const *>( this );
+    }
+
+    operator VkVideoEncodeRateLimitedQuantizationMapInfoNV *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkVideoEncodeRateLimitedQuantizationMapInfoNV *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void const * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, rateLimited );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( VideoEncodeRateLimitedQuantizationMapInfoNV const & ) const = default;
+#else
+    bool operator==( VideoEncodeRateLimitedQuantizationMapInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( rateLimited == rhs.rateLimited );
+#  endif
+    }
+
+    bool operator!=( VideoEncodeRateLimitedQuantizationMapInfoNV const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType       = StructureType::eVideoEncodeRateLimitedQuantizationMapInfoNV;
+    void const *  pNext       = {};
+    Bool32        rateLimited = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkVideoEncodeRateLimitedQuantizationMapInfoNV>
+  {
+    using Type = VideoEncodeRateLimitedQuantizationMapInfoNV;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eVideoEncodeRateLimitedQuantizationMapInfoNV>
+  {
+    using Type = VideoEncodeRateLimitedQuantizationMapInfoNV;
+  };
+
+  //=== VK_GOOGLE_hdr_smpte_st_209450_metadata ===
+
+  // wrapper struct for struct VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE.html
+  struct PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE
+  {
+    using NativeType = VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::ePhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE( Bool32 hdrSmpteSt209450_ = {}, void * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , hdrSmpteSt209450{ hdrSmpteSt209450_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE( PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE( VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT
+      : PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE( *reinterpret_cast<PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const *>( &rhs ) )
+    {
+    }
+
+    PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE & operator=( PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE & operator=( VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE & setPNext( void * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE && setPNext( void * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE & setHdrSmpteSt209450( Bool32 hdrSmpteSt209450_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      hdrSmpteSt209450 = hdrSmpteSt209450_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE && setHdrSmpteSt209450( Bool32 hdrSmpteSt209450_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      hdrSmpteSt209450 = hdrSmpteSt209450_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const *>( this );
+    }
+
+    operator VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE *>( this );
+    }
+
+    operator VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const *>( this );
+    }
+
+    operator VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, hdrSmpteSt209450 );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const & ) const = default;
+#else
+    bool operator==( PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( hdrSmpteSt209450 == rhs.hdrSmpteSt209450 );
+#  endif
+    }
+
+    bool operator!=( PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType            = StructureType::ePhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE;
+    void *        pNext            = {};
+    Bool32        hdrSmpteSt209450 = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkPhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE>
+  {
+    using Type = PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::ePhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE>
+  {
+    using Type = PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE;
+  };
+
+  // wrapper struct for struct VkHdrSmpteSt209450GOOGLE, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkHdrSmpteSt209450GOOGLE.html
+  struct HdrSmpteSt209450GOOGLE
+  {
+    using NativeType = VkHdrSmpteSt209450GOOGLE;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eHdrSmpteSt209450GOOGLE;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR HdrSmpteSt209450GOOGLE( size_t                                metadataSize_    = {},
+                                                 void const *                          pMetadata_       = {},
+                                                 HdrSmpteSt209450PowerPreferenceGOOGLE powerPreference_ = HdrSmpteSt209450PowerPreferenceGOOGLE::eColorAccuracy,
+                                                 void const *                          pNext_           = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , metadataSize{ metadataSize_ }
+      , pMetadata{ pMetadata_ }
+      , powerPreference{ powerPreference_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR HdrSmpteSt209450GOOGLE( HdrSmpteSt209450GOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    HdrSmpteSt209450GOOGLE( VkHdrSmpteSt209450GOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT
+      : HdrSmpteSt209450GOOGLE( *reinterpret_cast<HdrSmpteSt209450GOOGLE const *>( &rhs ) )
+    {
+    }
+
+#  if !defined( VULKAN_HPP_DISABLE_ENHANCED_MODE )
+    template <typename T>
+    HdrSmpteSt209450GOOGLE( ArrayProxyNoTemporaries<T const> const & metadata_,
+                            HdrSmpteSt209450PowerPreferenceGOOGLE    powerPreference_ = HdrSmpteSt209450PowerPreferenceGOOGLE::eColorAccuracy,
+                            void const *                             pNext_           = nullptr )
+      : pNext( pNext_ ), metadataSize( metadata_.size() * sizeof( T ) ), pMetadata( metadata_.data() ), powerPreference( powerPreference_ )
+    {
+    }
+#  endif /*VULKAN_HPP_DISABLE_ENHANCED_MODE*/
+
+    HdrSmpteSt209450GOOGLE & operator=( HdrSmpteSt209450GOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    HdrSmpteSt209450GOOGLE & operator=( VkHdrSmpteSt209450GOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<HdrSmpteSt209450GOOGLE const *>( &rhs );
+      return *this;
+    }
+
+#if !defined( VULKAN_HPP_NO_SETTERS ) && !defined( VULKAN_HPP_NO_STRUCT_SETTERS )
+    VULKAN_HPP_CONSTEXPR_14 HdrSmpteSt209450GOOGLE & setPNext( void const * pNext_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 HdrSmpteSt209450GOOGLE && setPNext( void const * pNext_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pNext = pNext_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 HdrSmpteSt209450GOOGLE & setMetadataSize( size_t metadataSize_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      metadataSize = metadataSize_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 HdrSmpteSt209450GOOGLE && setMetadataSize( size_t metadataSize_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      metadataSize = metadataSize_;
+      return std::move( *this );
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 HdrSmpteSt209450GOOGLE & setPMetadata( void const * pMetadata_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      pMetadata = pMetadata_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 HdrSmpteSt209450GOOGLE && setPMetadata( void const * pMetadata_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      pMetadata = pMetadata_;
+      return std::move( *this );
+    }
+
+#  if !defined( VULKAN_HPP_DISABLE_ENHANCED_MODE )
+    template <typename T>
+    HdrSmpteSt209450GOOGLE & setMetadata( ArrayProxyNoTemporaries<T const> const & metadata_ ) VULKAN_HPP_NOEXCEPT
+    {
+      metadataSize = metadata_.size() * sizeof( T );
+      pMetadata    = metadata_.data();
+      return *this;
+    }
+#  endif /*VULKAN_HPP_DISABLE_ENHANCED_MODE*/
+
+    VULKAN_HPP_CONSTEXPR_14 HdrSmpteSt209450GOOGLE & setPowerPreference( HdrSmpteSt209450PowerPreferenceGOOGLE powerPreference_ ) & VULKAN_HPP_NOEXCEPT
+    {
+      powerPreference = powerPreference_;
+      return *this;
+    }
+
+    VULKAN_HPP_CONSTEXPR_14 HdrSmpteSt209450GOOGLE && setPowerPreference( HdrSmpteSt209450PowerPreferenceGOOGLE powerPreference_ ) && VULKAN_HPP_NOEXCEPT
+    {
+      powerPreference = powerPreference_;
+      return std::move( *this );
+    }
+#endif /*VULKAN_HPP_NO_SETTERS*/
+
+    operator VkHdrSmpteSt209450GOOGLE const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkHdrSmpteSt209450GOOGLE const *>( this );
+    }
+
+    operator VkHdrSmpteSt209450GOOGLE &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkHdrSmpteSt209450GOOGLE *>( this );
+    }
+
+    operator VkHdrSmpteSt209450GOOGLE const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkHdrSmpteSt209450GOOGLE const *>( this );
+    }
+
+    operator VkHdrSmpteSt209450GOOGLE *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkHdrSmpteSt209450GOOGLE *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void const * const &, size_t const &, void const * const &, HdrSmpteSt209450PowerPreferenceGOOGLE const &>
+      reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, metadataSize, pMetadata, powerPreference );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( HdrSmpteSt209450GOOGLE const & ) const = default;
+#else
+    bool operator==( HdrSmpteSt209450GOOGLE const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( metadataSize == rhs.metadataSize ) && ( pMetadata == rhs.pMetadata ) &&
+             ( powerPreference == rhs.powerPreference );
+#  endif
+    }
+
+    bool operator!=( HdrSmpteSt209450GOOGLE const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType                         sType           = StructureType::eHdrSmpteSt209450GOOGLE;
+    void const *                          pNext           = {};
+    size_t                                metadataSize    = {};
+    void const *                          pMetadata       = {};
+    HdrSmpteSt209450PowerPreferenceGOOGLE powerPreference = HdrSmpteSt209450PowerPreferenceGOOGLE::eColorAccuracy;
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkHdrSmpteSt209450GOOGLE>
+  {
+    using Type = HdrSmpteSt209450GOOGLE;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eHdrSmpteSt209450GOOGLE>
+  {
+    using Type = HdrSmpteSt209450GOOGLE;
+  };
+
+  // wrapper struct for struct VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE.html
+  struct SurfaceCapabilitiesHdrSmpteSt209450GOOGLE
+  {
+    using NativeType = VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE;
+
+    static bool const                                  allowDuplicate = false;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR StructureType structureType  = StructureType::eSurfaceCapabilitiesHdrSmpteSt209450GOOGLE;
+
+#if !defined( VULKAN_HPP_NO_CONSTRUCTORS ) && !defined( VULKAN_HPP_NO_STRUCT_CONSTRUCTORS )
+    VULKAN_HPP_CONSTEXPR SurfaceCapabilitiesHdrSmpteSt209450GOOGLE( Bool32 hdrSmpteSt209450Supported_ = {}, void * pNext_ = nullptr ) VULKAN_HPP_NOEXCEPT
+      : pNext{ pNext_ }
+      , hdrSmpteSt209450Supported{ hdrSmpteSt209450Supported_ }
+    {
+    }
+
+    VULKAN_HPP_CONSTEXPR SurfaceCapabilitiesHdrSmpteSt209450GOOGLE( SurfaceCapabilitiesHdrSmpteSt209450GOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+
+    SurfaceCapabilitiesHdrSmpteSt209450GOOGLE( VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT
+      : SurfaceCapabilitiesHdrSmpteSt209450GOOGLE( *reinterpret_cast<SurfaceCapabilitiesHdrSmpteSt209450GOOGLE const *>( &rhs ) )
+    {
+    }
+
+    SurfaceCapabilitiesHdrSmpteSt209450GOOGLE & operator=( SurfaceCapabilitiesHdrSmpteSt209450GOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT = default;
+#endif /*VULKAN_HPP_NO_CONSTRUCTORS*/
+
+    SurfaceCapabilitiesHdrSmpteSt209450GOOGLE & operator=( VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE const & rhs ) VULKAN_HPP_NOEXCEPT
+    {
+      *this = *reinterpret_cast<SurfaceCapabilitiesHdrSmpteSt209450GOOGLE const *>( &rhs );
+      return *this;
+    }
+
+    operator VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE const &() const VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE const *>( this );
+    }
+
+    operator VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE &() VULKAN_HPP_NOEXCEPT
+    {
+      return *reinterpret_cast<VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE *>( this );
+    }
+
+    operator VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE const *() const VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE const *>( this );
+    }
+
+    operator VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE *() VULKAN_HPP_NOEXCEPT
+    {
+      return reinterpret_cast<VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE *>( this );
+    }
+
+#if defined( VULKAN_HPP_USE_REFLECT )
+    std::tuple<StructureType const &, void * const &, Bool32 const &> reflect() const VULKAN_HPP_NOEXCEPT
+    {
+      return std::tie( sType, pNext, hdrSmpteSt209450Supported );
+    }
+#endif
+
+#if defined( VULKAN_HPP_HAS_SPACESHIP_OPERATOR )
+    auto operator<=>( SurfaceCapabilitiesHdrSmpteSt209450GOOGLE const & ) const = default;
+#else
+    bool operator==( SurfaceCapabilitiesHdrSmpteSt209450GOOGLE const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+#  if defined( VULKAN_HPP_USE_REFLECT )
+      return this->reflect() == rhs.reflect();
+#  else
+      return ( sType == rhs.sType ) && ( pNext == rhs.pNext ) && ( hdrSmpteSt209450Supported == rhs.hdrSmpteSt209450Supported );
+#  endif
+    }
+
+    bool operator!=( SurfaceCapabilitiesHdrSmpteSt209450GOOGLE const & rhs ) const VULKAN_HPP_NOEXCEPT
+    {
+      return !operator==( rhs );
+    }
+#endif
+
+  public:
+    StructureType sType                     = StructureType::eSurfaceCapabilitiesHdrSmpteSt209450GOOGLE;
+    void *        pNext                     = {};
+    Bool32        hdrSmpteSt209450Supported = {};
+  };
+
+#if 20 <= VULKAN_HPP_CPP_VERSION
+  template <>
+  struct CppType<VkSurfaceCapabilitiesHdrSmpteSt209450GOOGLE>
+  {
+    using Type = SurfaceCapabilitiesHdrSmpteSt209450GOOGLE;
+  };
+#endif
+
+  template <>
+  struct CppType<StructureType, StructureType::eSurfaceCapabilitiesHdrSmpteSt209450GOOGLE>
+  {
+    using Type = SurfaceCapabilitiesHdrSmpteSt209450GOOGLE;
   };
 
 }  // namespace VULKAN_HPP_NAMESPACE
