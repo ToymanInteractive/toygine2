@@ -328,6 +328,7 @@ using std::strong_ordering;
 #include "core/log_backend.hpp"
 #include "core/log_isink.hpp"
 #include "core/log_level.hpp"
+#include "core/log_macros.hpp"
 #include "core/log_metadata.hpp"
 #include "core/log_record.hpp"
 #include "core/memory.hpp"
