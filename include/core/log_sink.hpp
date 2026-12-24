@@ -38,9 +38,9 @@ namespace toy::log {
   \class Sink
   \brief Writes log records to the debug output channel of the active target.
 
-  One class serves every target: the constructor and fields live in this header, and each target supplies the method
-  bodies in its own translation unit. Linux and macOS write record prefixes and messages to \c stderr. Windows Desktop
-  and targets without a dedicated implementation link the stub, whose operations do nothing.
+  One class serves every target: each target supplies the method bodies in its own translation unit. Linux and macOS
+  write record prefixes and messages to \c stderr. Windows Desktop and targets without a dedicated implementation link
+  the stub, whose operations do nothing.
 
   \section log_sink_features Key Features
 
@@ -48,7 +48,6 @@ namespace toy::log {
     end() frame the record.
   * **Optional ANSI color**: on Linux and macOS the prefix takes a color for the level when the output is a terminal;
     the message text stays uncolored.
-  * **No allocation**: the sink keeps its state inline and allocates nothing.
   * **Fixed address**: \ref toy::log::ISink deletes copy and move, so a sink stays where it was installed.
 
   \section log_sink_usage Usage Example
