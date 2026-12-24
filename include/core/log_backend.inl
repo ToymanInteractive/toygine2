@@ -19,13 +19,16 @@
 //
 /*!
   \file   log_backend.inl
-  \brief  Inline implementations for \ref toy::log::Backend and \ref toy::detail::LogSinkAdapter.
+  \brief  Inline implementations for \ref toy::log::Backend.
 
   \note Included by core.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_CORE_LOG_BACKEND_INL_
 #define INCLUDE_CORE_LOG_BACKEND_INL_
+
+#include "core/detail/format_to.hpp"
+#include "core/detail/log_sink_adapter.hpp"
 
 namespace toy::log {
 
@@ -60,17 +63,5 @@ void Backend::push(const Metadata & meta, std::type_identity_t<detail::FormatStr
 }
 
 } // namespace toy::log
-
-namespace toy::detail {
-
-inline void LogSinkAdapter::write(span<const char> data) noexcept {
-  sink->write(data);
-}
-
-inline void LogSinkAdapter::put(char character) noexcept {
-  sink->write(span<const char>{&character, 1});
-}
-
-} // namespace toy::detail
 
 #endif // INCLUDE_CORE_LOG_BACKEND_INL_

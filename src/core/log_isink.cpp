@@ -19,8 +19,7 @@
 //
 /*!
   \file   log_isink.cpp
-  \brief
-
+  \brief  Definitions for \ref toy::log::ISink.
 */
 
 #include "core.hpp"

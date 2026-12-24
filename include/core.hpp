@@ -131,7 +131,8 @@ using std::strong_ordering;
 /*!
   \namespace toy::log
 
-  \brief Logging module: the severity levels a log call carries.
+  \brief Logging: the severity scale, call metadata and records, the streaming backend, and the sinks the \c LOG_*
+         macros write through.
 */
 
 /*!
