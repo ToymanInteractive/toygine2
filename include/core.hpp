@@ -21,8 +21,8 @@
   \file   core.hpp
   \brief  Umbrella header for the engine core module.
 
-  Single public entry point for the core module: aggregates its public headers into namespace \ref toy, re-exports the
-  standard-library names the engine builds on, and defines the assert and assert_message macros.
+  Single public entry point for the core module: aggregates its public headers into namespace \ref toy and re-exports
+  the standard-library names the engine builds on.
 
   \note Include this header only; do not include internal headers directly.
 */
@@ -57,82 +57,12 @@
 
   \brief Root namespace for every engine module.
 */
-namespace toy {
-
-/// Unsigned integer type for object and array sizes, and for indexing: https://cppreference.com/cpp/types/size_t
-using std::size_t;
-
-/// Signed integer type of the result of subtracting two pointers: https://cppreference.com/cpp/types/ptrdiff_t
-using std::ptrdiff_t;
-
-/// Type of the null pointer literal nullptr, not itself a pointer type: https://cppreference.com/cpp/types/nullptr_t
-using std::nullptr_t;
-
-/// Signed integer type with width of exactly 8 bits and no padding bits
-using std::int8_t;
-
-/// Signed integer type with width of exactly 16 bits and no padding bits
-using std::int16_t;
-
-/// Signed integer type with width of exactly 32 bits and no padding bits
-using std::int32_t;
-
-/// Signed integer type with width of exactly 64 bits and no padding bits
-using std::int64_t;
-
-/// Unsigned integer type with width of exactly 8 bits and no padding bits
-using std::uint8_t;
-
-/// Unsigned integer type with width of exactly 16 bits and no padding bits
-using std::uint16_t;
-
-/// Unsigned integer type with width of exactly 32 bits and no padding bits
-using std::uint32_t;
-
-/// Unsigned integer type with width of exactly 64 bits and no padding bits
-using std::uint64_t;
-
-/// Byte type that accesses the object representation of other objects and supports only bitwise operators
-using std::byte;
-
-//--------------------------------------------------------------------------------------------------------------------
-
-/// Reinterprets the bits of a value as another type of the same size: https://cppreference.com/cpp/numeric/bit_cast
-using std::bit_cast;
-
-//--------------------------------------------------------------------------------------------------------------------
-
-/// Container that encapsulates a fixed-size array: https://cppreference.com/cpp/container/array
-using std::array;
-
-/// Returns the value clamped to the given range: https://cppreference.com/cpp/algorithm/clamp
-using std::clamp;
-
-/// Returns the larger of two values or the greatest of an initializer list: https://cppreference.com/cpp/algorithm/max
-using std::max;
-
-/// Returns the smaller of two values or the smallest of an initializer list: https://cppreference.com/cpp/algorithm/min
-using std::min;
-
-/// Non-owning view over a contiguous sequence, of static or dynamic extent: https://cppreference.com/cpp/container/span
-using std::span;
-
-/// Three-way comparison result, every pair comparable: https://cppreference.com/cpp/utility/compare/strong_ordering
-using std::strong_ordering;
-
-} // namespace toy
-
-//--------------------------------------------------------------------------------------------------------------------
-
-#include "platforms/platform_config.hpp"
-
-//--------------------------------------------------------------------------------------------------------------------
 
 /*!
   \namespace toy::log
 
-  \brief Logging: the severity scale, call metadata and records, the streaming backend, and the sinks the \c LOG_*
-         macros write through.
+  \brief Logging: the severity scale, call metadata, the streaming backend, and the sinks the \c LOG_* macros write
+         through.
 */
 
 /*!
@@ -175,146 +105,7 @@ using std::strong_ordering;
 
 //--------------------------------------------------------------------------------------------------------------------
 
-#if defined(assert)
-// Undefine any existing assert macro to avoid conflicts
-#undef assert
-#endif
-
-#if defined(TOYGINE_DEBUG) && !defined(TOYGINE_ASSERTIONS_DISABLE)
-/*!
-  \def TOYGINE_ASSERTIONS_ENABLED
-  \brief Defined when assert and assert_message check their expressions and report failures.
-
-  Requires \c TOYGINE_DEBUG and no \c TOYGINE_ASSERTIONS_DISABLE. Defining \c TOYGINE_ASSERTIONS_DISABLE compiles the
-  checks out of a Debug or RelWithDebInfo build and keeps the rest of \c TOYGINE_DEBUG.
-
-  \note CMake has no option for it: the benchmark presets, such as \c gba-benchmarks, pass it in the \c CXXFLAGS
-        environment variable, which adds to the toolchain flags, where \c -DCMAKE_CXX_FLAGS replaces them.
-  \warning Define \c TOYGINE_ASSERTIONS_DISABLE for the engine and every target that includes core.hpp, or for none: a
-           consumer that keeps the checks calls toy::assertion::assertion(), which an engine built without them lacks,
-           and the link fails.
-*/
-#define TOYGINE_ASSERTIONS_ENABLED
-#endif
-
-#ifdef TOYGINE_ASSERTIONS_ENABLED
-
-/*!
-  \def __FUNC_SIGNATURE__
-  \brief Name of the enclosing function, as the active compiler spells it.
-
-  Expands to \c __FUNCSIG__ on MSVC, to \c __PRETTY_FUNCTION__ on GCC and Clang, and to \c __func__ elsewhere, so a
-  failure report carries the full signature where the compiler offers one.
-
-  \note Exists only when \c TOYGINE_ASSERTIONS_ENABLED is defined. Only assert and assert_message expand it, never a
-        call site.
-*/
-#if defined(_MSC_VER)
-#define __FUNC_SIGNATURE__ __FUNCSIG__
-#elif defined(__GNUC__) || defined(__clang__)
-#define __FUNC_SIGNATURE__ __PRETTY_FUNCTION__
-#else
-#define __FUNC_SIGNATURE__ __func__
-#endif
-
-/*!
-  \def assert_message
-  \brief Checks \a expression in a debug build and reports a failure with \a message and its source location.
-
-  Passes the expression as written, \a message, the file, the enclosing function, and the line to
-  toy::assertion::assertion(), which reports the failure through the registered
-  \ref toy::assertion::AssertionCallback. A failure during constant evaluation calls
-  toy::assertion::assertCompileTimeError() instead, which makes the enclosing constant expression non-constant and fails
-  the build.
-
-  \param expression Condition that must hold. Evaluated once, and only where checks are compiled in.
-  \param message    Reason the condition must hold, in human-readable form, or \c nullptr for none. Read during the call
-                    only.
-
-  \pre toy::assertion::initialize() has been called; without it a failure reports nothing.
-
-  \note Carries out the \ref toy::assertion::Action the handler answers at the call site;
-        \ref toy::assertion::Action::Break stops through \c TOYGINE_DEBUG_BREAK(), defined in each platform_config.hpp.
-  \note \ref toy::assertion::Action::IgnoreAlways silences the call site, per template instantiation, through a
-        \c static flag where \ref toy::platform::assertIgnoreAlways is \c true; elsewhere it acts as
-        \ref toy::assertion::Action::Ignore. Either way \a expression is still evaluated.
-  \note Compiled in only when \c TOYGINE_ASSERTIONS_ENABLED is defined. Every other build places both arguments in
-        unevaluated \c sizeof operands. They must still compile, but neither is evaluated: a side effect written inside
-        them is lost, and a failed check during constant evaluation continues into the code that follows it.
-  \note A comma outside parentheses in \a expression splits the macro arguments and fails the build; wrap such an
-        expression in parentheses.
-
-  \sa assert
-*/
-#define assert_message(expression, message)                                                                            \
-  do {                                                                                                                 \
-    if (!(expression)) {                                                                                               \
-      if consteval {                                                                                                   \
-        toy::assertion::assertCompileTimeError();                                                                      \
-      } else {                                                                                                         \
-        if constexpr (toy::platform::assertIgnoreAlways) {                                                             \
-          static bool toyAssertIgnoredAlways = false;                                                                  \
-          if (!toyAssertIgnoredAlways) {                                                                               \
-            const auto toyAssertAction = toy::assertion::assertion(#expression, message, __FILE__, __FUNC_SIGNATURE__, \
-                                                                   __LINE__);                                          \
-            if (toyAssertAction == toy::assertion::Action::Break) {                                                    \
-              TOYGINE_DEBUG_BREAK();                                                                                   \
-            } else if (toyAssertAction == toy::assertion::Action::IgnoreAlways) {                                      \
-              toyAssertIgnoredAlways = true;                                                                           \
-            }                                                                                                          \
-          }                                                                                                            \
-        } else if (toy::assertion::assertion(#expression, message, __FILE__, __FUNC_SIGNATURE__, __LINE__)             \
-                   == toy::assertion::Action::Break) {                                                                 \
-          TOYGINE_DEBUG_BREAK();                                                                                       \
-        }                                                                                                              \
-      }                                                                                                                \
-    }                                                                                                                  \
-  } while (0)
-
-#else // TOYGINE_ASSERTIONS_ENABLED
-
-#define assert_message(expression, message) ((void)sizeof(!(expression)), (void)sizeof(message))
-
-#endif // TOYGINE_ASSERTIONS_ENABLED
-
-/*!
-  \def assert
-  \brief Checks \a expression in a debug build and reports a failure with its source location.
-
-  Expands to assert_message with \c nullptr as the message and behaves exactly as assert_message does.
-
-  \param expression Condition that must hold. Evaluated once, and only where checks are compiled in.
-
-  \note Replaces the \c assert macro of \c \<cassert\>, which this header undefines first.
-
-  \sa assert_message
-*/
-#define assert(expression) assert_message(expression, nullptr)
-
-/*!
-  \def TOYGINE_NO_COPY_MOVE(ClassName)
-
-  \brief Deletes all four copy and move special member functions of \a ClassName.
-
-  Expands to deleted declarations of the copy constructor, copy assignment operator, move constructor, and move
-  assignment operator. A class derived from a non-copyable, non-movable base loses these members implicitly, and MSVC
-  reports that as C4625, C4626, C5026, and C5027; declaring the deletions explicitly silences them. The four warnings
-  are off by default and \c /Wall enables them.
-
-  Place it in the \c public section after the destructor declaration.
-
-  \param ClassName Unqualified name of the enclosing class.
-
-  \note Declares no destructor; the class declares it separately.
-*/
-#define TOYGINE_NO_COPY_MOVE(ClassName)                                                                                \
-  ClassName(const ClassName &)             = delete;                                                                   \
-  ClassName & operator=(const ClassName &) = delete;                                                                   \
-  ClassName(ClassName &&)                  = delete;                                                                   \
-  ClassName & operator=(ClassName &&)      = delete
-
-//--------------------------------------------------------------------------------------------------------------------
-
+#include "core/aliases.hpp"
 #include "core/assertion.hpp"
 #include "core/bitwise_enum.hpp"
 #include "core/chrono_calendar_time.hpp"
@@ -334,7 +125,9 @@ using std::strong_ordering;
 #include "core/log_record.hpp"
 #include "core/log_sink.hpp"
 #include "core/memory.hpp"
+#include "core/no_copy_move.hpp"
 #include "core/platform.hpp"
+#include "core/platforms/platform_config.hpp"
 #include "core/string.hpp"
 #include "core/string_like.hpp"
 #include "core/string_view.hpp"

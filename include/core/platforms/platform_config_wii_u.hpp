@@ -18,17 +18,17 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   platform_config_wii.hpp
-  \brief  Values of the platform constants for the Wii target.
+  \file   platform_config_wii_u.hpp
+  \brief  Values of the platform constants for the Wii U target.
 
-  Supplies what \ref toy::platform reads on this target; the dispatcher platforms/platform_config.hpp selects this
+  Supplies what \ref toy::platform reads on this target; the dispatcher core/platforms/platform_config.hpp selects this
   file by the target toolchain's macro.
 
-  \note Included by platforms/platform_config.hpp only; do not include this file directly.
+  \note Included by core/platforms/platform_config.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_HPP_
-#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_HPP_
+#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_U_HPP_
+#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_U_HPP_
 
 namespace toy::platform::detail {
 
@@ -38,10 +38,10 @@ inline constexpr size_t inlineCopyMaxBytes = 28;
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The PowerPC time base counts at 60750000 Hz, a quarter of the 243 MHz bus; the clock reads it directly.
-inline constexpr int64_t steadyClockPeriodDenominator = 60'750'000;
+// The Espresso time base counts at 62156250 Hz, a quarter of the 248.625 MHz bus; the clock reads it directly.
+inline constexpr int64_t steadyClockPeriodDenominator = 62'156'250;
 
-// The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
+// The WHB log console font covers ASCII only, so non-ASCII text renders as garbage tiles.
 inline constexpr bool terminalSupportsUtf8 = false;
 
 } // namespace toy::platform::detail
@@ -75,4 +75,4 @@ inline constexpr bool terminalSupportsUtf8 = false;
     toy::terminal::Application::idleSystemTerminal();                                                                  \
   }
 
-#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_HPP_
+#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_U_HPP_

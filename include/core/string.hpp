@@ -21,9 +21,9 @@
   \file   string.hpp
   \brief  Owning string over a character buffer chosen by a template argument.
 
-  Defines \ref toy::String, which follows the \c std::basic_string interface over any toy::detail::StringStorage,
-  and \ref toy::FixedString, its form over a buffer inside the object. Used where text has to outlive the characters it
-  was built from, such as the message of a \ref toy::log::Record.
+  Defines \ref toy::String, which follows the \c std::basic_string interface over any toy::detail::StringStorage, and
+  \ref toy::FixedString, its form over a buffer inside the object. Used where text has to outlive the characters it was
+  built from.
 
   \note Included by core.hpp only; do not include this file directly.
 */

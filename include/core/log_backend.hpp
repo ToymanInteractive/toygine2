@@ -29,6 +29,7 @@
 #ifndef INCLUDE_CORE_LOG_BACKEND_HPP_
 #define INCLUDE_CORE_LOG_BACKEND_HPP_
 
+#include "core/detail/format_string.hpp"
 #include "log_isink.hpp"
 
 namespace toy::log {

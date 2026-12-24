@@ -21,7 +21,8 @@
   \file   platform_config.hpp
   \brief  Selects the platform values header for the active target.
 
-  Each leaf under platforms/ holds one target's values; the target toolchain's predefined macro selects the active leaf.
+  Each leaf under core/platforms/ holds one target's values; the target toolchain's predefined macro selects the active
+  leaf.
 
   \note Included by core.hpp only; do not include this file directly.
 */

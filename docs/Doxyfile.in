@@ -1136,10 +1136,10 @@ EXCLUDE                = ./benchmarks/ \
                          ./out/ \
                          ./samples/ \
                          ./tests/ \
-                         ./include/terminal/detail/ \
                          ./include/core/detail/ \
+                         ./include/core/platforms/ \
+                         ./include/terminal/detail/ \
                          ./src/core/detail/ \
-                         ./include/platforms/ \
                          ./AGENTS.md \
                          ./CLAUDE.md \
                          ./CODE_OF_CONDUCT.md \

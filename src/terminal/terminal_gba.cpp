@@ -27,7 +27,7 @@
 #include <gba_interrupt.h>
 #include <gba_video.h>
 
-#include "platforms/platform_config.hpp"
+#include "core/platforms/platform_config.hpp"
 #include "terminal.hpp"
 #include "terminal/detail/font_tiles.hpp"
 #include "terminal/detail/terminal.hpp"

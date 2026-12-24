@@ -282,21 +282,21 @@ public:
 private:
   failure_reporter_type                     _reporter;
   void *                                    _reporterData;
-  const char *                              _caseName;
-  const char *                              _subcaseName;
-  std::size_t                               _passedCount;
-  std::size_t                               _failedCount;
-  std::size_t                               _infoDepth;
-  bool                                      _caseFailed;
-  std::size_t                               _targetSubcase;
-  std::size_t                               _seenSubcases;
-  std::size_t                               _subcaseCount;
-  bool                                      _insideSubcase;
-  bool                                      _nestedSubcase;
-  const char *                              _nestedOuterName;
-  const char *                              _nestedInnerName;
-  std::array<InfoEntry, maxInfoDepth>       _infoStack;
-  std::array<const char *, maxSubcaseNames> _subcaseNames;
+  const char *                              _caseName{nullptr};
+  const char *                              _subcaseName{nullptr};
+  std::size_t                               _passedCount{0};
+  std::size_t                               _failedCount{0};
+  std::size_t                               _infoDepth{0};
+  bool                                      _caseFailed{false};
+  std::size_t                               _targetSubcase{0};
+  std::size_t                               _seenSubcases{0};
+  std::size_t                               _subcaseCount{0};
+  bool                                      _insideSubcase{false};
+  bool                                      _nestedSubcase{false};
+  const char *                              _nestedOuterName{nullptr};
+  const char *                              _nestedInnerName{nullptr};
+  std::array<InfoEntry, maxInfoDepth>       _infoStack{};
+  std::array<const char *, maxSubcaseNames> _subcaseNames{};
 };
 
 } // namespace toy::test

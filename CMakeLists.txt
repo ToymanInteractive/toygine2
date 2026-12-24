@@ -73,7 +73,7 @@ endif ()
 
 include(ConfigureCompiler)
 
-# The target's directory name under include/platforms/; tests/runner/platforms/ names the console runners the same way.
+# The target's directory name under include/core/platforms/; tests/runner/platforms/ names the console runners the same way.
 if (TOYGINE_TARGET_PLATFORM STREQUAL "Windows Desktop")
   set(TOYGINE_TARGET_PLATFORM_SLUG windows)
 elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
@@ -104,7 +104,7 @@ else ()
 endif ()
 
 set(TOYGINE_TARGET_PLATFORM_CONFIG_HEADER
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/platforms/platform_config_${TOYGINE_TARGET_PLATFORM_SLUG}.hpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/core/platforms/platform_config_${TOYGINE_TARGET_PLATFORM_SLUG}.hpp)
 if (NOT EXISTS ${TOYGINE_TARGET_PLATFORM_CONFIG_HEADER})
   message(FATAL_ERROR "Missing platform_config.hpp for ${TOYGINE_TARGET_PLATFORM}: ${TOYGINE_TARGET_PLATFORM_CONFIG_HEADER}")
 endif ()
@@ -148,6 +148,7 @@ set(SRC_CORE_LIST
     src/core/log_isink.cpp)
 set(HDR_CORE_LIST
     include/core.hpp
+    include/core/aliases.hpp
     include/core/assertion.hpp
     include/core/bitwise_enum.hpp
     include/core/chrono_calendar_time.hpp
@@ -166,10 +167,12 @@ set(HDR_CORE_LIST
     include/core/detail/format_placeholder_mode.hpp
     include/core/detail/format_string.hpp
     include/core/detail/format_to.hpp
+    include/core/detail/log_sink_adapter.hpp
     include/core/detail/string_storage.hpp
     include/core/detail/string_utils.hpp
     include/core/format.hpp
     include/core/format_custom.hpp
+    include/core/log_backend.hpp
     include/core/log_isink.hpp
     include/core/log_level.hpp
     include/core/log_macros.hpp
@@ -178,6 +181,7 @@ set(HDR_CORE_LIST
     include/core/log_backend.hpp
     include/core/log_sink.hpp
     include/core/memory.hpp
+    include/core/no_copy_move.hpp
     include/core/platform.hpp
     include/core/string_like.hpp
     include/core/string_view.hpp
@@ -195,6 +199,7 @@ set(INL_CORE_LIST
     include/core/detail/format_pattern.inl
     include/core/detail/format_string.inl
     include/core/detail/format_to.inl
+    include/core/detail/log_sink_adapter.inl
     include/core/detail/string_utils.inl
     include/core/format.inl
     include/core/string_view.inl
@@ -395,7 +400,7 @@ source_group("Video"       FILES ${SRC_VIDEO_LIST}       ${HDR_VIDEO_LIST}      
 #-----------------------------------------------------------------------------------------------------------------------
 
 list(APPEND SRC_LIST ${SRC_CORE_LIST} ${SRC_APPLICATION_LIST} ${SRC_AUDIO_LIST} ${SRC_NETWORK_LIST} ${SRC_TERMINAL_LIST} ${SRC_VIDEO_LIST})
-list(APPEND HDR_LIST ${HDR_CORE_LIST} ${HDR_APPLICATION_LIST} ${HDR_AUDIO_LIST} ${HDR_NETWORK_LIST} ${HDR_TERMINAL_LIST} ${HDR_VIDEO_LIST} include/toygine.hpp include/platforms/platform_config.hpp ${TOYGINE_TARGET_PLATFORM_CONFIG_HEADER})
+list(APPEND HDR_LIST ${HDR_CORE_LIST} ${HDR_APPLICATION_LIST} ${HDR_AUDIO_LIST} ${HDR_NETWORK_LIST} ${HDR_TERMINAL_LIST} ${HDR_VIDEO_LIST} include/toygine.hpp include/core/platforms/platform_config.hpp ${TOYGINE_TARGET_PLATFORM_CONFIG_HEADER})
 list(APPEND INL_LIST ${INL_CORE_LIST} ${INL_APPLICATION_LIST} ${INL_AUDIO_LIST} ${INL_NETWORK_LIST} ${INL_TERMINAL_LIST} ${INL_VIDEO_LIST})
 
 set(LIB_LIST ${LIB_LIST})

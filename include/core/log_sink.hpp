@@ -91,6 +91,7 @@ namespace toy::log {
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
   \note The Linux and macOS implementation leaves buffering to the C library; it never flushes explicitly.
+  \note Windows Desktop links the stub, so its records reach nothing in this version.
   \note GBA keeps its probe state, open-record level, and buffer length at translation-unit scope; one record runs at
     a time, and one sink instance is expected per process.
 
@@ -140,6 +141,9 @@ public:
     record when mGBA is present and the record is not empty. Sega MD prints a NUL byte; the stub writes nothing.
 
     \post   The record is closed and any buffered channel output has been sent within the channel capacity.
+
+    \note   On Linux and macOS the trailing newline is unconditional; a pattern that already ends in a newline
+            character produces an empty line before it.
 
     \sa begin()
   */

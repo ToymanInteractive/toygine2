@@ -18,61 +18,72 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   platform_config_wii_u.hpp
-  \brief  Values of the platform constants for the Wii U target.
+  \file   platform_config_md.hpp
+  \brief  Values of the platform constants for the Sega Mega Drive target.
 
-  Supplies what \ref toy::platform reads on this target; the dispatcher platforms/platform_config.hpp selects this
+  Supplies what \ref toy::platform reads on this target; the dispatcher core/platforms/platform_config.hpp selects this
   file by the target toolchain's macro.
 
-  \note Included by platforms/platform_config.hpp only; do not include this file directly.
+  \note Included by core/platforms/platform_config.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_U_HPP_
-#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_U_HPP_
+#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_MD_HPP_
+#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_MD_HPP_
+
+#include <clownmdsdk.h>
 
 namespace toy::platform::detail {
 
-// GCC for the PowerPC 750 copies objects up to 28 bytes inline and calls memcpy() above.
-inline constexpr size_t inlineCopyMaxBytes = 28;
+// GCC for the 68000 copies objects up to 52 bytes inline and calls memcpy() above.
+inline constexpr size_t inlineCopyMaxBytes = 52;
 
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The Espresso time base counts at 62156250 Hz, a quarter of the 248.625 MHz bus; the clock reads it directly.
-inline constexpr int64_t steadyClockPeriodDenominator = 62'156'250;
+// The clock ticks at a nominal 300 Hz: each V-Int frame, 60 per second on NTSC or 50 on PAL, adds 5 or 6 ticks.
+inline constexpr int64_t steadyClockPeriodDenominator = 300;
 
-// The WHB log console font covers ASCII only, so non-ASCII text renders as garbage tiles.
+// The plane B backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
 inline constexpr bool terminalSupportsUtf8 = false;
+
+// H40 gives 40 columns; NTSC shows 28 rows (V28) and PAL 30 (V30), so the buffer is sized for 30.
+inline constexpr size_t terminalColumns  = 40;
+inline constexpr size_t terminalNtscRows = 28;
+inline constexpr size_t terminalPalRows  = 30;
+
+// The vertical interrupt is level 6; mask 5 lets it through.
+inline constexpr unsigned int verticalInterruptMask = 5;
 
 } // namespace toy::platform::detail
 
 #ifdef TOYGINE_DEBUG
 
-// GCC emits the PowerPC trap instruction, and the exception stops execution at the failing check.
+// GCC emits trap #7, and the CPU exception stops execution at the failing check.
 #define TOYGINE_DEBUG_BREAK() __builtin_trap()
 
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
+  \brief Defines _EntryPoint(), which builds a terminal application and runs it without command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
+  The cartridge linker script sets the entry point to _EntryPoint; no C runtime on this target calls main().
 
   \param appClassName Application class derived from \ref toy::terminal::Application and constructible from a
                       \ref toy::application::Version.
 */
 #define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
-  int main(int argc, char * argv[]) {                                                                                  \
+  void _EntryPoint() {                                                                                                 \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
                                                .minor    = APP_VERSION_MINOR,                                          \
                                                .patch    = APP_VERSION_PATCH,                                          \
                                                .revision = APP_VERSION_REVISION});                                     \
                                                                                                                        \
-    static_cast<void>(app.run(static_cast<size_t>(toy::max(0, argc)), argv));                                          \
+    static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
     toy::terminal::Application::idleSystemTerminal();                                                                  \
   }
 
-#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_WII_U_HPP_
+#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_MD_HPP_

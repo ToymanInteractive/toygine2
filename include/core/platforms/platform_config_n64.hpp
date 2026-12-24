@@ -18,47 +18,44 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   platform_config_nds.hpp
-  \brief  Values of the platform constants for the Nintendo DS target.
+  \file   platform_config_n64.hpp
+  \brief  Values of the platform constants for the Nintendo 64 target.
 
-  Supplies what \ref toy::platform reads on this target; the dispatcher platforms/platform_config.hpp selects this
+  Supplies what \ref toy::platform reads on this target; the dispatcher core/platforms/platform_config.hpp selects this
   file by the target toolchain's macro.
 
-  \note Included by platforms/platform_config.hpp only; do not include this file directly.
+  \note Included by core/platforms/platform_config.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_NDS_HPP_
-#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_NDS_HPP_
+#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_N64_HPP_
+#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_N64_HPP_
 
 namespace toy::platform::detail {
 
-// GCC for Thumb on the ARM946E-S copies objects up to 44 bytes inline and calls memcpy() above.
-inline constexpr size_t inlineCopyMaxBytes = 44;
+// GCC for the VR4300 inlines constant-size copies as 8-byte load/store pairs; no memcpy() call up to 1024 bytes.
+inline constexpr size_t inlineCopyMaxBytes = 128;
 
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The calico tick counter counts at 523655 Hz (Timer 2 at BUS_CLOCK/64); the clock reads it directly.
-inline constexpr int64_t steadyClockPeriodDenominator = 523'655;
+// The counter ticks at half the CPU clock: 46.875 MHz on retail NTSC hardware, 72 MHz on the iQue Player.
+// libdragon detects the iQue rate but assumes NTSC, so the clock runs 1.5x slow on PAL (31.25 MHz counter).
+inline constexpr int64_t steadyClockPeriodDenominator = 46'875'000;
 
-// The tile backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
+// The libdragon console font covers ASCII only, so non-ASCII text renders as garbage tiles.
 inline constexpr bool terminalSupportsUtf8 = false;
-
-// The tile terminal spans both screens stacked top to bottom: 256x384 pixels over 8x8 cells.
-inline constexpr size_t terminalColumns = 32;
-inline constexpr size_t terminalRows    = 48;
 
 } // namespace toy::platform::detail
 
 #ifdef TOYGINE_DEBUG
 
-// GCC emits an undefined instruction, and the exception stops execution at the failing check.
+// GCC emits a trap instruction, and the BIOS exception vector stops execution at the failing check.
 #define TOYGINE_DEBUG_BREAK() __builtin_trap()
 
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
+  \brief Defines main() that builds a terminal application and runs it without command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
@@ -68,15 +65,15 @@ inline constexpr size_t terminalRows    = 48;
 */
 #define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
-  int main(int argc, char * argv[]) {                                                                                  \
+  int main() {                                                                                                         \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
                                                .minor    = APP_VERSION_MINOR,                                          \
                                                .patch    = APP_VERSION_PATCH,                                          \
                                                .revision = APP_VERSION_REVISION});                                     \
                                                                                                                        \
-    static_cast<void>(app.run(static_cast<size_t>(toy::max(0, argc)), argv));                                          \
+    static_cast<void>(app.run(0, nullptr));                                                                            \
                                                                                                                        \
     toy::terminal::Application::idleSystemTerminal();                                                                  \
   }
 
-#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_NDS_HPP_
+#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_N64_HPP_

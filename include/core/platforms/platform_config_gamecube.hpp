@@ -18,52 +18,43 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   platform_config_gba.hpp
-  \brief  Values of the platform constants for the Game Boy Advance target.
+  \file   platform_config_gamecube.hpp
+  \brief  Values of the platform constants for the GameCube target.
 
-  Supplies what \ref toy::platform reads on this target; the dispatcher platforms/platform_config.hpp selects this
+  Supplies what \ref toy::platform reads on this target; the dispatcher core/platforms/platform_config.hpp selects this
   file by the target toolchain's macro.
 
-  \note Included by platforms/platform_config.hpp only; do not include this file directly.
+  \note Included by core/platforms/platform_config.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
-#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
-
-#include <cstddef>
-#include <cstdint>
-
-#include <gba_interrupt.h>
+#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_GAMECUBE_HPP_
+#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_GAMECUBE_HPP_
 
 namespace toy::platform::detail {
 
-// GCC for Thumb on the ARM7TDMI copies objects up to 44 bytes inline and calls memcpy() above.
-inline constexpr size_t inlineCopyMaxBytes = 44;
+// GCC for the PowerPC 750 copies objects up to 28 bytes inline and calls memcpy() above.
+inline constexpr size_t inlineCopyMaxBytes = 28;
 
 // Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
 inline constexpr bool assertIgnoreAlways = false;
 
-// The Timer 2+3 cascade counts at 16777216 Hz, so one steady clock tick is one cascade tick.
-inline constexpr int64_t steadyClockPeriodDenominator = 16'777'216;
+// The PowerPC time base counts at 40500000 Hz, a quarter of the 162 MHz bus; the clock reads it directly.
+inline constexpr int64_t steadyClockPeriodDenominator = 40'500'000;
 
-// The tile backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
+// The devkitPro console font covers ASCII only, so non-ASCII text renders as garbage tiles.
 inline constexpr bool terminalSupportsUtf8 = false;
-
-// The tile terminal covers the whole screen: 240x160 pixels over 8x8 cells.
-inline constexpr size_t terminalColumns = 30;
-inline constexpr size_t terminalRows    = 20;
 
 } // namespace toy::platform::detail
 
 #ifdef TOYGINE_DEBUG
 
-// GCC emits an undefined instruction, and the BIOS exception vector stops execution at the failing check.
+// GCC emits the PowerPC trap instruction, and the exception stops execution at the failing check.
 #define TOYGINE_DEBUG_BREAK() __builtin_trap()
 
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines main() that builds a terminal application and runs it without command-line arguments.
+  \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
   APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
@@ -73,15 +64,15 @@ inline constexpr size_t terminalRows    = 20;
 */
 #define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
-  int main() {                                                                                                         \
+  int main(int argc, char * argv[]) {                                                                                  \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
                                                .minor    = APP_VERSION_MINOR,                                          \
                                                .patch    = APP_VERSION_PATCH,                                          \
                                                .revision = APP_VERSION_REVISION});                                     \
                                                                                                                        \
-    static_cast<void>(app.run(0, nullptr));                                                                            \
+    static_cast<void>(app.run(static_cast<size_t>(toy::max(0, argc)), argv));                                          \
                                                                                                                        \
     toy::terminal::Application::idleSystemTerminal();                                                                  \
   }
 
-#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
+#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_GAMECUBE_HPP_
