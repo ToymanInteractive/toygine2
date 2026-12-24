@@ -88,7 +88,7 @@ VulkanContext::VulkanContext(void * metalLayer) {
 
   const VkMetalSurfaceCreateInfoEXT surfaceInfo{
     .sType  = VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT,
-    .pLayer = static_cast<const CAMetalLayer *>(metalLayer),
+    .pLayer = static_cast<CAMetalLayer *>(metalLayer),
   };
   vkCheck(vkCreateMetalSurfaceEXT(_instance, &surfaceInfo, nullptr, &_surface), "vkCreateMetalSurfaceEXT failed");
 

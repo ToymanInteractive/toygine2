@@ -109,7 +109,8 @@ public:
     \brief  Writes one piece of the message text.
 
     \param  text Characters to write; the sink borrows \a text for the call only.
-    \post   The piece reaches the platform channel, or is dropped when the target links the stub.
+    \post   The piece reaches the platform channel, is cut at the entry capacity of a bounded channel, or is dropped
+            when the target links the stub.
 
     \sa begin()
     \sa end()
