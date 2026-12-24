@@ -20,8 +20,6 @@
 /*!
   \file   log_sink_stub.cpp
   \brief  No-op definitions for \ref toy::log::Sink.
-
-  Linked on Windows Desktop and targets without a dedicated implementation.
 */
 
 #include "core.hpp"

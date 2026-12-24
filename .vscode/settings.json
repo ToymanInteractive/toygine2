@@ -22,6 +22,7 @@
         "libnx",
         "libogc",
         "libstdc++",
+        "mgba",
         "MSVC",
         "nanobench",
         "nodiscard",

@@ -129,7 +129,7 @@ The `loongarch/`, `mips/`, `powerpc/` and `riscv/` filters are left out: the edi
 ## nanobench
 
 - Upstream: <https://github.com/martinus/nanobench>
-- Version: main (7252da9d96bd0d71f508e9b2813ab1f57fdfaec1, 2026)
+- Version: 4.7.0 (d01770493c9a1df6a3cd7134c6e753ae5b228c68, 2026)
 - License: MIT
 
 Files extracted from upstream source:
@@ -144,7 +144,7 @@ Local patches:
 ## volk
 
 - Upstream: <https://github.com/zeux/volk>
-- Version: master, 1.4.365 (0dc3ce00bf98b9f0b6fe708ca0f7eb74e2830173, 2026)
+- Version: master, 1.4.372 (d1d31f1adb443dcfcc11123e54e093d9b612fc29, 2026)
 - License: MIT
 
 Files extracted from upstream source:
@@ -157,7 +157,7 @@ Files extracted from upstream source:
 ## vulkan
 
 - Upstream: <https://github.com/KhronosGroup/Vulkan-Headers>
-- Version: v1.4.365 (c46850864f4661461b0f6cb9922c058ffea4915e, 2026)
+- Version: v1.4.372 (b32b336a4e540ca06c830c48deee337b6f5bca20, 2026)
 - License: Apache 2.0 / MIT
 
 Files extracted from upstream source:
@@ -168,7 +168,7 @@ Files extracted from upstream source:
 ## zlib
 
 - Upstream: <https://github.com/madler/zlib>
-- Version: develop (767c4c947852e143f582c85f14cf573411df1b35, 2026)
+- Version: v1.4 (99623ef7097352da7993ba614161fd6a311e046e, 2026)
 - License: zlib
 
 Files extracted from upstream source:

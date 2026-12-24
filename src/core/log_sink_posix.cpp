@@ -19,7 +19,7 @@
 //
 /*!
   \file   log_sink_posix.cpp
-  \brief  Definitions for \ref toy::log::Sink over \c stderr, shared by macOS and Linux.
+  \brief  Definitions for \ref toy::log::Sink over \c stderr.
 */
 
 #include "core.hpp"
@@ -30,7 +30,7 @@ namespace toy::log {
 namespace {
 
 /*!
-  \brief  Writes the null-terminated string \a text to \c stderr.
+  \brief  Writes \a text to \c stderr.
 
   \param  text  Null-terminated string to write.
 */

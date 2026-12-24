@@ -289,7 +289,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GBA")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_gba.cpp
-                            src/core/log_sink_stub.cpp)
+                            src/core/log_sink_gba.cpp)
 
   list(APPEND SRC_TERMINAL_LIST src/terminal/application_gba.cpp
                                 src/terminal/application_tty.cpp
