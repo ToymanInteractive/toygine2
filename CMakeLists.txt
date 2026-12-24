@@ -271,7 +271,7 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_md.cpp
-                            src/core/log_sink_stub.cpp)
+                            src/core/log_sink_md.cpp)
 
   list(APPEND SRC_TERMINAL_LIST src/terminal/application_md.cpp
                                 src/terminal/application_tty.cpp

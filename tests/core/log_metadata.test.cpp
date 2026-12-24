@@ -27,8 +27,7 @@
 
 namespace toy::log {
 
-// What a copy and a scope exit cost the caller, the initializer form the call site may write, and what a
-// declaration without one leaves behind.
+// What a copy and a scope exit cost the caller, and what a declaration without an initializer leaves behind.
 TEST_CASE("log/metadata/value_semantics") {
   static_assert(std::is_trivially_copyable_v<Metadata>, "the record must copy as bytes");
   static_assert(std::is_trivially_destructible_v<Metadata>, "leaving scope must run no destructor");

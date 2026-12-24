@@ -143,13 +143,16 @@ TEST_CASE("log/backend/no_sink_no_op") {
   toy::chrono::initialize();
 
   RecordingSink sink;
+  toy::log::Backend::setSink(&sink);
   toy::log::Backend::setSink(nullptr);
 
   constexpr toy::log::Metadata meta{"dropped {}", "log_backend.test.cpp", 1, toy::log::Level::Info};
 
   toy::log::Backend::push(meta, "dropped {}", 1);
 
+  CHECK(toy::log::Backend::sink() == nullptr);
   CHECK_FALSE(sink.begun());
+  CHECK_FALSE(sink.ended());
   CHECK(sink.length() == 0);
 
   toy::log::Backend::setSink(nullptr);

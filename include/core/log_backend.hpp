@@ -21,8 +21,7 @@
   \file   log_backend.hpp
   \brief  The path a log call takes from the format engine to the installed sink.
 
-  Defines \ref toy::log::Backend, the static entry point that streams a formatted call into the installed sink, and
-  \ref toy::detail::LogSinkAdapter, the sink interface toy::detail::walk() writes through.
+  Defines \ref toy::log::Backend, the static entry point that streams a formatted call into the installed sink.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -168,40 +167,5 @@ private:
 };
 
 } // namespace toy::log
-
-namespace toy::detail {
-
-/*!
-  \struct LogSinkAdapter
-  \brief Adapts a \ref toy::log::ISink to the sink interface toy::detail::walk() writes through.
-
-  write() forwards to the sink unchanged and put() becomes a one-character write, so the walk streams straight into
-  the sink without an intermediate buffer.
-
-  \note Internal to the logging backend; only toy::log::Backend::push() constructs it.
-*/
-struct LogSinkAdapter {
-  toy::log::ISink * sink; ///< Sink that receives every write
-
-  /*!
-    \brief Forwards \a data to the sink unchanged.
-
-    \param data Characters to write.
-
-    \post The sink has received \a data through its write().
-  */
-  void write(span<const char> data) noexcept;
-
-  /*!
-    \brief Writes \a character to the sink as a one-character view.
-
-    \param character Character to write.
-
-    \post The sink has received a one-character view of \a character through its write().
-  */
-  void put(char character) noexcept;
-};
-
-} // namespace toy::detail
 
 #endif // INCLUDE_CORE_LOG_BACKEND_HPP_
