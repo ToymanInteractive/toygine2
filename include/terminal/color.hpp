@@ -21,9 +21,8 @@
   \file   color.hpp
   \brief  Basic palette of the terminal module.
 
-  Defines \ref toy::terminal::Color, the eight colors every screen backend registers in its palette, and the default
-  text and background colors initialize() applies. Used wherever a terminal call selects the color of text or of the
-  screen backdrop.
+  Defines \ref toy::terminal::Color, the eight colors every screen backend registers in its palette. Used wherever a
+  terminal call selects the color of text or of the screen backdrop.
 
   \note Included by terminal.hpp only; do not include this file directly.
 */
@@ -41,8 +40,6 @@ namespace toy::terminal {
   palette entry, never an arbitrary RGB value; the exact rendering is the backend's.
 
   \note The values are contract wherever a color is stored or transmitted: never renumbered, never reused.
-
-  \sa toy::terminal::Terminal::setTextColor(), toy::terminal::Terminal::setBackgroundColor()
 */
 enum class Color : uint8_t {
   Black   = 0, ///< Darkest end of the palette.
