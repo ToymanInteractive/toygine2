@@ -19,8 +19,7 @@
 //
 /*!
   \file   font_tiles.cpp
-  \brief  Definitions for the \ref toy::terminal::detail::packRow() and \ref toy::terminal::detail::packTile() tile
-          packing.
+  \brief  Definitions for the toy::terminal::detail::packRow() and toy::terminal::detail::packTile() tile packing.
 */
 
 #include "terminal.hpp"
