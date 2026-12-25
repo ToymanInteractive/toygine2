@@ -22,7 +22,8 @@
   \brief  Call-site logging macros with a preprocessor level gate.
 
   Defines LOG_ERROR, LOG_WARN, LOG_INFO, LOG_DEBUG, and LOG_TRACE, which send a formatted message through
-  toy::log::Backend::push() at a fixed severity, and TOY_LOG_FILE, the file name recorded in \ref toy::log::Metadata.
+  toy::log::Backend::push() at a fixed severity, and TOYGINE_LOG_FILE, the file name recorded in
+  \ref toy::log::Metadata.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -33,7 +34,7 @@
 #include "log_backend.hpp"
 
 /*!
-  \def    TOY_LOG_FILE
+  \def    TOYGINE_LOG_FILE
   \brief  Source file name the \c LOG_* macros record in \ref toy::log::Metadata.
 
   Uses \c __FILE_NAME__ where available so metadata carries the base name instead of the full path, and \c __FILE__
@@ -42,24 +43,24 @@
   \note Internal to the logging macros; call sites use the \c LOG_* macros instead.
 */
 #ifdef __FILE_NAME__
-#define TOY_LOG_FILE __FILE_NAME__
+#define TOYGINE_LOG_FILE __FILE_NAME__
 #else
-#define TOY_LOG_FILE __FILE__
+#define TOYGINE_LOG_FILE __FILE__
 #endif
 
 /*!
-  \def    TOY_LOG_DETAIL_CONCAT_IMPL
+  \def    TOYGINE_LOG_DETAIL_CONCAT_IMPL
   \brief  Pastes \a left and \a right together without expanding either.
 
   \param left  Left identifier fragment.
   \param right Right identifier fragment.
 
-  \note Internal helper; use \c TOY_LOG_DETAIL_CONCAT() instead.
+  \note Internal helper; use \c TOYGINE_LOG_DETAIL_CONCAT() instead.
 */
-#define TOY_LOG_DETAIL_CONCAT_IMPL(left, right) left##right
+#define TOYGINE_LOG_DETAIL_CONCAT_IMPL(left, right) left##right
 
 /*!
-  \def    TOY_LOG_DETAIL_CONCAT
+  \def    TOYGINE_LOG_DETAIL_CONCAT
   \brief  Expands \a left and \a right, then pastes the results together.
 
   \param left  Left identifier fragment.
@@ -67,7 +68,7 @@
 
   \note Internal helper for the \c LOG_* macros; do not use directly.
 */
-#define TOY_LOG_DETAIL_CONCAT(left, right) TOY_LOG_DETAIL_CONCAT_IMPL(left, right)
+#define TOYGINE_LOG_DETAIL_CONCAT(left, right) TOYGINE_LOG_DETAIL_CONCAT_IMPL(left, right)
 
 /*!
   \def    LOG_ERROR
@@ -86,11 +87,12 @@
 #if LOG_MAX_LEVEL >= 10
 #define LOG_ERROR(pattern, ...)                                                                                        \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
-                                                                                    toy::log::Level::Error};           \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
+                                                                                        __LINE__,                      \
+                                                                                        toy::log::Level::Error};       \
     [](const auto &... toyLogDetailArgs) {                                                                             \
-      toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
+      toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
+                              TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else
@@ -114,11 +116,12 @@
 #if LOG_MAX_LEVEL >= 20
 #define LOG_WARN(pattern, ...)                                                                                         \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
-                                                                                    toy::log::Level::Warn};            \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
+                                                                                        __LINE__,                      \
+                                                                                        toy::log::Level::Warn};        \
     [](const auto &... toyLogDetailArgs) {                                                                             \
-      toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
+      toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
+                              TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else
@@ -142,11 +145,12 @@
 #if LOG_MAX_LEVEL >= 30
 #define LOG_INFO(pattern, ...)                                                                                         \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
-                                                                                    toy::log::Level::Info};            \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
+                                                                                        __LINE__,                      \
+                                                                                        toy::log::Level::Info};        \
     [](const auto &... toyLogDetailArgs) {                                                                             \
-      toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
+      toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
+                              TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else
@@ -170,11 +174,12 @@
 #if LOG_MAX_LEVEL >= 40
 #define LOG_DEBUG(pattern, ...)                                                                                        \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
-                                                                                    toy::log::Level::Debug};           \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
+                                                                                        __LINE__,                      \
+                                                                                        toy::log::Level::Debug};       \
     [](const auto &... toyLogDetailArgs) {                                                                             \
-      toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
+      toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
+                              TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else
@@ -198,11 +203,12 @@
 #if LOG_MAX_LEVEL >= 50
 #define LOG_TRACE(pattern, ...)                                                                                        \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOY_LOG_FILE, __LINE__,   \
-                                                                                    toy::log::Level::Trace};           \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
+                                                                                        __LINE__,                      \
+                                                                                        toy::log::Level::Trace};       \
     [](const auto &... toyLogDetailArgs) {                                                                             \
-      toy::log::Backend::push(TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                             \
-                              TOY_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);                \
+      toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
+                              TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \
     }(__VA_ARGS__);                                                                                                    \
   } while (false)
 #else

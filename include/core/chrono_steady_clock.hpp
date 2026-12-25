@@ -31,14 +31,15 @@
 #define INCLUDE_CORE_CHRONO_STEADY_CLOCK_HPP_
 
 #include "chrono_duration.hpp"
+#include "platform.hpp"
 
 namespace toy::chrono {
 
 /*!
   \brief Ticks per second of the \ref toy::chrono::SteadyClock duration, fixed by the active target.
 
-  The value lives in each target's platform_config header under include/platforms, selected by the dispatcher in
-  platforms/platform_config.hpp.
+  The value lives in each target's platform_config header under include/core/platforms, selected by the dispatcher in
+  core/platforms/platform_config.hpp.
 
   \sa \ref toy::chrono::SteadyClock
 */

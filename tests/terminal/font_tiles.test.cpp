@@ -30,34 +30,37 @@ namespace toy::terminal::detail {
 
 // A wrong pair order still looks like text at a glance, so the nibble placement is pinned here.
 TEST_CASE("terminal/detail/pixel_order/places_the_left_pixel_in_the_chosen_nibble") {
-  static_assert(packRow(0b00000001, PixelOrder::leftLow) == array<uint8_t, 4>{0x01, 0x00, 0x00, 0x00},
-                "the left pixel of a 4bpp pair belongs to the low nibble");
-  static_assert(packRow(0b00000001, PixelOrder::leftHigh) == array<uint8_t, 4>{0x10, 0x00, 0x00, 0x00},
-                "the left pixel of a 4bpp pair belongs to the high nibble");
+  CHECK(packRow(0b00000001, PixelOrder::leftLow) == array<uint8_t, 4>{0x01, 0x00, 0x00, 0x00});
+  CHECK(packRow(0b00000001, PixelOrder::leftHigh) == array<uint8_t, 4>{0x10, 0x00, 0x00, 0x00});
 }
 
 TEST_CASE("terminal/detail/pixel_order/keeps_the_row_bit_order_leftmost") {
-  static_assert(packRow(0b10000000, PixelOrder::leftLow) == array<uint8_t, 4>{0x00, 0x00, 0x00, 0x10},
-                "the row bit order keeps pixel 0 leftmost");
-  static_assert(packRow(0b10000000, PixelOrder::leftHigh) == array<uint8_t, 4>{0x00, 0x00, 0x00, 0x01},
-                "the row bit order keeps pixel 0 leftmost");
+  CHECK(packRow(0b10000000, PixelOrder::leftLow) == array<uint8_t, 4>{0x00, 0x00, 0x00, 0x10});
+  CHECK(packRow(0b10000000, PixelOrder::leftHigh) == array<uint8_t, 4>{0x00, 0x00, 0x00, 0x01});
 }
 
 // A wrong row stride scrambles the glyph even with the pair order right.
 TEST_CASE("terminal/detail/tile_layout/keeps_each_row_in_its_four_bytes") {
-  constexpr array<uint8_t, 8> rows{0b00000001, 0b10000000, 0, 0, 0, 0, 0, 0b00000001};
+  const array<uint8_t, 8> rows{0b00000001, 0b10000000, 0, 0, 0, 0, 0, 0b00000001};
 
-  constexpr auto tileLow  = packTile(rows, PixelOrder::leftLow);
-  constexpr auto tileHigh = packTile(rows, PixelOrder::leftHigh);
+  const auto tileLow  = packTile(rows, PixelOrder::leftLow);
+  const auto tileHigh = packTile(rows, PixelOrder::leftHigh);
 
-  static_assert(tileLow.size() == 32, "a 4bpp tile holds 32 bytes");
-  static_assert(tileLow[0] == 0x01 && tileLow[1] == 0 && tileLow[2] == 0 && tileLow[3] == 0,
-                "the first row starts at byte 0");
-  static_assert(tileLow[4] == 0 && tileLow[5] == 0 && tileLow[6] == 0 && tileLow[7] == 0x10,
-                "the second row starts at byte 4");
-  static_assert(tileLow[28] == 0x01 && tileLow[29] == 0 && tileLow[30] == 0 && tileLow[31] == 0,
-                "the last row starts at byte 28");
-  static_assert(tileHigh[0] == 0x10 && tileHigh[7] == 0x01, "the whole tile keeps the requested nibble order");
+  CHECK(tileLow.size() == 32);
+  CHECK(tileLow[0] == 0x01);
+  CHECK(tileLow[1] == 0);
+  CHECK(tileLow[2] == 0);
+  CHECK(tileLow[3] == 0);
+  CHECK(tileLow[4] == 0);
+  CHECK(tileLow[5] == 0);
+  CHECK(tileLow[6] == 0);
+  CHECK(tileLow[7] == 0x10);
+  CHECK(tileLow[28] == 0x01);
+  CHECK(tileLow[29] == 0);
+  CHECK(tileLow[30] == 0);
+  CHECK(tileLow[31] == 0);
+  CHECK(tileHigh[0] == 0x10);
+  CHECK(tileHigh[7] == 0x01);
 }
 
 } // namespace toy::terminal::detail

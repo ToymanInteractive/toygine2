@@ -18,66 +18,70 @@
 // DEALINGS IN THE SOFTWARE.
 //
 /*!
-  \file   platform_config_linux.hpp
-  \brief  Values of the platform constants for the Linux target.
+  \file   platform_config_gba.hpp
+  \brief  Values of the platform constants for the Game Boy Advance target.
 
-  Supplies what \ref toy::platform reads on this target; the dispatcher platforms/platform_config.hpp selects this
+  Supplies what \ref toy::platform reads on this target; the dispatcher core/platforms/platform_config.hpp selects this
   file by the target toolchain's macro.
 
-  \note Included by platforms/platform_config.hpp only; do not include this file directly.
+  \note Included by core/platforms/platform_config.hpp only; do not include this file directly.
 */
 
-#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_LINUX_HPP_
-#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_LINUX_HPP_
+#ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
+#define INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_
 
-#include <cstdlib>
+#include <cstddef>
+#include <cstdint>
 
-#include <errno.h>
-#include <unistd.h>
+#include <gba_interrupt.h>
 
 namespace toy::platform::detail {
 
-// Assumed equal to the macOS value: not yet measured with GCC on x86.
-inline constexpr size_t inlineCopyMaxBytes = 128;
+// GCC for Thumb on the ARM7TDMI copies objects up to 44 bytes inline and calls memcpy() above.
+inline constexpr size_t inlineCopyMaxBytes = 44;
 
-// Memory is plentiful, so assert_message keeps a flag per call site for Action::IgnoreAlways.
-inline constexpr bool assertIgnoreAlways = true;
+// Skips the flag per call site to save ROM and RAM, so Action::IgnoreAlways acts as Action::Ignore.
+inline constexpr bool assertIgnoreAlways = false;
 
-// The steady clock counts in nanoseconds: clock_gettime reports seconds and nanoseconds.
-inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
+// The Timer 2+3 cascade counts at 16777216 Hz, so one steady clock tick is one cascade tick.
+inline constexpr int64_t steadyClockPeriodDenominator = 16'777'216;
 
-// The write calls emit UTF-8 bytes, and desktop terminals render them as written.
-inline constexpr bool terminalSupportsUtf8 = true;
+// The tile backend draws printable ASCII only, so non-ASCII text becomes a replacement glyph.
+inline constexpr bool terminalSupportsUtf8 = false;
+
+// The tile terminal covers the whole screen: 240x160 pixels over 8x8 cells.
+inline constexpr size_t terminalColumns = 30;
+inline constexpr size_t terminalRows    = 20;
 
 } // namespace toy::platform::detail
 
 #ifdef TOYGINE_DEBUG
 
-#include <csignal>
-
-// The raised signal stops under gdb and resumes on continue; without gdb, SIGTRAP ends the process.
-#define TOYGINE_DEBUG_BREAK() std::raise(SIGTRAP)
+// GCC emits an undefined instruction, and the BIOS exception vector stops execution at the failing check.
+#define TOYGINE_DEBUG_BREAK() __builtin_trap()
 
 #endif // TOYGINE_DEBUG
 
 /*!
-  \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
+  \brief Defines main() that builds a terminal application and runs it without command-line arguments.
 
   The application takes its version from APP_VERSION_MAJOR, APP_VERSION_MINOR, APP_VERSION_PATCH, and
-  APP_VERSION_REVISION. The process exits with \c EXIT_SUCCESS when run() returns \c true, \c EXIT_FAILURE otherwise.
+  APP_VERSION_REVISION. After run() returns, the macro calls idleSystemTerminal(), which never returns.
 
   \param appClassName Application class derived from \ref toy::terminal::Application and constructible from a
                       \ref toy::application::Version.
 */
 #define IMPLEMENT_TERMINAL_APP(appClassName)                                                                           \
                                                                                                                        \
-  int main(int argc, char * argv[]) {                                                                                  \
+  int main() {                                                                                                         \
     appClassName app(toy::application::Version{.major    = APP_VERSION_MAJOR,                                          \
                                                .minor    = APP_VERSION_MINOR,                                          \
                                                .patch    = APP_VERSION_PATCH,                                          \
                                                .revision = APP_VERSION_REVISION});                                     \
                                                                                                                        \
-    return app.run(static_cast<size_t>(toy::max(0, argc)), argv) ? EXIT_SUCCESS : EXIT_FAILURE;                        \
+    static_cast<void>(app.run(0, nullptr));                                                                            \
+                                                                                                                       \
+    toy::terminal::Application::idleSystemTerminal();                                                                  \
   }
 
-#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_LINUX_HPP_
+#endif // INCLUDE_PLATFORMS_PLATFORM_CONFIG_GBA_HPP_

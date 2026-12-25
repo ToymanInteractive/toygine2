@@ -31,6 +31,7 @@
 #define INCLUDE_CORE_LOG_ISINK_HPP_
 
 #include "log_metadata.hpp"
+#include "no_copy_move.hpp"
 
 namespace toy::log {
 

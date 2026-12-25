@@ -19,17 +19,40 @@
 //
 /*!
   \file   assertion.hpp
-  \brief  Assertion failure reporting and the handlers an application registers for it.
+  \brief  Assertion failure reporting and the assert macros built on it.
 
-  Defines \ref toy::assertion, which reports a failed assert or assert_message check to the handler the application
-  registers, and that handler decides what the check does next. Reporting compiles in only where
-  \c TOYGINE_ASSERTIONS_ENABLED is defined.
+  Defines \ref toy::assertion, the interface an application registers its failure handlers through, and the assert and
+  assert_message macros, which check engine invariants and report a failure through that interface. The checks compile
+  in only where \c TOYGINE_ASSERTIONS_ENABLED is defined.
 
   \note Included by core.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_CORE_ASSERTION_HPP_
 #define INCLUDE_CORE_ASSERTION_HPP_
+
+#include "platform.hpp"
+
+#if defined(assert)
+#undef assert
+#endif
+
+#if defined(TOYGINE_DEBUG) && !defined(TOYGINE_ASSERTIONS_DISABLE)
+/*!
+  \def TOYGINE_ASSERTIONS_ENABLED
+  \brief Defined when assert and assert_message check their expressions and report failures.
+
+  Requires \c TOYGINE_DEBUG and no \c TOYGINE_ASSERTIONS_DISABLE. Defining \c TOYGINE_ASSERTIONS_DISABLE compiles the
+  checks out of a Debug or RelWithDebInfo build and keeps the rest of \c TOYGINE_DEBUG.
+
+  \note CMake has no option for it: the benchmark presets, such as \c gba-benchmarks, pass it in the \c CXXFLAGS
+        environment variable, which adds to the toolchain flags, where \c -DCMAKE_CXX_FLAGS replaces them.
+  \warning Define \c TOYGINE_ASSERTIONS_DISABLE for the engine and every target that includes core.hpp, or for none: a
+           consumer that keeps the checks calls toy::assertion::assertion(), which an engine built without them lacks,
+           and the link fails.
+*/
+#define TOYGINE_ASSERTIONS_ENABLED
+#endif
 
 /*!
   \namespace toy::assertion
@@ -197,5 +220,99 @@ inline void assertCompileTimeError() noexcept {
 }
 
 } // namespace toy::assertion
+
+#ifdef TOYGINE_ASSERTIONS_ENABLED
+
+/*!
+  \def __FUNC_SIGNATURE__
+  \brief Name of the enclosing function, as the active compiler spells it.
+
+  Expands to \c __FUNCSIG__ on MSVC, to \c __PRETTY_FUNCTION__ on GCC and Clang, and to \c __func__ elsewhere, so a
+  failure report carries the full signature where the compiler offers one.
+
+  \note Exists only when \c TOYGINE_ASSERTIONS_ENABLED is defined. Only assert and assert_message expand it, never a
+        call site.
+*/
+#if defined(_MSC_VER)
+#define __FUNC_SIGNATURE__ __FUNCSIG__
+#elif defined(__GNUC__) || defined(__clang__)
+#define __FUNC_SIGNATURE__ __PRETTY_FUNCTION__
+#else
+#define __FUNC_SIGNATURE__ __func__
+#endif
+
+/*!
+  \def assert_message
+  \brief Checks \a expression in a debug build and reports a failure with \a message and its source location.
+
+  Passes the expression as written, \a message, the file, the enclosing function, and the line to
+  toy::assertion::assertion(), which reports the failure through the registered
+  \ref toy::assertion::AssertionCallback. A failure during constant evaluation calls
+  toy::assertion::assertCompileTimeError() instead, which makes the enclosing constant expression non-constant and fails
+  the build.
+
+  \param expression Condition that must hold. Evaluated once, and only where checks are compiled in.
+  \param message    Reason the condition must hold, in human-readable form, or \c nullptr for none. Read during the call
+                    only.
+
+  \pre toy::assertion::initialize() has been called; without it a failure reports nothing.
+
+  \note Carries out the \ref toy::assertion::Action the handler answers at the call site;
+        \ref toy::assertion::Action::Break stops through \c TOYGINE_DEBUG_BREAK(), defined in each platform_config.hpp.
+  \note \ref toy::assertion::Action::IgnoreAlways silences the call site, per template instantiation, through a
+        \c static flag where \ref toy::platform::assertIgnoreAlways is \c true; elsewhere it acts as
+        \ref toy::assertion::Action::Ignore. Either way \a expression is still evaluated.
+  \note Compiled in only when \c TOYGINE_ASSERTIONS_ENABLED is defined. Every other build places both arguments in
+        unevaluated \c sizeof operands. They must still compile, but neither is evaluated: a side effect written inside
+        them is lost, and a failed check during constant evaluation continues into the code that follows it.
+  \note A comma outside parentheses in \a expression splits the macro arguments and fails the build; wrap such an
+        expression in parentheses.
+
+  \sa assert
+*/
+#define assert_message(expression, message)                                                                            \
+  do {                                                                                                                 \
+    if (!(expression)) {                                                                                               \
+      if consteval {                                                                                                   \
+        toy::assertion::assertCompileTimeError();                                                                      \
+      } else {                                                                                                         \
+        if constexpr (toy::platform::assertIgnoreAlways) {                                                             \
+          static bool toyAssertIgnoredAlways = false;                                                                  \
+          if (!toyAssertIgnoredAlways) {                                                                               \
+            const auto toyAssertAction = toy::assertion::assertion(#expression, message, __FILE__, __FUNC_SIGNATURE__, \
+                                                                   __LINE__);                                          \
+            if (toyAssertAction == toy::assertion::Action::Break) {                                                    \
+              TOYGINE_DEBUG_BREAK();                                                                                   \
+            } else if (toyAssertAction == toy::assertion::Action::IgnoreAlways) {                                      \
+              toyAssertIgnoredAlways = true;                                                                           \
+            }                                                                                                          \
+          }                                                                                                            \
+        } else if (toy::assertion::assertion(#expression, message, __FILE__, __FUNC_SIGNATURE__, __LINE__)             \
+                   == toy::assertion::Action::Break) {                                                                 \
+          TOYGINE_DEBUG_BREAK();                                                                                       \
+        }                                                                                                              \
+      }                                                                                                                \
+    }                                                                                                                  \
+  } while (0)
+
+#else // TOYGINE_ASSERTIONS_ENABLED
+
+#define assert_message(expression, message) ((void)sizeof(!(expression)), (void)sizeof(message))
+
+#endif // TOYGINE_ASSERTIONS_ENABLED
+
+/*!
+  \def assert
+  \brief Checks \a expression in a debug build and reports a failure with its source location.
+
+  Expands to assert_message with \c nullptr as the message and behaves exactly as assert_message does.
+
+  \param expression Condition that must hold. Evaluated once, and only where checks are compiled in.
+
+  \note Replaces the \c assert macro of \c \<cassert\>, which this header undefines first.
+
+  \sa assert_message
+*/
+#define assert(expression) assert_message(expression, nullptr)
 
 #endif // INCLUDE_CORE_ASSERTION_HPP_

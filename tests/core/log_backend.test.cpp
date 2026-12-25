@@ -191,7 +191,7 @@ TEST_CASE("log/backend/escaped_braces_stream_to_sink") {
   toy::log::Backend::setSink(nullptr);
 }
 
-// A message longer than LOG_MESSAGE_CAPACITY reaches the sink whole.
+// A message hundreds of characters long reaches the sink whole.
 TEST_CASE("log/backend/long_message_streams_whole") {
   toy::chrono::initialize();
 

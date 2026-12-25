@@ -21,10 +21,10 @@
   \file   platform_config_3ds.hpp
   \brief  Values of the platform constants for the Nintendo 3DS target.
 
-  Supplies what \ref toy::platform reads on this target; the dispatcher platforms/platform_config.hpp selects this
+  Supplies what \ref toy::platform reads on this target; the dispatcher core/platforms/platform_config.hpp selects this
   file by the target toolchain's macro.
 
-  \note Included by platforms/platform_config.hpp only; do not include this file directly.
+  \note Included by core/platforms/platform_config.hpp only; do not include this file directly.
 */
 
 #ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_3DS_HPP_

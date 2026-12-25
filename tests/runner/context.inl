@@ -31,22 +31,7 @@ namespace toy::test {
 
 inline Context::Context(failure_reporter_type reporter, void * reporterData) noexcept
   : _reporter{reporter}
-  , _reporterData{reporterData}
-  , _caseName{nullptr}
-  , _subcaseName{nullptr}
-  , _passedCount{0}
-  , _failedCount{0}
-  , _infoDepth{0}
-  , _caseFailed{false}
-  , _targetSubcase{0}
-  , _seenSubcases{0}
-  , _subcaseCount{0}
-  , _insideSubcase{false}
-  , _nestedSubcase{false}
-  , _nestedOuterName{nullptr}
-  , _nestedInnerName{nullptr}
-  , _infoStack{}
-  , _subcaseNames{} {}
+  , _reporterData{reporterData} {}
 
 inline void Context::beginCase(const char * name) noexcept {
   _caseName        = name;

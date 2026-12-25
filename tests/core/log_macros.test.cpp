@@ -94,7 +94,7 @@ TEST_CASE("log/macros/emits_formatted_record") {
   CHECK(sink.text() == toy::StringView{"value=7"});
   REQUIRE(sink.meta() != nullptr);
   CHECK(sink.meta()->level == toy::log::Level::Info);
-  CHECK(toy::StringView{sink.meta()->file} == toy::StringView{TOY_LOG_FILE});
+  CHECK(toy::StringView{sink.meta()->file} == toy::StringView{TOYGINE_LOG_FILE});
 #endif
 }
 
