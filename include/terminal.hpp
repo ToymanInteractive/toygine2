@@ -46,13 +46,15 @@
          the 1bpp font rows into the tiles the Sega Mega Drive, the Nintendo Game Boy Advance, and the Nintendo DS store
          in VRAM.
 
-  Every function is \c constexpr and allocates nothing. PixelOrder selects the nibble layout: the Sega Mega Drive keeps
-  the left pixel of a pair in the high nibble, the Nintendo Game Boy Advance and Nintendo DS in the low nibble.
+  Every function allocates nothing, and the packing functions are runtime ones defined in font_tiles.cpp.
+  \ref toy::terminal::detail::PixelOrder selects the nibble layout: the Sega Mega Drive keeps the left pixel of a pair
+  in the high nibble, the Nintendo Game Boy Advance and Nintendo DS in the low nibble.
 */
 
 //--------------------------------------------------------------------------------------------------------------------
 
 #include "terminal/application.hpp"
+#include "terminal/color.hpp"
 #include "terminal/text_style.hpp"
 #include "terminal/tty.hpp"
 

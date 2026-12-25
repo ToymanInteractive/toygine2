@@ -223,10 +223,12 @@ set(HDR_VIDEO_LIST
 set(INL_VIDEO_LIST )
 
 set(SRC_TERMINAL_LIST
-    src/terminal/application.cpp)
+    src/terminal/application.cpp
+    src/terminal/font_tiles.cpp)
 set(HDR_TERMINAL_LIST
     include/terminal.hpp
     include/terminal/application.hpp
+    include/terminal/color.hpp
     include/terminal/detail/font_tiles.hpp
     include/terminal/detail/terminal.hpp
     include/terminal/detail/terminal_backend.hpp
