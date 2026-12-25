@@ -24,8 +24,6 @@
   Defines \ref toy::terminal::detail::PixelOrder, the enum that selects which nibble of a 4bpp pair carries the left
   pixel. Used by the packing functions of font_tiles.hpp and by the platform screen backends that name the order their
   hardware reads.
-
-  \note Internal header of the terminal module: font_tiles.hpp includes it, consumers do not.
 */
 
 #ifndef INCLUDE_TERMINAL_DETAIL_PIXEL_ORDER_HPP_

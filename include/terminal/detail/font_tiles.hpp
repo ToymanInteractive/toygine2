@@ -24,14 +24,11 @@
   Declares the packing functions that turn the 1bpp font rows into the 4bpp tiles the Sega Mega Drive, the Nintendo
   Game Boy Advance, and the Nintendo DS store in VRAM. The Mega Drive orders the pixels of a pair differently from the
   two Nintendo targets, so \ref toy::terminal::detail::PixelOrder is a parameter of the packing.
-
-  \note Internal header of the terminal module: the platform backends include it, consumers do not.
 */
 
 #ifndef INCLUDE_TERMINAL_DETAIL_FONT_TILES_HPP_
 #define INCLUDE_TERMINAL_DETAIL_FONT_TILES_HPP_
 
-#include "core.hpp"
 #include "pixel_order.hpp"
 
 namespace toy::terminal::detail {

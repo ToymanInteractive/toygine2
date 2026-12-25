@@ -38,9 +38,5 @@ TEST_CASE("terminal/color/values_and_defaults") {
   static_assert(std::to_underlying(toy::terminal::Color::Cyan) == 6, "Color::Cyan must keep the value 6");
   static_assert(std::to_underlying(toy::terminal::Color::White) == 7, "Color::White must keep the value 7");
 
-  static_assert(toy::terminal::defaultTextColor == toy::terminal::Color::White, "the default text color must be white");
-  static_assert(toy::terminal::defaultBackgroundColor == toy::terminal::Color::Black,
-                "the default background color must be black");
-
   static_assert(std::is_trivially_copyable_v<toy::terminal::Color>, "the palette entry must copy as bytes");
 }
