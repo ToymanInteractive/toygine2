@@ -23,7 +23,8 @@
 */
 
 // Pins this translation unit's ceiling below LOG_INFO, so the verbose half of the macro set exercises the compiled-out
-// expansion. Must precede the first inclusion of core.hpp.
+// expansion. Must precede the first inclusion of core.hpp and replace any command-line definition.
+#undef LOG_MAX_LEVEL
 #define LOG_MAX_LEVEL 20
 
 #include "core.hpp"

@@ -22,8 +22,7 @@
   \brief  Standard-library names the engine re-exports into \ref toy.
 
   Defines the aliases every engine header spells unqualified: the fixed-width integers, byte, size_t, span, array,
-  strong_ordering, and the bit and min-max helpers. Used so signatures carry one engine-wide spelling and a header
-  compiles on its own, without the umbrella.
+  strong_ordering, and the bit and min-max helpers. Used so signatures carry one engine-wide spelling.
 
   \note Included by core.hpp only; do not include this file directly.
 */

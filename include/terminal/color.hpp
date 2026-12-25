@@ -21,8 +21,8 @@
   \file   color.hpp
   \brief  Basic palette of the terminal module.
 
-  Defines \ref toy::terminal::Color, the eight colors every screen backend registers in its palette. Used wherever a
-  terminal call selects the color of text or of the screen backdrop.
+  Defines \ref toy::terminal::Color, the eight palette identifiers of the terminal module. Used wherever a terminal
+  call selects the color of text or of the screen backdrop.
 
   \note Included by terminal.hpp only; do not include this file directly.
 */
@@ -34,10 +34,11 @@ namespace toy::terminal {
 
 /*!
   \enum  Color
-  \brief One of the eight colors the screen backends register in their palettes.
+  \brief One of the eight palette identifiers of the terminal module.
 
-  Names the classic text-console palette: the primaries, their complements, and the two extremes. A color selects a
-  palette entry, never an arbitrary RGB value; the exact rendering is the backend's.
+  Names the classic text-console palette: the primaries, their complements, and the two extremes. A color identifies a
+  palette entry, never an arbitrary RGB value; the exact rendering is the backend's. A backend populates only the
+  entries its text styles use.
 
   \note The values are contract wherever a color is stored or transmitted: never renumbered, never reused.
 */

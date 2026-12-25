@@ -47,8 +47,7 @@
          in VRAM.
 
   Every function allocates nothing, and the packing functions are runtime ones defined in font_tiles.cpp.
-  \ref toy::terminal::detail::PixelOrder selects the nibble layout: the Sega Mega Drive keeps the left pixel of a pair
-  in the high nibble, the Nintendo Game Boy Advance and Nintendo DS in the low nibble.
+  \ref toy::terminal::detail::PixelOrder selects the nibble layout; its enumerators name each target's layout.
 */
 
 //--------------------------------------------------------------------------------------------------------------------

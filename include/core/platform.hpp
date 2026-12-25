@@ -43,7 +43,7 @@ namespace toy::platform {
   because clang inlines copies well past the size where they still pay off.
 
   \note Each target sets the value in its platform_config header under include/core/platforms, selected by the
-        dispatcher in platforms/platform_config.hpp, with a comment on where the number comes from.
+        dispatcher in core/platforms/platform_config.hpp, with a comment on where the number comes from.
   \note Values not measured on the target are estimates, and the comment beside each one says so.
 */
 inline constexpr size_t inlineCopyMaxBytes = detail::inlineCopyMaxBytes;
@@ -55,7 +55,7 @@ inline constexpr size_t inlineCopyMaxBytes = detail::inlineCopyMaxBytes;
   site, so \ref toy::assertion::Action::IgnoreAlways acts as \ref toy::assertion::Action::Ignore there.
 
   \note Each target sets the value in its platform_config header under include/core/platforms, selected by the
-        dispatcher in platforms/platform_config.hpp.
+        dispatcher in core/platforms/platform_config.hpp.
 */
 inline constexpr bool assertIgnoreAlways = detail::assertIgnoreAlways;
 

@@ -34,7 +34,6 @@
 #include "platform.hpp"
 
 #if defined(assert)
-// Undefine any existing assert macro to avoid conflicts
 #undef assert
 #endif
 
