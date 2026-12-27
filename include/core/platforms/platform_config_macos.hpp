@@ -53,13 +53,6 @@ inline constexpr bool terminalSupportsUtf8 = true;
 
 } // namespace toy::platform::detail
 
-#ifdef TOYGINE_DEBUG
-
-// The trap stops under lldb and resumes on continue; without a debugger, SIGTRAP ends the process.
-#define TOYGINE_DEBUG_BREAK() __builtin_debugtrap()
-
-#endif // TOYGINE_DEBUG
-
 /*!
   \brief Defines main() that builds a terminal application and runs it with the command-line arguments.
 

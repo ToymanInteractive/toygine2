@@ -69,9 +69,11 @@ void write(StringView text) noexcept {
 }
 
 #ifdef TOYGINE_DEBUG
+
 void debugBreak() noexcept {
-  TOYGINE_DEBUG_BREAK();
+  __builtin_debugtrap();
 }
+
 #endif // TOYGINE_DEBUG
 
 std::optional<StackFrame> topStackFrame(size_t skip) noexcept {
