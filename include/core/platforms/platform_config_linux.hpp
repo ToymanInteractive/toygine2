@@ -58,9 +58,6 @@ inline constexpr bool terminalSupportsUtf8 = true;
 /*!
   \brief Stops execution at the call site: at a breakpoint under an attached debugger, otherwise at the trap.
 
-  Every platform config defines the macro where \c TOYGINE_DEBUG is defined, so Debug and RelWithDebInfo builds expand
-  it; anywhere else the expansion fails the build.
-
   On this target the raised signal stops under gdb and resumes on continue; without gdb, SIGTRAP ends the process.
 
   \warning The trap stops the run without unwinding: no destructor runs.

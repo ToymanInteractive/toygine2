@@ -51,9 +51,6 @@ inline constexpr bool terminalSupportsUtf8 = false;
 /*!
   \brief Stops execution at the call site: at a breakpoint under an attached debugger, otherwise at the trap.
 
-  Every platform config defines the macro where \c TOYGINE_DEBUG is defined, so Debug and RelWithDebInfo builds expand
-  it; anywhere else the expansion fails the build.
-
   On this target GCC emits the PowerPC trap instruction, and the exception stops execution at the call site.
 
   \warning The trap stops the run without unwinding: no destructor runs.

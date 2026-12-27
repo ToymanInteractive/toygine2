@@ -97,7 +97,7 @@ std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept {
 
 std::optional<StringView> functionName(const StackFrame & frame) noexcept {
   const auto   address  = static_cast<const char *>(frame.returnAddress);
-  // One byte back: a return address can be the first byte past the calling function. Null stays null.
+  // One byte back: a return address can point just past the calling function.
   const char * callSite = address == nullptr ? nullptr : address - 1;
 
   Dl_info info{};
