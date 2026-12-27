@@ -193,6 +193,7 @@ set(INL_CORE_LIST
     include/core/chrono_calendar_time.inl
     include/core/chrono_stopwatch.inl
     include/core/chrono_time_stamp.inl
+    include/core/debug.inl
     include/core/log_backend.inl
     include/core/detail/fixed_string_storage.inl
     include/core/detail/format_arg.inl

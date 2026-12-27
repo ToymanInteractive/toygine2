@@ -22,8 +22,8 @@
   \brief  Debugger integration and stack-frame inspection.
 
   Defines the free functions that detect an attached debugger, write a line to the debug channel, walk the call stack
-  one \ref toy::debug::StackFrame at a time, and name the function of a frame. The breakpoint is \c
-  TOYGINE_DEBUG_BREAK(), the macro each platform config defines.
+  one \ref toy::debug::StackFrame at a time, name the function of a frame, and demangle that name. The breakpoint is
+  \c TOYGINE_DEBUG_BREAK(), the macro each platform config defines.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -33,14 +33,8 @@
 
 #include <optional>
 
-#include "aliases.hpp"
 #include "debug_stack_frame.hpp"
-
-namespace toy {
-
-class StringView;
-
-} // namespace toy
+#include "string.hpp"
 
 namespace toy::debug {
 
@@ -112,25 +106,71 @@ void write(StringView text) noexcept;
 [[nodiscard]] std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept;
 
 /*!
-  \brief Returns the name of the function the frame's call site lies in.
+  \brief Returns the name of the nearest symbol at or below the frame's call site.
 
-  Reads only the return address of \a frame, so a frame can be named after the walk that returned it has ended.
+  Reads only the return address of \a frame, so a frame can be named after the walk that returned it has ended. Where
+  the image keeps its symbols, the nearest symbol is the enclosing function.
 
   \param frame Frame whose function name to return.
 
   \return A view of the symbol name as the linker spelled it, or \c std::nullopt when the address resolves to no symbol:
           outside every loaded image or \c nullptr. The stub always returns \c std::nullopt.
 
-  \note A C++ name comes mangled; the API does not demangle.
-  \note Holds no state and takes no lock; the dynamic linker does the lookup, so the call is not for the frame loop.
-  \note Allocates nothing.
+  \note A C++ name comes mangled; toy::debug::demangle() brings it to source form.
+  \note Allocates nothing and keeps no state of its own.
+  \note The lookup runs inside the dynamic linker and may stall while another thread loads or unloads an image.
+  \note Keep it out of the engine's frame loop and the mixer callback.
 
+  \warning Where the image keeps no symbol for the enclosing function, as in a build stripped of non-global symbols, the
+           name belongs to the function that precedes it in link order.
   \warning The view reads the symbol table of the image and dangles once that image is unloaded.
 
   \sa toy::debug::topStackFrame()
   \sa toy::debug::nextStackFrame()
 */
 [[nodiscard]] std::optional<StringView> functionName(const StackFrame & frame) noexcept;
+
+/*!
+  \brief Brings a mangled symbol name back to its source form.
+
+  toy::debug::functionName() returns names as the linker spelled them; this function turns a C++ name into what the
+  source wrote, such as \c DebugApp::runInternal(). Where the backend demangles nothing, or the demangled name does not
+  fit, the result carries \a name itself, cut to capacity() when that is longer too.
+
+  \tparam Capacity Storage size of the returned \ref toy::FixedString; its capacity() is the output budget.
+
+  \param name Symbol name to convert.
+
+  \return The demangled name, otherwise \a name, with size() set to the bytes kept.
+
+  \note Allocates: the C++ runtime demangles into a heap buffer, and the call frees it before it returns. The stub
+        allocates nothing.
+  \note Keep it out of signal handlers: it allocates.
+
+  \warning A cut may split a UTF-8 sequence.
+
+  \sa toy::debug::functionName()
+*/
+template <size_t Capacity>
+[[nodiscard]] FixedString<Capacity> demangle(StringView name) noexcept
+  requires(Capacity >= 1);
+
+namespace detail {
+
+/*!
+  \brief Demangles \a name into \a output where the backend can.
+
+  Each debug backend defines it in its own translation unit.
+
+  \param name   Symbol name to demangle.
+  \param output Storage for the demangled name.
+
+  \return The number of bytes written to \a output, or \c std::nullopt when \a name stays as it is: the backend
+          demangles nothing, the name is no C++ name, or the result does not fit \a output.
+*/
+[[nodiscard]] std::optional<size_t> demangleTo(StringView name, span<char> output) noexcept;
+
+} // namespace detail
 
 } // namespace toy::debug
 

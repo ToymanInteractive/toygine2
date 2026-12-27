@@ -38,8 +38,8 @@ namespace toy::debug {
   \brief One position in the current call stack: its depth and the address it returns to.
 
   Returned by toy::debug::topStackFrame() and toy::debug::nextStackFrame(). toy::debug::functionName() resolves the
-  address to a symbol name where the backend can; a host symbolicator such as \c atos or \c addr2line takes it to file
-  and line.
+  address to a symbol name, which toy::debug::demangle() brings to source form where the backend can; a host
+  symbolicator such as \c atos or \c addr2line takes it to file and line.
 
   \section stack_frame_features Key Features
 

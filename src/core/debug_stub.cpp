@@ -44,4 +44,12 @@ std::optional<StringView> functionName(const StackFrame &) noexcept {
   return std::nullopt;
 }
 
+namespace detail {
+
+std::optional<size_t> demangleTo(StringView, span<char>) noexcept {
+  return std::nullopt;
+}
+
+} // namespace detail
+
 } // namespace toy::debug

@@ -19,7 +19,8 @@
 //
 /*!
   \file   debug_macos.cpp
-  \brief  Definitions for the \ref toy::debug functions over \c sysctl, \c stderr, \c backtrace(), and \c dladdr().
+  \brief  Definitions for the \ref toy::debug functions over \c sysctl, \c stderr, \c backtrace(), \c dladdr(), and
+          \c __cxa_demangle().
 */
 
 #include "core.hpp"
@@ -106,5 +107,30 @@ std::optional<StringView> functionName(const StackFrame & frame) noexcept {
 
   return StringView{info.dli_sname};
 }
+
+namespace detail {
+
+std::optional<size_t> demangleTo(StringView name, span<char> output) noexcept {
+  if (name.empty())
+    return std::nullopt;
+
+  size_t length    = 0;
+  int    status    = 0;
+  // A caller buffer shorter than the result makes the runtime abort, so it allocates and this call frees.
+  char * demangled = abi::__cxa_demangle(name.c_str(), nullptr, &length, &status);
+  if (demangled == nullptr)
+    return std::nullopt;
+
+  std::optional<size_t> written;
+  if (const StringView text{demangled}; text.size() <= output.size()) {
+    std::memcpy(output.data(), text.data(), text.size());
+    written = text.size();
+  }
+
+  std::free(demangled);
+  return written;
+}
+
+} // namespace detail
 
 } // namespace toy::debug
