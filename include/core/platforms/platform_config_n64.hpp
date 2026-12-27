@@ -52,7 +52,8 @@ inline constexpr bool terminalSupportsUtf8 = false;
 /*!
   \brief Stops execution at the call site: at a breakpoint under an attached debugger, otherwise at the trap.
 
-  On this target GCC emits a trap instruction, and the BIOS exception vector stops execution at the call site.
+  On this target GCC emits a trap instruction that transfers control to an exception handler instead of stopping at
+  the call site. The handler can read the saved fault address in EPC to find where the trap was raised.
 
   \warning The trap stops the run without unwinding: no destructor runs.
 */

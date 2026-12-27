@@ -20,7 +20,7 @@
     ],
     "configurations": [
         {
-            "name": "Debug sample: debug-app",
+            "name": "Debug sample: debug-app (macOS / Linux)",
             "type": "cppdbg",
             "request": "launch",
             "program": "${input:debugAppPath}",
@@ -31,14 +31,19 @@
             },
             "linux": {
                 "MIMode": "gdb"
-            },
-            "windows": {
-                "type": "cppvsdbg",
-                "console": "integratedTerminal"
             }
         },
         {
-            "name": "Debug sample: terminal-app",
+            "name": "Debug sample: debug-app (Windows)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${input:debugAppPath}",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Debug sample: terminal-app (macOS / Linux)",
             "type": "cppdbg",
             "request": "launch",
             "program": "${input:terminalAppPath}",
@@ -49,11 +54,16 @@
             },
             "linux": {
                 "MIMode": "gdb"
-            },
-            "windows": {
-                "type": "cppvsdbg",
-                "console": "integratedTerminal"
             }
+        },
+        {
+            "name": "Debug sample: terminal-app (Windows)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${input:terminalAppPath}",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "console": "integratedTerminal"
         }
     ]
 }

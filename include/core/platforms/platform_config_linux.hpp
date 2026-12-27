@@ -59,6 +59,8 @@ inline constexpr bool terminalSupportsUtf8 = true;
   \brief Stops execution at the call site: at a breakpoint under an attached debugger, otherwise at the trap.
 
   On this target the raised signal stops under gdb and resumes on continue; without gdb, SIGTRAP ends the process.
+  GDB may stop inside the library code that raises the signal, so select the caller's stack frame to reach the call
+  site.
 
   \warning The trap stops the run without unwinding: no destructor runs.
 */
