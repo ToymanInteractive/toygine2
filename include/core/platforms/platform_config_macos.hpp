@@ -30,7 +30,11 @@
 #ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_MACOS_HPP_
 #define INCLUDE_PLATFORMS_PLATFORM_CONFIG_MACOS_HPP_
 
+#include <cstdio>
+
 #include <errno.h>
+#include <execinfo.h>
+#include <sys/sysctl.h>
 #include <unistd.h>
 
 namespace toy::platform::detail {
