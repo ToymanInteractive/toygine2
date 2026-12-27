@@ -38,9 +38,10 @@ FixedString<Capacity> demangle(StringView name) noexcept
     if (const auto size = detail::demangleTo(name, span<char>{out, capacity}))
       return *size;
 
-    const size_t copied = std::min(name.size(), capacity);
+    const auto copied = min(name.size(), capacity);
     if (copied > 0)
-      std::memcpy(out, name.data(), copied);
+      memcpy(out, name.data(), copied);
+
     return copied;
   });
 
