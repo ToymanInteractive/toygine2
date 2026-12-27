@@ -1,0 +1,59 @@
+{
+    "version": "0.2.0",
+    "inputs": [
+        {
+            "id": "debugAppPath",
+            "type": "command",
+            "command": "cmake.launchTargetPath",
+            "args": {
+                "targetName": "debug-app"
+            }
+        },
+        {
+            "id": "terminalAppPath",
+            "type": "command",
+            "command": "cmake.launchTargetPath",
+            "args": {
+                "targetName": "terminal-app"
+            }
+        }
+    ],
+    "configurations": [
+        {
+            "name": "Debug sample: debug-app",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${input:debugAppPath}",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "osx": {
+                "MIMode": "lldb"
+            },
+            "linux": {
+                "MIMode": "gdb"
+            },
+            "windows": {
+                "type": "cppvsdbg",
+                "console": "integratedTerminal"
+            }
+        },
+        {
+            "name": "Debug sample: terminal-app",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${input:terminalAppPath}",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "osx": {
+                "MIMode": "lldb"
+            },
+            "linux": {
+                "MIMode": "gdb"
+            },
+            "windows": {
+                "type": "cppvsdbg",
+                "console": "integratedTerminal"
+            }
+        }
+    ]
+}

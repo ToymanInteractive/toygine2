@@ -32,6 +32,7 @@
 
 #include <cstdio>
 
+#include <dlfcn.h>
 #include <errno.h>
 #include <execinfo.h>
 #include <sys/sysctl.h>
@@ -52,6 +53,22 @@ inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 inline constexpr bool terminalSupportsUtf8 = true;
 
 } // namespace toy::platform::detail
+
+#ifdef TOYGINE_DEBUG
+
+/*!
+  \brief Stops execution at the call site: at a breakpoint under an attached debugger, otherwise at the trap.
+
+  Every platform config defines the macro where \c TOYGINE_DEBUG is defined, so Debug and RelWithDebInfo builds expand
+  it; anywhere else the expansion fails the build.
+
+  On this target the trap stops under lldb and resumes on continue; without a debugger, SIGTRAP ends the process.
+
+  \warning The trap stops the run without unwinding: no destructor runs.
+*/
+#define TOYGINE_DEBUG_BREAK() __builtin_debugtrap()
+
+#endif // TOYGINE_DEBUG
 
 /*!
   \brief Defines main() that builds a terminal application and runs it with the command-line arguments.

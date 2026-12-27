@@ -37,8 +37,9 @@ namespace toy::debug {
   \struct StackFrame
   \brief One position in the current call stack: its depth and the address it returns to.
 
-  Returned by toy::debug::topStackFrame() and toy::debug::nextStackFrame(). The address is a plain code address for a
-  host symbolicator such as \c atos or \c addr2line; the API does not resolve symbols.
+  Returned by toy::debug::topStackFrame() and toy::debug::nextStackFrame(). toy::debug::functionName() resolves the
+  address to a symbol name where the backend can; a host symbolicator such as \c atos or \c addr2line takes it to file
+  and line.
 
   \section stack_frame_features Key Features
 
@@ -70,6 +71,7 @@ namespace toy::debug {
 
   \sa toy::debug::topStackFrame()
   \sa toy::debug::nextStackFrame()
+  \sa toy::debug::functionName()
 */
 struct StackFrame {
   size_t index;               ///< Depth from the caller of topStackFrame(); \c 0 names the immediate caller.

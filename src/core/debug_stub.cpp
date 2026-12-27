@@ -32,17 +32,15 @@ bool isDebuggerPresent() noexcept {
 
 void write(StringView) noexcept {}
 
-#ifdef TOYGINE_DEBUG
-void debugBreak() noexcept {
-  TOYGINE_DEBUG_BREAK();
-}
-#endif // TOYGINE_DEBUG
-
 std::optional<StackFrame> topStackFrame(size_t) noexcept {
   return std::nullopt;
 }
 
 std::optional<StackFrame> nextStackFrame(const StackFrame &) noexcept {
+  return std::nullopt;
+}
+
+std::optional<StringView> functionName(const StackFrame &) noexcept {
   return std::nullopt;
 }
 

@@ -21,9 +21,10 @@
   \file   debug_app.cpp
   \brief  Debug API sample: debugger detection, debug channel output, stack walk, and breakpoint.
 
-  Reports whether a debugger is attached, writes a line with toy::debug::write(), and walks the call stack with
-  toy::debug::topStackFrame() and toy::debug::nextStackFrame(). With \c TOYGINE_DEBUG defined and a debugger attached,
-  it also calls toy::debug::debugBreak(). IMPLEMENT_TERMINAL_APP supplies the entry point on every target.
+  Reports whether a debugger is attached, writes a line with toy::debug::write(), walks the call stack with
+  toy::debug::topStackFrame() and toy::debug::nextStackFrame(), and names each frame through toy::debug::functionName().
+  With \c TOYGINE_DEBUG defined and a debugger attached, it also expands \c TOYGINE_DEBUG_BREAK().
+  IMPLEMENT_TERMINAL_APP supplies the entry point on every target.
 */
 
 #include "toygine.hpp"
@@ -51,7 +52,9 @@ bool DebugApp::runInternal() noexcept {
   if (const auto top = toy::debug::topStackFrame()) {
     auto frame = *top;
     for (;;) {
-      writeOutputLine(toy::format<64>("  #{} return address {}", frame.index, frame.returnAddress));
+      const auto name = toy::debug::functionName(frame);
+      writeOutputLine(name ? toy::format<256>("  #{} {}", frame.index, *name)
+                           : toy::format<256>("  #{} return address {}", frame.index, frame.returnAddress));
 
       const auto next = toy::debug::nextStackFrame(frame);
       if (!next)
@@ -64,14 +67,14 @@ bool DebugApp::runInternal() noexcept {
 
 #ifdef TOYGINE_DEBUG
   if (debuggerPresent) {
-    writeOutputLine(toy::StringView{"Calling toy::debug::debugBreak(); continue in the debugger to resume"});
-    toy::debug::debugBreak();
-    writeOutputLine(toy::StringView{"Resumed after toy::debug::debugBreak()"});
+    writeOutputLine(toy::StringView{"Calling TOYGINE_DEBUG_BREAK(); continue in the debugger to resume"});
+    TOYGINE_DEBUG_BREAK();
+    writeOutputLine(toy::StringView{"Resumed after TOYGINE_DEBUG_BREAK()"});
   } else {
-    writeOutputLine(toy::StringView{"Skipped toy::debug::debugBreak(): run under a debugger to hit it"});
+    writeOutputLine(toy::StringView{"Skipped TOYGINE_DEBUG_BREAK(): run under a debugger to hit it"});
   }
 #else
-  writeOutputLine(toy::StringView{"Shipping build: toy::debug::debugBreak() is not available"});
+  writeOutputLine(toy::StringView{"Shipping build: TOYGINE_DEBUG_BREAK() is not available"});
 #endif
 
   return true;
