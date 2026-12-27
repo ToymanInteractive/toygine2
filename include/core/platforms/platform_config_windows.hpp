@@ -50,7 +50,14 @@ inline constexpr bool terminalSupportsUtf8 = true;
 
 #ifdef TOYGINE_DEBUG
 
-// The breakpoint stops under the debugger and resumes on continue; without one, the exception ends the process.
+/*!
+  \brief Stops execution at the call site: at a breakpoint under an attached debugger, otherwise at the trap.
+
+  On this target the breakpoint stops under the debugger and resumes on continue; without one, the exception ends the
+  process.
+
+  \warning The trap stops the run without unwinding: no destructor runs.
+*/
 #define TOYGINE_DEBUG_BREAK() __debugbreak()
 
 #endif // TOYGINE_DEBUG

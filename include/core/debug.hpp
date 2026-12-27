@@ -21,8 +21,9 @@
   \file   debug.hpp
   \brief  Debugger integration and stack-frame inspection.
 
-  Defines the free functions that detect an attached debugger, write a line to the debug channel, stop at a breakpoint,
-  and walk the call stack one \ref toy::debug::StackFrame at a time.
+  Defines the free functions that detect an attached debugger, write a line to the debug channel, walk the call stack
+  one \ref toy::debug::StackFrame at a time, and name the function of a frame. The breakpoint is \c
+  TOYGINE_DEBUG_BREAK(), the macro each platform config defines.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -52,8 +53,8 @@ namespace toy::debug {
   \return \c true when the platform reports an attached debugger; \c false otherwise, including when the query fails.
 
   \note Allocates nothing.
-
-  \sa toy::debug::debugBreak()
+  \note \c TOYGINE_DEBUG_BREAK(), the breakpoint macro of the platform layer, exists in Debug and RelWithDebInfo builds;
+        guard its expansion with this result to stop only under a debugger.
 */
 [[nodiscard]] bool isDebuggerPresent() noexcept;
 
@@ -72,17 +73,6 @@ namespace toy::debug {
   \sa toy::debug::isDebuggerPresent()
 */
 void write(StringView text) noexcept;
-
-#ifdef TOYGINE_DEBUG
-/*!
-  \brief Stops execution under a debugger; without one ends the process.
-
-  Declared and defined only in Debug and RelWithDebInfo builds, where \c TOYGINE_DEBUG is defined.
-
-  \warning With no debugger attached the trap instruction terminates the process abnormally.
-*/
-void debugBreak() noexcept;
-#endif // TOYGINE_DEBUG
 
 /*!
   \brief Returns the frame at a depth below the caller.
@@ -120,6 +110,27 @@ void debugBreak() noexcept;
   \sa toy::debug::topStackFrame()
 */
 [[nodiscard]] std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept;
+
+/*!
+  \brief Returns the name of the function the frame's call site lies in.
+
+  Reads only the return address of \a frame, so a frame can be named after the walk that returned it has ended.
+
+  \param frame Frame whose function name to return.
+
+  \return A view of the symbol name as the linker spelled it, or \c std::nullopt when the address resolves to no symbol:
+          outside every loaded image or \c nullptr. The stub always returns \c std::nullopt.
+
+  \note A C++ name comes mangled; the API does not demangle.
+  \note Holds no state and takes no lock; the dynamic linker does the lookup, so the call is not for the frame loop.
+  \note Allocates nothing.
+
+  \warning The view reads the symbol table of the image and dangles once that image is unloaded.
+
+  \sa toy::debug::topStackFrame()
+  \sa toy::debug::nextStackFrame()
+*/
+[[nodiscard]] std::optional<StringView> functionName(const StackFrame & frame) noexcept;
 
 } // namespace toy::debug
 

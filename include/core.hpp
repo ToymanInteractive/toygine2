@@ -81,10 +81,11 @@
 /*!
   \namespace toy::debug
 
-  \brief Debugger integration: debugger detection, a line to the debug channel, a breakpoint, and stack frames.
+  \brief Debugger integration: debugger detection, a line to the debug channel, and stack frames with function names.
 
   A debug backend implements every function over the target's system facilities; a target without one builds the stub,
-  which reports no debugger, writes nothing, and returns no frames. All functions are \c noexcept and allocate nothing.
+  which reports no debugger, writes nothing, returns no frames, and names no frame. All functions are \c noexcept and
+  allocate nothing. The breakpoint is \c TOYGINE_DEBUG_BREAK(), the macro each platform config defines.
 */
 
 /*!

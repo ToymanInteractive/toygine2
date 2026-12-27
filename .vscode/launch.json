@@ -1,0 +1,69 @@
+{
+    "version": "0.2.0",
+    "inputs": [
+        {
+            "id": "debugAppPath",
+            "type": "command",
+            "command": "cmake.launchTargetPath",
+            "args": {
+                "targetName": "debug-app"
+            }
+        },
+        {
+            "id": "terminalAppPath",
+            "type": "command",
+            "command": "cmake.launchTargetPath",
+            "args": {
+                "targetName": "terminal-app"
+            }
+        }
+    ],
+    "configurations": [
+        {
+            "name": "Debug sample: debug-app (macOS / Linux)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${input:debugAppPath}",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "osx": {
+                "MIMode": "lldb"
+            },
+            "linux": {
+                "MIMode": "gdb"
+            }
+        },
+        {
+            "name": "Debug sample: debug-app (Windows)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${input:debugAppPath}",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Debug sample: terminal-app (macOS / Linux)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${input:terminalAppPath}",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "osx": {
+                "MIMode": "lldb"
+            },
+            "linux": {
+                "MIMode": "gdb"
+            }
+        },
+        {
+            "name": "Debug sample: terminal-app (Windows)",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${input:terminalAppPath}",
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "console": "integratedTerminal"
+        }
+    ]
+}

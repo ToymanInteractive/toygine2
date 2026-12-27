@@ -58,7 +58,13 @@ inline constexpr unsigned int verticalInterruptMask = 5;
 
 #ifdef TOYGINE_DEBUG
 
-// GCC emits trap #7, and the CPU exception stops execution at the failing check.
+/*!
+  \brief Stops execution at the call site: at a breakpoint under an attached debugger, otherwise at the trap.
+
+  On this target GCC emits trap #7, and the CPU exception stops execution at the call site.
+
+  \warning The trap stops the run without unwinding: no destructor runs.
+*/
 #define TOYGINE_DEBUG_BREAK() __builtin_trap()
 
 #endif // TOYGINE_DEBUG

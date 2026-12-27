@@ -57,7 +57,13 @@ inline constexpr size_t terminalRows    = 20;
 
 #ifdef TOYGINE_DEBUG
 
-// GCC emits an undefined instruction, and the BIOS exception vector stops execution at the failing check.
+/*!
+  \brief Stops execution at the call site: at a breakpoint under an attached debugger, otherwise at the trap.
+
+  On this target GCC emits an undefined instruction, and the BIOS exception vector stops execution at the call site.
+
+  \warning The trap stops the run without unwinding: no destructor runs.
+*/
 #define TOYGINE_DEBUG_BREAK() __builtin_trap()
 
 #endif // TOYGINE_DEBUG

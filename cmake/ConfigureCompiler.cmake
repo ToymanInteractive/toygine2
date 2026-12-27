@@ -24,7 +24,7 @@ cmake_minimum_required(VERSION 3.27.0 FATAL_ERROR)
 
 # MSVC Compiler Options https://learn.microsoft.com/en-nz/cpp/build/reference/compiler-options-listed-by-category
 # MSVC Linker Options   https://learn.microsoft.com/en-nz/cpp/build/reference/linker-options
-# last option:          /vmv
+# last option:          /Zc:preprocessor
 
 # DevKitPro based on GCC version: 16.2
 # GCC 16.2.0 documentation.                               https://gcc.gnu.org/onlinedocs/gcc-16.2.0/gcc/index.html
@@ -172,19 +172,19 @@ endif ()
 # Reaches every target created in the engine source tree, third-party ones included
 add_compile_options(
   "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>>:-g3;-fno-omit-frame-pointer>"
-  "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANG_AND_ID:C,MSVC>>:/fp:precise;/fp:except;/JMC;/RTC1>"
+  "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANG_AND_ID:C,MSVC>>:/Zi;/fp:precise;/fp:except;/JMC;/RTC1>"
   "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang,GNU>>:-g3;-fno-omit-frame-pointer>"
-  "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANG_AND_ID:CXX,MSVC>>:/fp:precise;/fp:except;/JMC;/GR;/RTC1>"
+  "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANG_AND_ID:CXX,MSVC>>:/Zi;/fp:precise;/fp:except;/JMC;/GR;/RTC1>"
   "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANG_AND_ID:OBJC,Clang,AppleClang,GNU>>:-g3;-fno-omit-frame-pointer>"
   "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANG_AND_ID:OBJCXX,Clang,AppleClang,GNU>>:-g3;-fno-omit-frame-pointer>"
   "$<$<AND:$<CONFIG:RelWithDebInfo>,$<COMPILE_LANG_AND_ID:C,Clang,AppleClang,GNU>>:-fno-omit-frame-pointer>"
-  "$<$<AND:$<CONFIG:RelWithDebInfo>,$<COMPILE_LANG_AND_ID:C,MSVC>>:>"
+  "$<$<AND:$<CONFIG:RelWithDebInfo>,$<COMPILE_LANG_AND_ID:C,MSVC>>:/Zi>"
   "$<$<AND:$<CONFIG:RelWithDebInfo>,$<COMPILE_LANG_AND_ID:CXX,Clang,AppleClang,GNU>>:-fno-omit-frame-pointer>"
-  "$<$<AND:$<CONFIG:RelWithDebInfo>,$<COMPILE_LANG_AND_ID:CXX,MSVC>>:/GR>"
+  "$<$<AND:$<CONFIG:RelWithDebInfo>,$<COMPILE_LANG_AND_ID:CXX,MSVC>>:/Zi;/GR>"
   "$<$<AND:$<CONFIG:RelWithDebInfo>,$<COMPILE_LANG_AND_ID:OBJC,Clang,AppleClang,GNU>>:-fno-omit-frame-pointer>"
   "$<$<AND:$<CONFIG:RelWithDebInfo>,$<COMPILE_LANG_AND_ID:OBJCXX,Clang,AppleClang,GNU>>:-fno-omit-frame-pointer>"
-  "$<$<AND:$<CONFIG:Release>,$<COMPILE_LANG_AND_ID:C,MSVC>>:/GR->"
-  "$<$<AND:$<CONFIG:Release>,$<COMPILE_LANG_AND_ID:CXX,MSVC>>:/GR->")
+  "$<$<AND:$<CONFIG:Release>,$<COMPILE_LANG_AND_ID:C,MSVC>>:/Zi;/GR->"
+  "$<$<AND:$<CONFIG:Release>,$<COMPILE_LANG_AND_ID:CXX,MSVC>>:/Zi;/GR->")
 
 #-----------------------------------------------------------------------------------------------------------------------
 # Compiler-specific flags
@@ -192,8 +192,8 @@ add_compile_options(
 
 # MSVC-specific flags; reach every target created in the engine source tree, third-party ones included
 add_compile_options(
-  "$<$<COMPILE_LANG_AND_ID:C,MSVC>:/utf-8;/GS;/guard:cf;/volatile:iso>"
-  "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/utf-8;/GS;/guard:cf;/volatile:iso>")
+  "$<$<COMPILE_LANG_AND_ID:C,MSVC>:/utf-8;/Zc:preprocessor;/GS;/guard:cf;/volatile:iso>"
+  "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/utf-8;/Zc:__cplusplus;/Zc:preprocessor;/GS;/guard:cf;/volatile:iso>")
 add_link_options(
   "$<$<LINK_LANG_AND_ID:C,MSVC>:/GUARD:CF>"
   "$<$<LINK_LANG_AND_ID:CXX,MSVC>:/GUARD:CF>"

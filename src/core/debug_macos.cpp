@@ -19,7 +19,7 @@
 //
 /*!
   \file   debug_macos.cpp
-  \brief  Definitions for the \ref toy::debug functions over \c sysctl, \c stderr, and \c backtrace().
+  \brief  Definitions for the \ref toy::debug functions over \c sysctl, \c stderr, \c backtrace(), and \c dladdr().
 */
 
 #include "core.hpp"
@@ -57,14 +57,6 @@ void write(StringView text) noexcept {
   funlockfile(stderr);
 }
 
-#ifdef TOYGINE_DEBUG
-
-void debugBreak() noexcept {
-  __builtin_debugtrap();
-}
-
-#endif // TOYGINE_DEBUG
-
 std::optional<StackFrame> topStackFrame(size_t skip) noexcept {
   if (skip >= stackFrameCapacity - hiddenStackFrames)
     return std::nullopt;
@@ -101,6 +93,18 @@ std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept {
     return std::nullopt;
 
   return StackFrame{.index = nextIndex, .returnAddress = buffer[rawIndex]};
+}
+
+std::optional<StringView> functionName(const StackFrame & frame) noexcept {
+  const auto   address  = static_cast<const char *>(frame.returnAddress);
+  // One byte back: a return address can point just past the calling function.
+  const char * callSite = address == nullptr ? nullptr : address - 1;
+
+  Dl_info info{};
+  if (dladdr(callSite, &info) == 0 || info.dli_sname == nullptr)
+    return std::nullopt;
+
+  return StringView{info.dli_sname};
 }
 
 } // namespace toy::debug
