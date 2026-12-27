@@ -193,7 +193,7 @@ add_compile_options(
 # MSVC-specific flags; reach every target created in the engine source tree, third-party ones included
 add_compile_options(
   "$<$<COMPILE_LANG_AND_ID:C,MSVC>:/utf-8;/GS;/guard:cf;/volatile:iso>"
-  "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/utf-8;/GS;/guard:cf;/volatile:iso>")
+  "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/utf-8;/Zc:__cplusplus;/GS;/guard:cf;/volatile:iso>")
 add_link_options(
   "$<$<LINK_LANG_AND_ID:C,MSVC>:/GUARD:CF>"
   "$<$<LINK_LANG_AND_ID:CXX,MSVC>:/GUARD:CF>"
