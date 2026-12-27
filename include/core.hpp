@@ -83,8 +83,7 @@
 
   \brief Debugger integration: debugger detection, a line to the debug channel, a breakpoint, and stack frames.
 
-  macOS implements every function over the system debug facilities: \c sysctl detects an attached debugger, \c stderr
-  receives written lines, and \c backtrace() captures stack frames. Every other target currently builds the stub,
+  A debug backend implements every function over the target's system facilities; a target without one builds the stub,
   which reports no debugger, writes nothing, and returns no frames. All functions are \c noexcept and allocate nothing.
 */
 

@@ -19,7 +19,7 @@
 //
 /*!
   \file   debug_macos.cpp
-  \brief  macOS definitions for the \ref toy::debug functions: sysctl detection, stderr output, and backtrace() frames.
+  \brief  Definitions for the \ref toy::debug functions over \c sysctl, \c stderr, and \c backtrace().
 */
 
 #include "core.hpp"
@@ -28,10 +28,10 @@ namespace toy::debug {
 
 namespace {
 
-/// Maximum depth one call into the stack walker captures.
+/// Maximum number of frames one capture records.
 constexpr size_t stackFrameCapacity = 128;
 
-/// Frame inside this API: the public function that calls backtrace().
+/// API-internal frames skipped by each capture: the public function that calls \c backtrace().
 constexpr size_t hiddenStackFrames = 1;
 
 } // namespace

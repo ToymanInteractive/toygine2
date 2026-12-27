@@ -30,9 +30,7 @@ bool isDebuggerPresent() noexcept {
   return false;
 }
 
-void write(StringView) noexcept {
-  // No debug channel exists on this target; the text is discarded.
-}
+void write(StringView) noexcept {}
 
 #ifdef TOYGINE_DEBUG
 void debugBreak() noexcept {

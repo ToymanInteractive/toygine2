@@ -19,10 +19,9 @@
 //
 /*!
   \file   debug_stack_frame.hpp
-  \brief  One position in the current call stack.
+  \brief  Value type of the debug stack-walk functions.
 
-  Defines \ref toy::debug::StackFrame, the value returned by toy::debug::topStackFrame() and
-  toy::debug::nextStackFrame().
+  Defines \ref toy::debug::StackFrame, returned by toy::debug::topStackFrame() and toy::debug::nextStackFrame().
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -38,15 +37,14 @@ namespace toy::debug {
   \struct StackFrame
   \brief One position in the current call stack: its depth and the address it returns to.
 
-  Returned by toy::debug::topStackFrame() and toy::debug::nextStackFrame(), and copies as bytes. The address is a
-  plain code address for a host symbolicator such as \c atos or \c addr2line; the API does not resolve symbols.
+  Returned by toy::debug::topStackFrame() and toy::debug::nextStackFrame(). The address is a plain code address for a
+  host symbolicator such as \c atos or \c addr2line; the API does not resolve symbols.
 
   \section stack_frame_features Key Features
 
   * **Aggregate initialization**: no constructor, so designated initializers name both fields.
   * **Value semantics**: trivially copyable; a copy names the same stack position.
-  * **Position, not snapshot**: the frame is an index into the current stack and holds no stack memory itself.
-  * **Type safety**: the depth is a toy::size_t and the address is \c const \c void \c *, not a bare integer.
+  * **Position, not snapshot**: the frame records an index into the current stack.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
   \section stack_frame_usage Usage Example
@@ -66,7 +64,7 @@ namespace toy::debug {
   \section stack_frame_safety Safety Guarantees
 
   * **Validity**: a frame returned by the API carries an index below the captured depth and a non-null return address.
-  * **Lifetime**: owns nothing; the only pointer is a code address inside the image.
+  * **Lifetime**: the only pointer is a code address inside the image.
   * **Memory safety**: nothing allocates, and the frame owns no memory.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 

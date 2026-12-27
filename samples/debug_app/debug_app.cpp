@@ -21,9 +21,9 @@
   \file   debug_app.cpp
   \brief  Debug API sample: debugger detection, debug channel output, stack walk, and breakpoint.
 
-  Reports whether a debugger is attached, writes a line through toy::debug::write(), walks the call stack with
-  toy::debug::topStackFrame() and toy::debug::nextStackFrame(), then reaches toy::debug::debugBreak() when a debugger
-  is attached. IMPLEMENT_TERMINAL_APP supplies the entry point on every target.
+  Reports whether a debugger is attached, writes a line with toy::debug::write(), and walks the call stack with
+  toy::debug::topStackFrame() and toy::debug::nextStackFrame(). With \c TOYGINE_DEBUG defined and a debugger attached,
+  it also calls toy::debug::debugBreak(). IMPLEMENT_TERMINAL_APP supplies the entry point on every target.
 */
 
 #include "toygine.hpp"
