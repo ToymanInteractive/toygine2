@@ -79,6 +79,15 @@
 */
 
 /*!
+  \namespace toy::debug
+
+  \brief Debugger integration: debugger detection, a line to the debug channel, a breakpoint, and stack frames.
+
+  A debug backend implements every function over the target's system facilities; a target without one builds the stub,
+  which reports no debugger, writes nothing, and returns no frames. All functions are \c noexcept and allocate nothing.
+*/
+
+/*!
   \namespace toy::detail
 
   \brief Implementation helpers the core module shares across its types: the format context, format argument packing,
@@ -114,6 +123,8 @@
 #include "core/chrono_stopwatch.hpp"
 #include "core/chrono_system_clock.hpp"
 #include "core/chrono_time_stamp.hpp"
+#include "core/debug.hpp"
+#include "core/debug_stack_frame.hpp"
 #include "core/format.hpp"
 #include "core/format_custom.hpp"
 #include "core/hashes.hpp"

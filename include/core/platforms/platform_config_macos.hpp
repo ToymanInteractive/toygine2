@@ -30,7 +30,11 @@
 #ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_MACOS_HPP_
 #define INCLUDE_PLATFORMS_PLATFORM_CONFIG_MACOS_HPP_
 
+#include <cstdio>
+
 #include <errno.h>
+#include <execinfo.h>
+#include <sys/sysctl.h>
 #include <unistd.h>
 
 namespace toy::platform::detail {
@@ -48,13 +52,6 @@ inline constexpr int64_t steadyClockPeriodDenominator = 1'000'000'000;
 inline constexpr bool terminalSupportsUtf8 = true;
 
 } // namespace toy::platform::detail
-
-#ifdef TOYGINE_DEBUG
-
-// The trap stops under lldb and resumes on continue; without a debugger, SIGTRAP ends the process.
-#define TOYGINE_DEBUG_BREAK() __builtin_debugtrap()
-
-#endif // TOYGINE_DEBUG
 
 /*!
   \brief Defines main() that builds a terminal application and runs it with the command-line arguments.

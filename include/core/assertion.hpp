@@ -31,6 +31,7 @@
 #ifndef INCLUDE_CORE_ASSERTION_HPP_
 #define INCLUDE_CORE_ASSERTION_HPP_
 
+#include "debug.hpp"
 #include "platform.hpp"
 
 #if defined(assert)
@@ -258,7 +259,7 @@ inline void assertCompileTimeError() noexcept {
   \pre toy::assertion::initialize() has been called; without it a failure reports nothing.
 
   \note Carries out the \ref toy::assertion::Action the handler answers at the call site;
-        \ref toy::assertion::Action::Break stops through \c TOYGINE_DEBUG_BREAK(), defined in each platform_config.hpp.
+        \ref toy::assertion::Action::Break stops through toy::debug::debugBreak().
   \note \ref toy::assertion::Action::IgnoreAlways silences the call site, per template instantiation, through a
         \c static flag where \ref toy::platform::assertIgnoreAlways is \c true; elsewhere it acts as
         \ref toy::assertion::Action::Ignore. Either way \a expression is still evaluated.
@@ -282,14 +283,14 @@ inline void assertCompileTimeError() noexcept {
             const auto toyAssertAction = toy::assertion::assertion(#expression, message, __FILE__, __FUNC_SIGNATURE__, \
                                                                    __LINE__);                                          \
             if (toyAssertAction == toy::assertion::Action::Break) {                                                    \
-              TOYGINE_DEBUG_BREAK();                                                                                   \
+              toy::debug::debugBreak();                                                                                \
             } else if (toyAssertAction == toy::assertion::Action::IgnoreAlways) {                                      \
               toyAssertIgnoredAlways = true;                                                                           \
             }                                                                                                          \
           }                                                                                                            \
         } else if (toy::assertion::assertion(#expression, message, __FILE__, __FUNC_SIGNATURE__, __LINE__)             \
                    == toy::assertion::Action::Break) {                                                                 \
-          TOYGINE_DEBUG_BREAK();                                                                                       \
+          toy::debug::debugBreak();                                                                                    \
         }                                                                                                              \
       }                                                                                                                \
     }                                                                                                                  \

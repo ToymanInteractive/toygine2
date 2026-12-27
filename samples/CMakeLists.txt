@@ -18,4 +18,5 @@
 # DEALINGS IN THE SOFTWARE.
 #-----------------------------------------------------------------------------------------------------------------------
 
+add_subdirectory(debug_app)
 add_subdirectory(terminal_app)
