@@ -79,8 +79,7 @@ void write(StringView text) noexcept;
 /*!
   \brief Stops execution under a debugger; without one ends the process.
 
-  Calls \c TOYGINE_DEBUG_BREAK(), which on macOS is \c __builtin_debugtrap(). The function exists only where
-  \c TOYGINE_DEBUG is defined, so a shipping build carries no such symbol.
+  The function exists only where \c TOYGINE_DEBUG is defined, so a shipping build carries no such symbol.
 
   \note Declared and defined only in Debug and RelWithDebInfo builds.
   \warning With no debugger attached the trap instruction terminates the process abnormally.

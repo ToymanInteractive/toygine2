@@ -31,19 +31,8 @@ namespace {
 /// Maximum depth one call into the stack walker captures.
 constexpr size_t stackFrameCapacity = 128;
 
-/// Frames inside this API: captureStack() and the public function that calls it.
-constexpr size_t hiddenStackFrames = 2;
-
-/*!
-  \brief Captures the current call stack into \a buffer.
-
-  \param buffer Destination for up to stackFrameCapacity return addresses.
-
-  \return Number of addresses written; may be zero.
-*/
-[[gnu::noinline]] int captureStack(void ** buffer) noexcept {
-  return backtrace(buffer, static_cast<int>(stackFrameCapacity));
-}
+/// Frame inside this API: the public function that calls backtrace().
+constexpr size_t hiddenStackFrames = 1;
 
 } // namespace
 
@@ -80,9 +69,9 @@ std::optional<StackFrame> topStackFrame(size_t skip) noexcept {
   if (skip >= stackFrameCapacity - hiddenStackFrames)
     return std::nullopt;
 
-  std::array<void *, stackFrameCapacity> buffer{};
+  array<void *, stackFrameCapacity> buffer{};
 
-  const int count = captureStack(buffer.data());
+  const int count = backtrace(buffer.data(), static_cast<int>(buffer.size()));
   if (count <= 0)
     return std::nullopt;
 
@@ -102,9 +91,9 @@ std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept {
   if (rawIndex >= stackFrameCapacity)
     return std::nullopt;
 
-  std::array<void *, stackFrameCapacity> buffer{};
+  array<void *, stackFrameCapacity> buffer{};
 
-  const int count = captureStack(buffer.data());
+  const int count = backtrace(buffer.data(), static_cast<int>(buffer.size()));
   if (count <= 0)
     return std::nullopt;
 
