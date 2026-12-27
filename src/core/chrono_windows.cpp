@@ -38,8 +38,6 @@ int64_t startTicks = 0;
 } // namespace
 
 void initialize() noexcept {
-  static_assert(__cplusplus == 199711L, "Zc:__cplusplus NOT set");
-
   LARGE_INTEGER frequency{};
   LARGE_INTEGER counter{};
 
