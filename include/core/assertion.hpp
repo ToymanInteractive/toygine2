@@ -191,7 +191,7 @@ void setCallbacks(AssertionCallback assertionCallback, StackWalkCallback stackWa
           still being reported. Never \ref toy::assertion::Action::Abort, which ends the process inside the call.
 
   \pre initialize() must have been called.
-  \pre \a code, \a fileName, and \a functionName are non-null and outlive the call.
+  \pre \a code is non-null and outlives the call.
 
   \note Declared only when \c TOYGINE_ASSERTIONS_ENABLED is defined. Every other build has no assertion() to call: the
         assert and assert_message macros keep their arguments in unevaluated \c sizeof operands, so a failed check
