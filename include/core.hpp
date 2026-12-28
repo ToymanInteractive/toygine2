@@ -90,12 +90,6 @@
 */
 
 /*!
-  \namespace toy::debug::detail
-
-  \brief The seam each debug backend implements for toy::debug::demangle().
-*/
-
-/*!
   \namespace toy::detail
 
   \brief Implementation helpers the core module shares across its types: the format context, format argument packing,

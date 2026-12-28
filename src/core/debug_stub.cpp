@@ -44,12 +44,12 @@ std::optional<StringView> functionName(const StackFrame &) noexcept {
   return std::nullopt;
 }
 
-namespace detail {
+size_t demangle(StringView name, span<char> output) noexcept {
+  const auto copied = min(name.size(), output.size());
+  if (copied > 0)
+    memcpy(output.data(), name.data(), copied);
 
-std::optional<size_t> demangleTo(StringView, span<char>) noexcept {
-  return std::nullopt;
+  return copied;
 }
-
-} // namespace detail
 
 } // namespace toy::debug

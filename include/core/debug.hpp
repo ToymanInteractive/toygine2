@@ -131,7 +131,7 @@ void write(StringView text) noexcept;
 [[nodiscard]] std::optional<StringView> functionName(const StackFrame & frame) noexcept;
 
 /*!
-  \brief Brings a mangled symbol name back to its source form.
+  \brief Brings a mangled symbol name back to its source form into fixed storage.
 
   toy::debug::functionName() returns names as the linker spelled them; this function turns a C++ name into what the
   source wrote, such as \c DebugApp::runInternal(). Where the backend demangles nothing, or the demangled name does not
@@ -155,22 +155,30 @@ template <size_t Capacity>
 [[nodiscard]] FixedString<Capacity> demangle(StringView name) noexcept
   requires(Capacity >= 1);
 
-namespace detail {
-
 /*!
-  \brief Demangles \a name into \a output where the backend can.
+  \brief Brings a mangled symbol name back to its source form into \a output.
 
-  Each debug backend defines it in its own translation unit.
+  toy::debug::functionName() returns names as the linker spelled them; this function turns a C++ name into what the
+  source wrote, such as \c DebugApp::runInternal(). Where the backend demangles nothing, or the demangled name does not
+  fit \a output, the call copies \a name itself, cut to output.size() when that is longer too.
 
-  \param name   Symbol name to demangle.
-  \param output Storage for the demangled name.
+  This overload backs the fixed-storage form; call it directly when the storage is a caller buffer.
 
-  \return The number of bytes written to \a output, or \c std::nullopt when \a name stays as it is: the backend
-          demangles nothing, the name is no C++ name, or the result does not fit \a output.
+  \param name   Symbol name to convert.
+  \param output Storage that receives the name; its size is the output budget.
+
+  \return The number of bytes written to \a output, or \c 0 when \a name is empty or \a output has no room.
+
+  \note The call does not write a terminator: the caller uses the returned count to read the written bytes.
+  \note Allocates: the C++ runtime demangles into a heap buffer, and the call frees it before it returns. The stub
+        allocates nothing.
+  \note Keep it out of signal handlers: it allocates.
+
+  \warning A cut may split a UTF-8 sequence.
+
+  \sa toy::debug::functionName()
 */
-[[nodiscard]] std::optional<size_t> demangleTo(StringView name, span<char> output) noexcept;
-
-} // namespace detail
+[[nodiscard]] size_t demangle(StringView name, span<char> output) noexcept;
 
 } // namespace toy::debug
 

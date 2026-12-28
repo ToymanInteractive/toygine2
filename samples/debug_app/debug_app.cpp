@@ -54,8 +54,10 @@ bool DebugApp::runInternal() noexcept {
     auto frame = *top;
     for (;;) {
       const auto name = toy::debug::functionName(frame);
-      writeOutputLine(name ? toy::format<256>("  #{} {}", frame.index, toy::debug::demangle<256>(*name))
-                           : toy::format<256>("  #{} return address {}", frame.index, frame.returnAddress));
+      if (name)
+        writeOutputLine(toy::format<256>("  #{} {}", frame.index, toy::debug::demangle<256>(*name)));
+      else
+        writeOutputLine(toy::format<256>("  #{} return address {}", frame.index, frame.returnAddress));
 
       const auto next = toy::debug::nextStackFrame(frame);
       if (!next)

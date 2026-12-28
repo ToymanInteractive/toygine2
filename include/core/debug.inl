@@ -35,14 +35,7 @@ FixedString<Capacity> demangle(StringView name) noexcept
   FixedString<Capacity> result;
 
   result.resize_and_overwrite(result.capacity(), [name](char * out, size_t capacity) {
-    if (const auto size = detail::demangleTo(name, span<char>{out, capacity}))
-      return *size;
-
-    const auto copied = min(name.size(), capacity);
-    if (copied > 0)
-      memcpy(out, name.data(), copied);
-
-    return copied;
+    return demangle(name, span<char>{out, capacity});
   });
 
   return result;
