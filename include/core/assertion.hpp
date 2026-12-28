@@ -179,12 +179,12 @@ void setCallbacks(AssertionCallback assertionCallback, StackWalkCallback stackWa
   Called by the \c assert and \c assert_message macros with the context they capture at the failing call site, never
   directly.
 
-  \param code         Failed expression as written at the call site (e.g. \c "pointer != nullptr").
-  \param message      Reason the condition must hold, in human-readable form, or \c nullptr when the call site supplies
-                      none.
-  \param fileName     Source file of the failed check.
-  \param functionName Enclosing function of the failed check.
-  \param lineNumber   Source line of the failed check.
+  \param code          Failed expression as written at the call site (e.g. \c "pointer != nullptr").
+  \param message       Reason the condition must hold, in human-readable form, or \c nullptr when the call site supplies
+                       none.
+  \param location      Source location of the failed check, captured at the call site.
+  \param functionName  Enclosing function of the failed check, spelled by the active compiler, or \c nullptr to take
+                       \a location.function_name().
 
   \return What the failed check does next: the answer of the registered handler, \ref toy::assertion::Action::Break
           with no handler registered, and \ref toy::assertion::Action::Ignore for a failure raised while another is
@@ -199,8 +199,9 @@ void setCallbacks(AssertionCallback assertionCallback, StackWalkCallback stackWa
 
   \sa setCallbacks()
 */
-Action assertion(const char * code, const char * message, const char * fileName, const char * functionName,
-                 size_t lineNumber) noexcept;
+Action assertion(const char * code, const char * message,
+                 std::source_location location     = std::source_location::current(),
+                 const char *         functionName = nullptr) noexcept;
 
 #endif // TOYGINE_ASSERTIONS_ENABLED
 
@@ -279,15 +280,17 @@ inline void assertCompileTimeError() noexcept {
         if constexpr (toy::platform::assertIgnoreAlways) {                                                             \
           static bool toyAssertIgnoredAlways = false;                                                                  \
           if (!toyAssertIgnoredAlways) {                                                                               \
-            const auto toyAssertAction = toy::assertion::assertion(#expression, message, __FILE__, __FUNC_SIGNATURE__, \
-                                                                   __LINE__);                                          \
+            const auto toyAssertAction = toy::assertion::assertion(#expression, message,                               \
+                                                                   std::source_location::current(),                    \
+                                                                   __FUNC_SIGNATURE__);                                \
             if (toyAssertAction == toy::assertion::Action::Break) {                                                    \
               TOYGINE_DEBUG_BREAK();                                                                                   \
             } else if (toyAssertAction == toy::assertion::Action::IgnoreAlways) {                                      \
               toyAssertIgnoredAlways = true;                                                                           \
             }                                                                                                          \
           }                                                                                                            \
-        } else if (toy::assertion::assertion(#expression, message, __FILE__, __FUNC_SIGNATURE__, __LINE__)             \
+        } else if (toy::assertion::assertion(#expression, message, std::source_location::current(),                    \
+                                             __FUNC_SIGNATURE__)                                                       \
                    == toy::assertion::Action::Break) {                                                                 \
           TOYGINE_DEBUG_BREAK();                                                                                       \
         }                                                                                                              \

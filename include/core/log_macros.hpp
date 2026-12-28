@@ -87,9 +87,10 @@
 #if LOG_MAX_LEVEL >= 10
 #define LOG_ERROR(pattern, ...)                                                                                        \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
-                                                                                        __LINE__,                      \
-                                                                                        toy::log::Level::Error};       \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_,                                          \
+                                                                  __LINE__){pattern, TOYGINE_LOG_FILE,                 \
+                                                                            std::source_location::current().line(),    \
+                                                                            toy::log::Level::Error};                   \
     [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
                               TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \
@@ -116,9 +117,10 @@
 #if LOG_MAX_LEVEL >= 20
 #define LOG_WARN(pattern, ...)                                                                                         \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
-                                                                                        __LINE__,                      \
-                                                                                        toy::log::Level::Warn};        \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_,                                          \
+                                                                  __LINE__){pattern, TOYGINE_LOG_FILE,                 \
+                                                                            std::source_location::current().line(),    \
+                                                                            toy::log::Level::Warn};                    \
     [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
                               TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \
@@ -145,9 +147,10 @@
 #if LOG_MAX_LEVEL >= 30
 #define LOG_INFO(pattern, ...)                                                                                         \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
-                                                                                        __LINE__,                      \
-                                                                                        toy::log::Level::Info};        \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_,                                          \
+                                                                  __LINE__){pattern, TOYGINE_LOG_FILE,                 \
+                                                                            std::source_location::current().line(),    \
+                                                                            toy::log::Level::Info};                    \
     [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
                               TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \
@@ -174,9 +177,10 @@
 #if LOG_MAX_LEVEL >= 40
 #define LOG_DEBUG(pattern, ...)                                                                                        \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
-                                                                                        __LINE__,                      \
-                                                                                        toy::log::Level::Debug};       \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_,                                          \
+                                                                  __LINE__){pattern, TOYGINE_LOG_FILE,                 \
+                                                                            std::source_location::current().line(),    \
+                                                                            toy::log::Level::Debug};                   \
     [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
                               TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \
@@ -203,9 +207,10 @@
 #if LOG_MAX_LEVEL >= 50
 #define LOG_TRACE(pattern, ...)                                                                                        \
   do {                                                                                                                 \
-    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__){pattern, TOYGINE_LOG_FILE,     \
-                                                                                        __LINE__,                      \
-                                                                                        toy::log::Level::Trace};       \
+    static constexpr toy::log::Metadata TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_,                                          \
+                                                                  __LINE__){pattern, TOYGINE_LOG_FILE,                 \
+                                                                            std::source_location::current().line(),    \
+                                                                            toy::log::Level::Trace};                   \
     [](const auto &... toyLogDetailArgs) {                                                                             \
       toy::log::Backend::push(TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__),                                         \
                               TOYGINE_LOG_DETAIL_CONCAT(c_logMeta_, __LINE__).format, toyLogDetailArgs...);            \

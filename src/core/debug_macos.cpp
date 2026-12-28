@@ -19,8 +19,7 @@
 //
 /*!
   \file   debug_macos.cpp
-  \brief  Definitions for the \ref toy::debug functions over \c sysctl, \c stderr, \c backtrace(), \c dladdr(), and
-          \c __cxa_demangle().
+  \brief  Definitions for \ref toy::debug over \c sysctl, \c stderr, \c backtrace(), \c dladdr(), \c __cxa_demangle().
 */
 
 #include "core.hpp"
@@ -129,7 +128,7 @@ size_t demangle(StringView name, span<char> output) noexcept {
 
   const auto copied = min(name.size(), output.size());
   if (copied > 0)
-    memcpy(output.data(), name.data(), copied);
+    memmove(output.data(), name.data(), copied);
 
   return copied;
 }

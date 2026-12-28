@@ -35,7 +35,7 @@ namespace {
   \param  text  Null-terminated string to write.
 */
 void writeText(const char * text) noexcept {
-  fwrite(text, 1, std::strlen(text), stderr);
+  std::fputs(text, stderr);
 }
 
 /*!
