@@ -21,8 +21,8 @@
   \file   debug_stack_symbol.hpp
   \brief  Resolved symbol and image of a debug stack frame.
 
-  Defines \ref toy::debug::StackSymbol, returned by toy::debug::resolve() with the call site of a frame resolved to the
-  nearest symbol and to the image that holds it.
+  Defines \ref toy::debug::StackSymbol, which toy::debug::resolve() returns with a frame's call site resolved to the
+  nearest symbol and the image that holds it.
 
   \note Included by core.hpp only; do not include this file directly.
 */
@@ -36,17 +36,16 @@ namespace toy::debug {
 
 /*!
   \struct StackSymbol
-  \brief One stack frame's call site resolved to the nearest symbol and to the image that holds it.
+  \brief A stack frame's call site resolved to the nearest symbol and the image holding it.
 
-  Returned by toy::debug::resolve(). The type owns its text, so \c name and \c image stay readable after the image is
-  unloaded. \c image names the file the call site lies in, and \c imageBase the address the loader placed it at.
+  Returned by toy::debug::resolve(). The fields own their text, so \c name and \c image stay readable after the image
+  is unloaded. \c image names the file the call site lies in, and \c imageBase the address the loader placed it at.
 
   \section stack_symbol_features Key Features
 
   * **Aggregate initialization**: no constructor, so designated initializers name all four fields.
   * **Owned text**: \c name and \c image keep their characters inside the object, cut to capacity when longer.
-  * **Source form**: \c name arrives demangled where the backend demangled it and the result fit.
-  * **Exception safety**: no operation throws; exceptions are off in the build.
+  * **Source form**: \c name carries the demangled name when demangling succeeds and the result fits.
 
   \section stack_symbol_usage Usage Example
 
@@ -62,9 +61,8 @@ namespace toy::debug {
 
   \section stack_symbol_performance Performance Characteristics
 
-  * **Access**: O(1); every field is read directly.
   * **Memory usage**: 544 bytes where a pointer and a toy::size_t are 8 bytes, 528 where they are 4.
-  * **Copy**: copies both strings and allocates nothing.
+  * **Copy**: copies both strings without allocating.
 
   \section stack_symbol_safety Safety Guarantees
 
@@ -74,8 +72,6 @@ namespace toy::debug {
   * **Memory safety**: the object allocates nothing; only toy::debug::resolve() allocates while demangling.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
-  \note A C++ name is stored in source form where demangling succeeds and the result fits; otherwise it holds the
-        linker spelling, cut to 255 bytes.
   \note Where the image keeps no symbol for the enclosing function, as in a build stripped of non-global symbols, the
         name belongs to the function that precedes it in link order.
 

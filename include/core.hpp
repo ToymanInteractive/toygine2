@@ -84,9 +84,9 @@
 
   \brief Debugger integration: debugger detection, a line to the debug channel, and stack frames with resolved symbols.
 
-  A debug backend implements every function over the target's system facilities; a target without one builds the stub,
-  which reports no debugger, writes nothing, returns no frames, and resolves no frame. All functions are \c noexcept,
-  and resolve() is the one that allocates, through the C++ runtime demangler. The breakpoint is
+  A debug backend implements every function over the target's system facilities. A target without one builds the stub,
+  which reports no debugger, writes nothing, returns no frames, and resolves no frame. All functions are \c noexcept;
+  resolve() is the only one that allocates, through the C++ runtime demangler. The breakpoint is
   \c TOYGINE_DEBUG_BREAK(), the macro each platform config defines.
 */
 

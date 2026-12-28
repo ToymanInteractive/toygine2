@@ -21,10 +21,10 @@
   \file   debug_app.cpp
   \brief  Debug API sample: debugger detection, debug channel output, stack walk, and breakpoint.
 
-  Reports whether a debugger is attached, writes a line with toy::debug::write(), and walks the call stack, resolving
-  each frame through toy::debug::resolve() into a name in source form and an image. With \c TOYGINE_DEBUG defined and
-  a debugger attached, it also expands \c TOYGINE_DEBUG_BREAK(). IMPLEMENT_TERMINAL_APP supplies the entry point on
-  every target.
+  Reports whether a debugger is attached, writes a line with toy::debug::write(), and walks the call stack, printing
+  each frame resolved through toy::debug::resolve() as a source-form name and an image file name. With
+  \c TOYGINE_DEBUG defined and a debugger attached, it also expands \c TOYGINE_DEBUG_BREAK(). IMPLEMENT_TERMINAL_APP
+  supplies the entry point on every target.
 */
 
 #include "toygine.hpp"

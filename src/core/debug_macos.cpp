@@ -35,7 +35,7 @@ constexpr size_t stackFrameCapacity = 128;
 constexpr size_t hiddenStackFrames = 1;
 
 /*!
-  \brief Copies \a text into \a destination, cutting it to the destination capacity.
+  \brief Copies \a text into \a destination, cut to the destination capacity.
 
   \param destination  String that receives the characters.
   \param text         Characters to copy.
@@ -56,7 +56,7 @@ void copyTruncated(FixedString<256> & destination, StringView text) noexcept {
 
   \param path  Image path reported by the dynamic linker.
 
-  \return Characters after the last \c '/', or all of \a path when it holds no slash.
+  \return Characters after the last \c '/', or all of \a path when there is no slash.
 */
 StringView imageFileName(StringView path) noexcept {
   if (const size_t slash = path.rfind('/'); slash != StringView::npos)
@@ -66,9 +66,9 @@ StringView imageFileName(StringView path) noexcept {
 }
 
 /*!
-  \brief Returns \a name in source form where it demangles and fits, otherwise cut to capacity.
+  \brief Returns \a name in source form when it demangles and fits, otherwise \a name cut to capacity.
 
-  \param name  Symbol name as the linker spelled it.
+  \param name  Symbol name the linker emitted.
 
   \return The demangled name, or \a name cut to 255 bytes.
 */
@@ -79,7 +79,7 @@ FixedString<256> demangleName(StringView name) noexcept {
   if (name.starts_with("_Z")) {
     size_t length = 0;
     int    status = 0;
-    // A caller buffer shorter than the result makes the runtime abort, so it allocates and this call frees.
+    // The runtime aborts on a short caller buffer, so it allocates and this call frees.
     if (char * demangled = abi::__cxa_demangle(name.c_str(), nullptr, &length, &status); demangled != nullptr) {
       if (const StringView text{demangled}; text.size() <= result.capacity())
         copyTruncated(result, text);

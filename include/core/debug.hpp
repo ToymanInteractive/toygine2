@@ -119,8 +119,8 @@ void write(StringView text) noexcept;
   \return A \ref toy::debug::StackSymbol, or \c std::nullopt when the address lies outside every loaded image or is
           \c nullptr. The stub always returns \c std::nullopt.
 
-  \note Allocates: the C++ runtime demangles into a heap buffer, and the call frees it before it returns. The stub
-        allocates nothing.
+  \note Allocates: the C++ runtime demangles into a heap buffer, and the call frees that buffer before it returns. The
+        stub allocates nothing.
   \note The lookup runs inside the dynamic linker and may stall while another thread loads or unloads an image.
   \note Keep it out of the engine's frame loop, the mixer callback, and signal handlers: the lookup may stall and
         demangling allocates.

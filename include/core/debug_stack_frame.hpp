@@ -36,9 +36,8 @@ namespace toy::debug {
   \brief One position in the current call stack: its depth and the address it returns to.
 
   Returned by toy::debug::topStackFrame() and toy::debug::nextStackFrame(). toy::debug::resolve() turns the return
-  address into a \ref toy::debug::StackSymbol with the nearest symbol in source form where the backend demangles it,
-  the image that holds it, and the offset inside the symbol; a host symbolicator such as \c atos or \c addr2line takes
-  that symbol to file and line.
+  address into a \ref toy::debug::StackSymbol with the nearest symbol, the image that holds it, and the offset inside
+  that symbol.
 
   \section stack_frame_features Key Features
 
