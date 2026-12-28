@@ -217,7 +217,7 @@ Action assertion(const char * code, const char * message,
   \sa assertion()
 */
 inline void assertCompileTimeError() noexcept {
-  // Empty on purpose: the call fails constant evaluation because the function is not constexpr.
+  // Empty by design: calling a non-constexpr function fails constant evaluation.
 }
 
 } // namespace toy::assertion

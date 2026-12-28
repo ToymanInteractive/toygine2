@@ -100,7 +100,7 @@ Action assertion(const char * code, const char * message, std::source_location l
   const char * assertionString = message != nullptr ? message : code;
 #endif // __MEGA_DRIVE__
 
-  // An unregistered handler leaves the failure unreported, so the caller still has to stop at it.
+  // With no handler registered, the failure goes unreported, so the caller must still stop at it.
   const Action action = _assertionCallback != nullptr ? _assertionCallback(assertionString) : Action::Break;
 
   reEnter = false;
