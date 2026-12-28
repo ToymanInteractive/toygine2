@@ -19,7 +19,7 @@
 //
 /*!
   \file   mul_div.inl
-  \brief  Inline implementations for toy::detail::mulDiv().
+  \brief  Inline implementations for \ref toy::detail::mulDiv().
 
   \note Included by mul_div.hpp only; do not include this file directly.
 */

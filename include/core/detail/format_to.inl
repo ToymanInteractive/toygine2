@@ -19,7 +19,7 @@
 //
 /*!
   \file   format_to.inl
-  \brief  Inline implementations for toy::detail::formatTo() and its formatters.
+  \brief  Inline implementations for \ref toy::detail::formatTo() and its formatters.
 
   \note Included by format_to.hpp only; do not include this file directly.
 */

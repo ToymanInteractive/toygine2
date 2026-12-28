@@ -22,9 +22,9 @@
   \brief  Debug API sample: debugger detection, debug channel output, stack walk, and breakpoint.
 
   Reports whether a debugger is attached, writes a line with toy::debug::write(), walks the call stack with
-  toy::debug::topStackFrame() and toy::debug::nextStackFrame(), and names each frame through toy::debug::functionName().
-  With \c TOYGINE_DEBUG defined and a debugger attached, it also expands \c TOYGINE_DEBUG_BREAK().
-  IMPLEMENT_TERMINAL_APP supplies the entry point on every target.
+  toy::debug::topStackFrame() and toy::debug::nextStackFrame(), and prints each frame name through
+  toy::debug::functionName() and toy::debug::demangle(). With \c TOYGINE_DEBUG defined and a debugger attached, it also
+  expands \c TOYGINE_DEBUG_BREAK(). IMPLEMENT_TERMINAL_APP supplies the entry point on every target.
 */
 
 #include "toygine.hpp"
@@ -53,8 +53,10 @@ bool DebugApp::runInternal() noexcept {
     auto frame = *top;
     for (;;) {
       const auto name = toy::debug::functionName(frame);
-      writeOutputLine(name ? toy::format<256>("  #{} {}", frame.index, *name)
-                           : toy::format<256>("  #{} return address {}", frame.index, frame.returnAddress));
+      if (name)
+        writeOutputLine(toy::format<256>("  #{} {}", frame.index, toy::debug::demangle<256>(*name)));
+      else
+        writeOutputLine(toy::format<256>("  #{} return address {}", frame.index, frame.returnAddress));
 
       const auto next = toy::debug::nextStackFrame(frame);
       if (!next)

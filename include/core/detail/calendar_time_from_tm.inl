@@ -19,7 +19,7 @@
 //
 /*!
   \file   calendar_time_from_tm.inl
-  \brief  Inline implementations for toy::detail::calendarTimeFromTm().
+  \brief  Inline implementations for \ref toy::detail::calendarTimeFromTm().
 
   \note Included by calendar_time_from_tm.hpp only; do not include this file directly.
 */
