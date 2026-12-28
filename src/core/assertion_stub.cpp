@@ -86,10 +86,10 @@ Action assertion(const char * code, const char * message, std::source_location l
 
   if (message == nullptr)
     written = snprintf(assertionString, stringBufferSize, "%s @ %s (%u):\r\n\r\n%s", reportedFunctionName,
-                       location.file_name(), location.line(), code);
+                       location.file_name(), static_cast<unsigned int>(location.line()), code);
   else
     written = snprintf(assertionString, stringBufferSize, "%s @ %s (%u):\r\n\r\n%s: %s", reportedFunctionName,
-                       location.file_name(), location.line(), message, code);
+                       location.file_name(), static_cast<unsigned int>(location.line()), message, code);
 
   if (written >= static_cast<int>(stringBufferSize)) {
     constexpr const char * truncationMessage = "...[TRUNCATED]";
