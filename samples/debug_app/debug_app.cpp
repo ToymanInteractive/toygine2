@@ -21,10 +21,10 @@
   \file   debug_app.cpp
   \brief  Debug API sample: debugger detection, debug channel output, stack walk, and breakpoint.
 
-  Reports whether a debugger is attached, writes a line with toy::debug::write(), walks the call stack with
-  toy::debug::topStackFrame() and toy::debug::nextStackFrame(), and prints each frame name through
-  toy::debug::functionName() and toy::debug::demangle(). With \c TOYGINE_DEBUG defined and a debugger attached, it also
-  expands \c TOYGINE_DEBUG_BREAK(). IMPLEMENT_TERMINAL_APP supplies the entry point on every target.
+  Reports whether a debugger is attached, writes a line with toy::debug::write(), and walks the call stack, printing
+  each frame resolved through toy::debug::resolve() as a source-form name and an image file name. With
+  \c TOYGINE_DEBUG defined and a debugger attached, it also expands \c TOYGINE_DEBUG_BREAK(). IMPLEMENT_TERMINAL_APP
+  supplies the entry point on every target.
 */
 
 #include "toygine.hpp"
@@ -49,23 +49,20 @@ bool DebugApp::runInternal() noexcept {
   writeOutputLine(toy::StringView{"Debug channel write() call issued"});
 
   writeOutputLine(toy::StringView{"Stack frames:"});
-  if (const auto top = toy::debug::topStackFrame()) {
-    auto frame = *top;
-    for (;;) {
-      const auto name = toy::debug::functionName(frame);
-      if (name)
-        writeOutputLine(toy::format<256>("  #{} {}", frame.index, toy::debug::demangle<256>(*name)));
-      else
-        writeOutputLine(toy::format<256>("  #{} return address {}", frame.index, frame.returnAddress));
-
-      const auto next = toy::debug::nextStackFrame(frame);
-      if (!next)
-        break;
-      frame = *next;
-    }
-  } else {
-    writeOutputLine(toy::StringView{"  no frames captured"});
+  bool captured = false;
+  for (auto frame = toy::debug::topStackFrame(); frame; frame = toy::debug::nextStackFrame(*frame)) {
+    captured          = true;
+    const auto symbol = toy::debug::resolve(*frame);
+    if (!symbol)
+      writeOutputLine(toy::format<256>("  #{} {}", frame->index, frame->returnAddress));
+    else if (symbol->name.empty())
+      writeOutputLine(toy::format<1024>("  #{} {} in {}", frame->index, frame->returnAddress, symbol->image));
+    else
+      writeOutputLine(toy::format<1024>("  #{} {} +{} in {}", frame->index, symbol->name, symbol->offset,
+                                        symbol->image));
   }
+  if (!captured)
+    writeOutputLine(toy::StringView{"  no frames captured"});
 
 #ifdef TOYGINE_DEBUG
   if (debuggerPresent) {

@@ -22,7 +22,7 @@
   \brief  Debugger integration and stack-frame inspection.
 
   Defines the free functions that detect an attached debugger, write a line to the debug channel, walk the call stack
-  one \ref toy::debug::StackFrame at a time, name the function of a frame, and demangle that name. The breakpoint is
+  one \ref toy::debug::StackFrame at a time, and resolve a frame to a \ref toy::debug::StackSymbol. The breakpoint is
   \c TOYGINE_DEBUG_BREAK(), the macro each platform config defines.
 
   \note Included by core.hpp only; do not include this file directly.
@@ -34,7 +34,8 @@
 #include <optional>
 
 #include "debug_stack_frame.hpp"
-#include "string.hpp"
+#include "debug_stack_symbol.hpp"
+#include "string_view.hpp"
 
 namespace toy::debug {
 
@@ -106,77 +107,29 @@ void write(StringView text) noexcept;
 [[nodiscard]] std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept;
 
 /*!
-  \brief Returns the name of the nearest symbol at or below the frame's call site.
+  \brief Resolves the frame's call site to the nearest symbol and to the image that holds it.
 
-  Reads only the return address of \a frame, so a frame can be named after the walk that returned it has ended. Where
-  the image keeps its symbols, the nearest symbol is the enclosing function.
+  Reads only the return address of \a frame, so a frame can be resolved after the walk that returned it has ended.
+  Where the image keeps its symbols, the nearest symbol is the enclosing function. A C++ name arrives in source form
+  when demangling succeeds and the result fits the name storage; otherwise it keeps the linker spelling, cut to 255
+  bytes.
 
-  \param frame Frame whose function name to return.
+  \param frame Frame whose call site to resolve.
 
-  \return A view of the symbol name as the linker spelled it, or \c std::nullopt when the address resolves to no symbol:
-          outside every loaded image or \c nullptr. The stub always returns \c std::nullopt.
+  \return A \ref toy::debug::StackSymbol, or \c std::nullopt when the address lies outside every loaded image or is
+          \c nullptr. The stub always returns \c std::nullopt.
 
-  \note A C++ name comes mangled; toy::debug::demangle() brings it to source form.
-  \note Allocates nothing and keeps no state.
+  \note Allocates: the C++ runtime demangles into a heap buffer, and the call frees that buffer before it returns. The
+        stub allocates nothing.
   \note The lookup runs inside the dynamic linker and may stall while another thread loads or unloads an image.
-  \note Keep it out of the engine's frame loop and the mixer callback.
-
-  \warning Where the image keeps no symbol for the enclosing function, as in a build stripped of non-global symbols, the
-           name belongs to the function that precedes it in link order.
-  \warning The view reads the symbol table of the image and dangles once that image is unloaded.
+  \note Keep it out of the engine's frame loop, the mixer callback, and signal handlers: the lookup may stall and
+        demangling allocates.
 
   \sa toy::debug::topStackFrame()
   \sa toy::debug::nextStackFrame()
+  \sa \ref toy::debug::StackSymbol
 */
-[[nodiscard]] std::optional<StringView> functionName(const StackFrame & frame) noexcept;
-
-/*!
-  \brief Brings a mangled symbol name back to its source form into fixed storage.
-
-  Fills a \ref toy::FixedString with the result of toy::debug::demangle(). When the backend demangles nothing, or the
-  demangled name does not fit, the result carries \a name, cut to capacity() when that is longer too.
-
-  \tparam Capacity Storage size of the returned \ref toy::FixedString; its capacity() is the output budget.
-
-  \param name Symbol name to convert.
-
-  \return The demangled name, otherwise \a name, with size() set to the bytes kept.
-
-  \note Allocates: the C++ runtime demangles into a heap buffer, and the call frees it before it returns. The stub
-        allocates nothing.
-  \note Keep it out of signal handlers: it allocates.
-
-  \warning A cut may split a UTF-8 sequence.
-
-  \sa toy::debug::functionName()
-*/
-template <size_t Capacity>
-[[nodiscard]] FixedString<Capacity> demangle(StringView name) noexcept
-  requires(Capacity >= 1);
-
-/*!
-  \brief Brings a mangled symbol name back to its source form into \a output.
-
-  toy::debug::functionName() returns names as the linker spelled them; this function turns a C++ name into what the
-  source wrote, such as \c DebugApp::runInternal(). Only names with the \c _Z mangling prefix reach the demangler. When
-  the backend demangles nothing, or the result does not fit \a output, the call copies \a name and cuts it to
-  output.size().
-
-  \param name   Symbol name to convert.
-  \param output Storage that receives the name; its size is the output budget.
-
-  \return The number of bytes written to \a output, or \c 0 when \a name is empty or \a output has no room.
-
-  \note The call does not write a terminator: read the written bytes with the returned count.
-  \note Allocates: the C++ runtime demangles into a heap buffer, and the call frees it before it returns. The stub
-        allocates nothing.
-  \note Keep it out of signal handlers: it allocates.
-
-  \warning A cut may split a UTF-8 sequence.
-
-  \sa toy::debug::functionName()
-*/
-[[nodiscard]] size_t demangle(StringView name, span<char> output) noexcept;
+[[nodiscard]] std::optional<StackSymbol> resolve(const StackFrame & frame) noexcept;
 
 } // namespace toy::debug
 

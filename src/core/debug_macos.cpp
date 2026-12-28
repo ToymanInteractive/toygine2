@@ -34,6 +34,63 @@ constexpr size_t stackFrameCapacity = 128;
 /// API-internal frames skipped by each capture: the public function that calls \c backtrace().
 constexpr size_t hiddenStackFrames = 1;
 
+/*!
+  \brief Copies \a text into \a destination, cut to the destination capacity.
+
+  \param destination  String that receives the characters.
+  \param text         Characters to copy.
+*/
+void copyTruncated(FixedString<256> & destination, StringView text) noexcept {
+  const size_t count = min(text.size(), destination.capacity());
+
+  destination.resize_and_overwrite(count, [&text](char * out, size_t length) {
+    if (length > 0)
+      memcpy(out, text.data(), length);
+
+    return length;
+  });
+}
+
+/*!
+  \brief Takes the file name from an image path.
+
+  \param path  Image path reported by the dynamic linker.
+
+  \return Characters after the last \c '/', or all of \a path when there is no slash.
+*/
+StringView imageFileName(StringView path) noexcept {
+  if (const size_t slash = path.rfind('/'); slash != StringView::npos)
+    path.remove_prefix(slash + 1);
+
+  return path;
+}
+
+/*!
+  \brief Returns \a name in source form when it demangles and fits, otherwise \a name cut to capacity.
+
+  \param name  Symbol name the linker emitted.
+
+  \return The demangled name, or \a name cut to 255 bytes.
+*/
+FixedString<256> demangleName(StringView name) noexcept {
+  FixedString<256> result;
+  copyTruncated(result, name);
+
+  if (name.starts_with("_Z")) {
+    size_t length = 0;
+    int    status = 0;
+    // The runtime aborts on a short caller buffer, so it allocates and this call frees.
+    if (char * demangled = abi::__cxa_demangle(name.c_str(), nullptr, &length, &status); demangled != nullptr) {
+      if (const StringView text{demangled}; text.size() <= result.capacity())
+        copyTruncated(result, text);
+
+      std::free(demangled);
+    }
+  }
+
+  return result;
+}
+
 } // namespace
 
 bool isDebuggerPresent() noexcept {
@@ -95,42 +152,27 @@ std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept {
   return StackFrame{.index = nextIndex, .returnAddress = buffer[rawIndex]};
 }
 
-std::optional<StringView> functionName(const StackFrame & frame) noexcept {
+std::optional<StackSymbol> resolve(const StackFrame & frame) noexcept {
   const auto   address  = static_cast<const char *>(frame.returnAddress);
   // Step back one byte: a return address can sit just past the calling function.
   const char * callSite = address == nullptr ? nullptr : address - 1;
 
   Dl_info info{};
-  if (dladdr(callSite, &info) == 0 || info.dli_sname == nullptr)
+  if (dladdr(callSite, &info) == 0)
     return std::nullopt;
 
-  return StringView{info.dli_sname};
-}
-
-size_t demangle(StringView name, span<char> output) noexcept {
-  if (name.starts_with("_Z")) {
-    size_t length    = 0;
-    int    status    = 0;
-    // A short caller buffer aborts the runtime, so pass nullptr and free the result here.
-    char * demangled = abi::__cxa_demangle(name.c_str(), nullptr, &length, &status);
-    if (demangled != nullptr) {
-      const StringView text{demangled};
-      const size_t     size = text.size();
-      const bool       fits = size <= output.size();
-      if (fits)
-        memcpy(output.data(), text.data(), size);
-
-      std::free(demangled);
-      if (fits)
-        return size;
-    }
+  StackSymbol  symbol{.name = {}, .image = {}, .imageBase = info.dli_fbase, .offset = 0};
+  const char * start = static_cast<const char *>(info.dli_fbase);
+  if (info.dli_sname != nullptr) {
+    symbol.name = demangleName(StringView{info.dli_sname});
+    start       = static_cast<const char *>(info.dli_saddr);
   }
+  if (info.dli_fname != nullptr)
+    copyTruncated(symbol.image, imageFileName(StringView{info.dli_fname}));
 
-  const auto copied = min(name.size(), output.size());
-  if (copied > 0)
-    memmove(output.data(), name.data(), copied);
+  symbol.offset = static_cast<size_t>(bit_cast<uintptr_t>(callSite) - bit_cast<uintptr_t>(start));
 
-  return copied;
+  return symbol;
 }
 
 } // namespace toy::debug
