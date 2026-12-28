@@ -82,12 +82,12 @@
 /*!
   \namespace toy::debug
 
-  \brief Debugger integration: debugger detection, a line to the debug channel, and stack frames with function names.
+  \brief Debugger integration: debugger detection, a line to the debug channel, and stack frames with resolved symbols.
 
   A debug backend implements every function over the target's system facilities; a target without one builds the stub,
-  which reports no debugger, writes nothing, returns no frames, and names no frame. All functions are \c noexcept.
-  demangle() allocates through the C++ runtime; the others allocate nothing. The breakpoint is \c TOYGINE_DEBUG_BREAK(),
-  the macro each platform config defines.
+  which reports no debugger, writes nothing, returns no frames, and resolves no frame. All functions are \c noexcept,
+  and resolve() is the one that allocates, through the C++ runtime demangler. The breakpoint is
+  \c TOYGINE_DEBUG_BREAK(), the macro each platform config defines.
 */
 
 /*!
@@ -128,6 +128,7 @@
 #include "core/chrono_time_stamp.hpp"
 #include "core/debug.hpp"
 #include "core/debug_stack_frame.hpp"
+#include "core/debug_stack_symbol.hpp"
 #include "core/format.hpp"
 #include "core/format_custom.hpp"
 #include "core/hashes.hpp"
@@ -152,7 +153,6 @@
 #include "core/chrono_calendar_time.inl"
 #include "core/chrono_stopwatch.inl"
 #include "core/chrono_time_stamp.inl"
-#include "core/debug.inl"
 #include "core/format.inl"
 #include "core/log_backend.inl"
 #include "core/string.inl"

@@ -40,16 +40,8 @@ std::optional<StackFrame> nextStackFrame(const StackFrame &) noexcept {
   return std::nullopt;
 }
 
-std::optional<StringView> functionName(const StackFrame &) noexcept {
+std::optional<StackSymbol> resolve(const StackFrame &) noexcept {
   return std::nullopt;
-}
-
-size_t demangle(StringView name, span<char> output) noexcept {
-  const auto copied = min(name.size(), output.size());
-  if (copied > 0)
-    memmove(output.data(), name.data(), copied);
-
-  return copied;
 }
 
 } // namespace toy::debug

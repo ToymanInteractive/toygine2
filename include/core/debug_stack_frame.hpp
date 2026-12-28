@@ -29,17 +29,16 @@
 #ifndef INCLUDE_CORE_STACK_FRAME_HPP_
 #define INCLUDE_CORE_STACK_FRAME_HPP_
 
-#include "aliases.hpp"
-
 namespace toy::debug {
 
 /*!
   \struct StackFrame
   \brief One position in the current call stack: its depth and the address it returns to.
 
-  Returned by toy::debug::topStackFrame() and toy::debug::nextStackFrame(). toy::debug::functionName() resolves the
-  address to a symbol name, which toy::debug::demangle() brings to source form where the backend can; a host
-  symbolicator such as \c atos or \c addr2line takes it to file and line.
+  Returned by toy::debug::topStackFrame() and toy::debug::nextStackFrame(). toy::debug::resolve() turns the return
+  address into a \ref toy::debug::StackSymbol with the nearest symbol in source form where the backend demangles it,
+  the image that holds it, and the offset inside the symbol; a host symbolicator such as \c atos or \c addr2line takes
+  that symbol to file and line.
 
   \section stack_frame_features Key Features
 
@@ -71,7 +70,7 @@ namespace toy::debug {
 
   \sa toy::debug::topStackFrame()
   \sa toy::debug::nextStackFrame()
-  \sa toy::debug::functionName()
+  \sa toy::debug::resolve()
 */
 struct StackFrame {
   size_t index;               ///< Depth from the caller of topStackFrame(); \c 0 names the immediate caller.
