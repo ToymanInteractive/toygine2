@@ -56,7 +56,7 @@ bool DebugApp::runInternal() noexcept {
     if (!symbol)
       writeOutputLine(toy::format<256>("  #{} {}", frame->index, frame->returnAddress));
     else if (symbol->name.empty())
-      writeOutputLine(toy::format<256>("  #{} {} in {}", frame->index, frame->returnAddress, symbol->image));
+      writeOutputLine(toy::format<1024>("  #{} {} in {}", frame->index, frame->returnAddress, symbol->image));
     else
       writeOutputLine(toy::format<1024>("  #{} {} +{} in {}", frame->index, symbol->name, symbol->offset,
                                         symbol->image));

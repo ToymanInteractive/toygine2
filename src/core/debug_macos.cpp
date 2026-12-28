@@ -170,7 +170,7 @@ std::optional<StackSymbol> resolve(const StackFrame & frame) noexcept {
   if (info.dli_fname != nullptr)
     copyTruncated(symbol.image, imageFileName(StringView{info.dli_fname}));
 
-  symbol.offset = static_cast<size_t>(callSite - start);
+  symbol.offset = static_cast<size_t>(bit_cast<uintptr_t>(callSite) - bit_cast<uintptr_t>(start));
 
   return symbol;
 }
