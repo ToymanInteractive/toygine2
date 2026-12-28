@@ -19,7 +19,7 @@
 //
 /*!
   \file   format.inl
-  \brief  Inline implementations for toy::format() and toy::vformat().
+  \brief  Inline implementations for \ref toy::format() and toy::vformat().
 
   \note Included by core.hpp only; do not include this file directly.
 */

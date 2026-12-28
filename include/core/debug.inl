@@ -19,7 +19,7 @@
 //
 /*!
   \file   debug.inl
-  \brief  Inline implementations for toy::debug::demangle().
+  \brief  Inline implementations for \ref toy::debug::demangle().
 
   \note Included by core.hpp only; do not include this file directly.
 */

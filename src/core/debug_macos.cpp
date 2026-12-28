@@ -98,7 +98,7 @@ std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept {
 
 std::optional<StringView> functionName(const StackFrame & frame) noexcept {
   const auto   address  = static_cast<const char *>(frame.returnAddress);
-  // One byte back: a return address can point just past the calling function.
+  // Step back one byte: a return address can point just past the calling function.
   const char * callSite = address == nullptr ? nullptr : address - 1;
 
   Dl_info info{};
@@ -112,7 +112,7 @@ size_t demangle(StringView name, span<char> output) noexcept {
   if (!name.empty()) {
     size_t length    = 0;
     int    status    = 0;
-    // A caller buffer shorter than the result makes the runtime abort, so it allocates and this call frees.
+    // A caller buffer shorter than the result makes the runtime abort, so pass nullptr and free the buffer here.
     char * demangled = abi::__cxa_demangle(name.c_str(), nullptr, &length, &status);
     if (demangled != nullptr) {
       const StringView text{demangled};

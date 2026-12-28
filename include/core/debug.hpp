@@ -117,7 +117,7 @@ void write(StringView text) noexcept;
           outside every loaded image or \c nullptr. The stub always returns \c std::nullopt.
 
   \note A C++ name comes mangled; toy::debug::demangle() brings it to source form.
-  \note Allocates nothing and keeps no state of its own.
+  \note Allocates nothing and keeps no state.
   \note The lookup runs inside the dynamic linker and may stall while another thread loads or unloads an image.
   \note Keep it out of the engine's frame loop and the mixer callback.
 
@@ -133,9 +133,8 @@ void write(StringView text) noexcept;
 /*!
   \brief Brings a mangled symbol name back to its source form into fixed storage.
 
-  toy::debug::functionName() returns names as the linker spelled them; this function turns a C++ name into what the
-  source wrote, such as \c DebugApp::runInternal(). Where the backend demangles nothing, or the demangled name does not
-  fit, the result carries \a name itself, cut to capacity() when that is longer too.
+  Fills a \ref toy::FixedString with the result of toy::debug::demangle(). When the backend demangles nothing, or the
+  demangled name does not fit, the result carries \a name, cut to capacity() when that is longer too.
 
   \tparam Capacity Storage size of the returned \ref toy::FixedString; its capacity() is the output budget.
 
@@ -159,17 +158,15 @@ template <size_t Capacity>
   \brief Brings a mangled symbol name back to its source form into \a output.
 
   toy::debug::functionName() returns names as the linker spelled them; this function turns a C++ name into what the
-  source wrote, such as \c DebugApp::runInternal(). Where the backend demangles nothing, or the demangled name does not
-  fit \a output, the call copies \a name itself, cut to output.size() when that is longer too.
-
-  This overload backs the fixed-storage form; call it directly when the storage is a caller buffer.
+  source wrote, such as \c DebugApp::runInternal(). When the backend demangles nothing, or the result does not fit
+  \a output, the call copies \a name and cuts it to output.size().
 
   \param name   Symbol name to convert.
   \param output Storage that receives the name; its size is the output budget.
 
   \return The number of bytes written to \a output, or \c 0 when \a name is empty or \a output has no room.
 
-  \note The call does not write a terminator: the caller uses the returned count to read the written bytes.
+  \note The call does not write a terminator: read the written bytes with the returned count.
   \note Allocates: the C++ runtime demangles into a heap buffer, and the call frees it before it returns. The stub
         allocates nothing.
   \note Keep it out of signal handlers: it allocates.
