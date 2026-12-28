@@ -47,7 +47,7 @@ std::optional<StringView> functionName(const StackFrame &) noexcept {
 size_t demangle(StringView name, span<char> output) noexcept {
   const auto copied = min(name.size(), output.size());
   if (copied > 0)
-    memcpy(output.data(), name.data(), copied);
+    memmove(output.data(), name.data(), copied);
 
   return copied;
 }

@@ -19,8 +19,7 @@
 //
 /*!
   \file   debug_macos.cpp
-  \brief  Definitions for the \ref toy::debug functions over \c sysctl, \c stderr, \c backtrace(), \c dladdr(), and
-          \c __cxa_demangle().
+  \brief  Definitions for \ref toy::debug over \c sysctl, \c stderr, \c backtrace(), \c dladdr(), \c __cxa_demangle().
 */
 
 #include "core.hpp"
@@ -98,7 +97,7 @@ std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept {
 
 std::optional<StringView> functionName(const StackFrame & frame) noexcept {
   const auto   address  = static_cast<const char *>(frame.returnAddress);
-  // Step back one byte: a return address can point just past the calling function.
+  // Step back one byte: a return address can sit just past the calling function.
   const char * callSite = address == nullptr ? nullptr : address - 1;
 
   Dl_info info{};
@@ -112,7 +111,7 @@ size_t demangle(StringView name, span<char> output) noexcept {
   if (name.starts_with("_Z")) {
     size_t length    = 0;
     int    status    = 0;
-    // A caller buffer shorter than the result makes the runtime abort, so pass nullptr and free the buffer here.
+    // A short caller buffer aborts the runtime, so pass nullptr and free the result here.
     char * demangled = abi::__cxa_demangle(name.c_str(), nullptr, &length, &status);
     if (demangled != nullptr) {
       const StringView text{demangled};
@@ -129,7 +128,7 @@ size_t demangle(StringView name, span<char> output) noexcept {
 
   const auto copied = min(name.size(), output.size());
   if (copied > 0)
-    memcpy(output.data(), name.data(), copied);
+    memmove(output.data(), name.data(), copied);
 
   return copied;
 }

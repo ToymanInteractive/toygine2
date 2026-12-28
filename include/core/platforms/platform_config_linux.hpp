@@ -30,17 +30,15 @@
 #ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_LINUX_HPP_
 #define INCLUDE_PLATFORMS_PLATFORM_CONFIG_LINUX_HPP_
 
-#include <cstdlib>
-
 #include <errno.h>
 #include <unistd.h>
 
 namespace toy::platform::detail {
 
-// Assumed equal to the macOS value: not yet measured with GCC on x86.
+// Assumed equal to the macOS value; not yet measured with GCC on x86.
 inline constexpr size_t inlineCopyMaxBytes = 128;
 
-// Memory is plentiful, so assert_message keeps a flag per call site for Action::IgnoreAlways.
+// Memory is plentiful, so assert_message keeps a per-call-site flag for Action::IgnoreAlways.
 inline constexpr bool assertIgnoreAlways = true;
 
 // The steady clock counts in nanoseconds: clock_gettime reports seconds and nanoseconds.

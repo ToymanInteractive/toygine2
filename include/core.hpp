@@ -45,6 +45,7 @@
 #include <iterator>
 #include <limits>
 #include <ranges>
+#include <source_location>
 #include <span>
 #include <string_view>
 #include <type_traits>

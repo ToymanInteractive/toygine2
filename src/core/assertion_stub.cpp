@@ -31,8 +31,6 @@
   \note Selected by the platform CMake list of every target that carries no assertion backend of its own.
 */
 
-#include <cstdlib>
-
 #include "core.hpp"
 
 namespace toy::assertion {
@@ -72,8 +70,8 @@ void setCallbacks([[maybe_unused]] AssertionCallback assertionCallback,
 
 #ifdef TOYGINE_ASSERTIONS_ENABLED
 
-Action assertion(const char * code, const char * message, const char * fileName, const char * functionName,
-                 size_t lineNumber) noexcept {
+Action assertion(const char * code, const char * message, std::source_location location,
+                 const char * functionName) noexcept {
   static bool reEnter = false;
   if (reEnter)
     return Action::Ignore;
@@ -84,12 +82,14 @@ Action assertion(const char * code, const char * message, const char * fileName,
   char assertionString[stringBufferSize];
   int  written;
 
+  const char * const reportedFunctionName = functionName != nullptr ? functionName : location.function_name();
+
   if (message == nullptr)
-    written = snprintf(assertionString, stringBufferSize, "%s @ %s (%zu):\r\n\r\n%s", functionName, fileName,
-                       lineNumber, code);
+    written = snprintf(assertionString, stringBufferSize, "%s @ %s (%u):\r\n\r\n%s", reportedFunctionName,
+                       location.file_name(), static_cast<unsigned int>(location.line()), code);
   else
-    written = snprintf(assertionString, stringBufferSize, "%s @ %s (%zu):\r\n\r\n%s: %s", functionName, fileName,
-                       lineNumber, message, code);
+    written = snprintf(assertionString, stringBufferSize, "%s @ %s (%u):\r\n\r\n%s: %s", reportedFunctionName,
+                       location.file_name(), static_cast<unsigned int>(location.line()), message, code);
 
   if (written >= static_cast<int>(stringBufferSize)) {
     constexpr const char * truncationMessage = "...[TRUNCATED]";
@@ -100,7 +100,7 @@ Action assertion(const char * code, const char * message, const char * fileName,
   const char * assertionString = message != nullptr ? message : code;
 #endif // __MEGA_DRIVE__
 
-  // An unregistered handler leaves the failure unreported, so the caller still has to stop at it.
+  // With no handler registered, the failure goes unreported, so the caller must still stop at it.
   const Action action = _assertionCallback != nullptr ? _assertionCallback(assertionString) : Action::Break;
 
   reEnter = false;
