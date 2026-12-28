@@ -109,7 +109,7 @@ std::optional<StringView> functionName(const StackFrame & frame) noexcept {
 }
 
 size_t demangle(StringView name, span<char> output) noexcept {
-  if (!name.empty()) {
+  if (name.starts_with("_Z")) {
     size_t length    = 0;
     int    status    = 0;
     // A caller buffer shorter than the result makes the runtime abort, so pass nullptr and free the buffer here.

@@ -158,8 +158,9 @@ template <size_t Capacity>
   \brief Brings a mangled symbol name back to its source form into \a output.
 
   toy::debug::functionName() returns names as the linker spelled them; this function turns a C++ name into what the
-  source wrote, such as \c DebugApp::runInternal(). When the backend demangles nothing, or the result does not fit
-  \a output, the call copies \a name and cuts it to output.size().
+  source wrote, such as \c DebugApp::runInternal(). Only names with the \c _Z mangling prefix reach the demangler. When
+  the backend demangles nothing, or the result does not fit \a output, the call copies \a name and cuts it to
+  output.size().
 
   \param name   Symbol name to convert.
   \param output Storage that receives the name; its size is the output budget.
