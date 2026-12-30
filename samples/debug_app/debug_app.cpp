@@ -22,9 +22,9 @@
   \brief  Debug API sample: debugger detection, debug channel output, stack walk, and breakpoint.
 
   Reports whether a debugger is attached, writes a line with toy::debug::write(), and walks the call stack, printing
-  each frame resolved through toy::debug::resolve() as a source-form name and an image file name. With
-  \c TOYGINE_DEBUG defined and a debugger attached, it also expands \c TOYGINE_DEBUG_BREAK(). IMPLEMENT_TERMINAL_APP
-  supplies the entry point on every target.
+  each frame resolved through toy::debug::resolve() as a source-form name, an image file name, and the image's load
+  address for symbolication against a dSYM. With \c TOYGINE_DEBUG defined and a debugger attached, it also expands
+  \c TOYGINE_DEBUG_BREAK(). IMPLEMENT_TERMINAL_APP supplies the entry point on every target.
 */
 
 #include "toygine.hpp"
@@ -56,7 +56,8 @@ bool DebugApp::runInternal() noexcept {
     if (!symbol)
       writeOutputLine(toy::format<256>("  #{} {}", frame->index, frame->returnAddress));
     else if (symbol->name.empty())
-      writeOutputLine(toy::format<1024>("  #{} {} in {}", frame->index, frame->returnAddress, symbol->image));
+      writeOutputLine(toy::format<1024>("  #{} {} in {} (load {})", frame->index, frame->returnAddress, symbol->image,
+                                        symbol->imageBase));
     else
       writeOutputLine(toy::format<1024>("  #{} {} +{} in {}", frame->index, symbol->name, symbol->offset,
                                         symbol->image));
