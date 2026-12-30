@@ -235,33 +235,10 @@ jobs:
             cmake --build --preset "${{ matrix.cmake_preset_group }}-debug" --target toygine
           fi
 
-      - name: Build shipping
+      - name: Build engine lib shipping
         run: |
           cmake --preset "${{ matrix.cmake_preset_group }}-shipping"
           cmake --build --preset "${{ matrix.cmake_preset_group }}-shipping"
-
-      - name: Extract shipping debug symbols
-        if: ${{ contains(matrix.os, 'macos') && matrix.artifact_id != '' && github.event_name == 'pull_request' }}
-        run: |
-          set -euo pipefail
-          preset="${{ matrix.cmake_preset_group }}-shipping"
-          symbols_dir="out/package/$preset/symbols"
-          rm -rf "$symbols_dir"
-          mkdir -p "$symbols_dir"
-
-          # Extracts each linked Mach-O binary's debug info into a dSYM bundle, strips the binary, and re-signs it
-          # ad hoc so the archive ships binaries with a valid signature. Static libraries keep their DWARF for the
-          # consumer's final link.
-          find "out/build/$preset" -path "*/CMakeFiles/*" -prune -o -type f -perm -u+x -exec file {} + \
-            | grep "Mach-O.*executable" | cut -d: -f1 \
-            | while IFS= read -r binary; do
-                name=$(basename "$binary")
-                xcrun dsymutil "$binary" -o "$symbols_dir/$name.dSYM"
-                strip "$binary"
-                codesign --force --sign - "$binary"
-                codesign --verify --verbose=4 "$binary"
-                echo "Extracted $name.dSYM"
-              done
 
       - name: Package
         if: ${{ matrix.artifact_id != '' && github.event_name == 'pull_request' }}
@@ -295,44 +272,11 @@ jobs:
           cmake -E chdir "$repack_dir" cmake -E tar cf "../$CMAKE_PRESET/$archive_name" --format=zip "$top_dir"
           rm -rf "$repack_dir"
 
-      - name: Package shipping
-        if: ${{ matrix.artifact_id != '' && github.event_name == 'pull_request' }}
-        run: |
-          set -euo pipefail
-          preset="${{ matrix.cmake_preset_group }}-shipping"
-          cpack --preset "$preset"
-          archive=$(ls "out/package/$preset"/*.zip)
-          archive_name=$(basename "$archive")
-          top_dir="${archive_name%.zip}"
-          mv "$archive" "${archive%.zip}-shipping.zip"
-
-          # Repacks the shipping archive with the dSYM bundles added to bin/ beside the stripped binaries.
-          symbols_dir="out/package/$preset/symbols"
-          if [[ -d "$symbols_dir" ]]; then
-            repack_dir=out/package/repack
-            rm -rf "$repack_dir"
-            mkdir -p "$repack_dir"
-            cmake -E chdir "$repack_dir" cmake -E tar xf "../$preset/${top_dir}-shipping.zip"
-            cmake -E copy_directory "$symbols_dir" "$repack_dir/$top_dir/bin"
-            rm "${archive%.zip}-shipping.zip"
-            cmake -E chdir "$repack_dir" cmake -E tar cf "../$preset/${top_dir}-shipping.zip" --format=zip "$top_dir"
-            rm -rf "$repack_dir"
-          fi
-
       - name: Upload runtime artifact
         if: ${{ matrix.artifact_id != '' && github.event_name == 'pull_request' }}
         uses: actions/upload-artifact@v7.0.2
         with:
           path: ${{ github.workspace }}/out/package/${{ env.CMAKE_PRESET }}/*.zip
-          retention-days: 7
-          if-no-files-found: error
-          archive: false
-
-      - name: Upload shipping artifact
-        if: ${{ matrix.artifact_id != '' && github.event_name == 'pull_request' }}
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          path: ${{ github.workspace }}/out/package/${{ matrix.cmake_preset_group }}-shipping/*.zip
           retention-days: 7
           if-no-files-found: error
           archive: false

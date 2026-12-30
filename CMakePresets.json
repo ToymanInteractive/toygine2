@@ -231,7 +231,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-windows-x64",
-                "with-samples",
                 "base"
             ]
         },
@@ -256,7 +255,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-windows-x86",
-                "with-samples",
                 "base"
             ]
         },
@@ -281,7 +279,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-windows-arm64",
-                "with-samples",
                 "base"
             ]
         },
@@ -306,7 +303,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-macos-xcode",
-                "with-samples",
                 "base"
             ]
         },
@@ -345,7 +341,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-macos",
-                "with-samples",
                 "base"
             ]
         },
@@ -396,7 +391,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-linux",
-                "with-samples",
                 "base"
             ]
         },
@@ -445,7 +439,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-md",
-                "with-samples",
                 "base"
             ]
         },
@@ -494,7 +487,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-gba",
-                "with-samples",
                 "base"
             ]
         },
@@ -543,7 +535,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-nds",
-                "with-samples",
                 "base"
             ]
         },
@@ -580,7 +571,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-3ds",
-                "with-samples",
                 "base"
             ]
         },
@@ -617,7 +607,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-switch",
-                "with-samples",
                 "base"
             ]
         },
@@ -652,7 +641,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-n64",
-                "with-samples",
                 "base"
             ]
         },
@@ -689,7 +677,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-gamecube",
-                "with-samples",
                 "base"
             ]
         },
@@ -726,7 +713,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-wii",
-                "with-samples",
                 "base"
             ]
         },
@@ -763,7 +749,6 @@
             "inherits": [
                 "type-shipping",
                 "platform-wii-u",
-                "with-samples",
                 "base"
             ]
         }
