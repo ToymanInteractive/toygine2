@@ -50,7 +50,7 @@ FixedString<256> demangleName(StringView name) noexcept {
   if (name.starts_with("_Z")) {
     size_t length = 0;
     int    status = 0;
-    // The runtime aborts on a short caller buffer, so it allocates and this call frees.
+    // __cxa_demangle aborts on a short caller buffer, so pass nullptr and free the returned buffer.
     if (char * demangled = abi::__cxa_demangle(name.c_str(), nullptr, &length, &status); demangled != nullptr) {
       detail::copyTruncated(result, StringView{demangled});
 
@@ -63,8 +63,6 @@ FixedString<256> demangleName(StringView name) noexcept {
 
 /*!
   \brief Reports whether the \c TracerPid field in the status text from a descriptor is positive.
-
-  Reads the descriptor in chunks and stops once the parser settles the field or the input ends.
 
   \param fd  Open descriptor of \c /proc/self/status; the call leaves it open.
 

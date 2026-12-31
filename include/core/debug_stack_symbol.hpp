@@ -45,8 +45,8 @@ namespace toy::debug {
 
   * **Aggregate initialization**: no constructor, so designated initializers name all four fields.
   * **Owned text**: \c name and \c image keep their characters inside the object, cut to capacity when longer.
-  * **Source form**: \c name carries the demangled name when demangling succeeds, otherwise the linker spelling; both
-    are cut to capacity when longer.
+  * **Source form**: \c name holds the demangled name when demangling succeeds, otherwise the linker spelling, cut to
+    capacity when longer.
 
   \section stack_symbol_usage Usage Example
 
@@ -73,9 +73,9 @@ namespace toy::debug {
   * **Memory safety**: the object allocates nothing; only toy::debug::resolve() allocates while demangling.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
-  \note The name comes from the symbol table the platform lookup exposes. On Linux that is the dynamic symbol table:
-        \c static functions, anonymous-namespace functions, and lambdas stay unnamed even when the image keeps them in
-        \c .symtab; the lookup never falls back to a preceding symbol.
+  \note On Linux, the lookup reads the dynamic symbol table: \c static functions, anonymous-namespace functions, and
+        lambdas stay unnamed even when the image keeps them in \c .symtab; the lookup never falls back to a preceding
+        symbol.
   \note On macOS, when the image keeps global symbols but none for the enclosing function, as in a build stripped of
         non-global symbols, the name comes from the function before it in link order, and the offset counts from that
         function's start.

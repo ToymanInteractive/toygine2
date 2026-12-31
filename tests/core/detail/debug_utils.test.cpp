@@ -30,7 +30,7 @@ namespace toy::detail {
 
 namespace {
 
-// Longer than the 255-byte capacity of the destination, so copying it has to cut the tail.
+// Longer than the destination's 255-byte capacity, so copying cuts the tail.
 constexpr const char *
   longText = "debug-app symbol names longer than the destination capacity are truncated at capacity."
              "debug-app symbol names longer than the destination capacity are truncated at capacity."

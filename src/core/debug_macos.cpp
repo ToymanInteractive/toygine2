@@ -49,7 +49,7 @@ FixedString<256> demangleName(StringView name) noexcept {
   if (name.starts_with("_Z")) {
     size_t length = 0;
     int    status = 0;
-    // The runtime aborts on a short caller buffer, so it allocates and this call frees.
+    // __cxa_demangle aborts on a short caller buffer, so pass nullptr and free the returned buffer.
     if (char * demangled = abi::__cxa_demangle(name.c_str(), nullptr, &length, &status); demangled != nullptr) {
       detail::copyTruncated(result, StringView{demangled});
 
