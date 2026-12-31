@@ -62,6 +62,18 @@ TEST_CASE("detail/tracer_pid_parser/leaves_absent_field_untraced_at_end") {
   TracerPidParser nearMiss;
   CHECK(feedChunk(nearMiss, StringView{"Traces:\t7\n"}) == TracerPidStatus::pending);
   CHECK(nearMiss.finish() == TracerPidStatus::untraced);
+
+  static_assert(
+    [] {
+      TracerPidParser absentParser;
+      TracerPidParser nearMissParser;
+      return feedChunk(absentParser, StringView{"Name:\tapp\nOther: TracerPid: 7\n"}) == TracerPidStatus::pending
+             && absentParser.finish() == TracerPidStatus::untraced
+             && feedChunk(nearMissParser, StringView{"Traces:\t7\n"}) == TracerPidStatus::pending
+             && nearMissParser.finish() == TracerPidStatus::untraced;
+    }(),
+    "TracerPidParser must leave an absent field untraced at end of input in a constant expression"
+  );
 }
 
 TEST_CASE("detail/tracer_pid_parser/rejects_malformed_value") {
@@ -73,6 +85,38 @@ TEST_CASE("detail/tracer_pid_parser/rejects_malformed_value") {
 
   TracerPidParser empty;
   CHECK(feedChunk(empty, StringView{"TracerPid:\n"}) == TracerPidStatus::untraced);
+
+  static_assert(
+    [] {
+      TracerPidParser textParser;
+      TracerPidParser negativeParser;
+      TracerPidParser emptyParser;
+      return feedChunk(textParser, StringView{"TracerPid:\tvalue\n"}) == TracerPidStatus::untraced
+             && feedChunk(negativeParser, StringView{"TracerPid: -1\n"}) == TracerPidStatus::untraced
+             && feedChunk(emptyParser, StringView{"TracerPid:\n"}) == TracerPidStatus::untraced;
+    }(),
+    "TracerPidParser must reject malformed values in a constant expression"
+  );
+}
+
+TEST_CASE("detail/tracer_pid_parser/rejects_malformed_suffix") {
+  TracerPidParser sameChunk;
+  CHECK(feedChunk(sameChunk, StringView{"TracerPid:\t7x\n"}) == TracerPidStatus::untraced);
+
+  TracerPidParser laterChunk;
+  CHECK(feedChunk(laterChunk, StringView{"TracerPid:\t7"}) == TracerPidStatus::pending);
+  CHECK(feedChunk(laterChunk, StringView{"x\n"}) == TracerPidStatus::untraced);
+
+  static_assert(
+    [] {
+      TracerPidParser sameChunkParser;
+      TracerPidParser laterChunkParser;
+      return feedChunk(sameChunkParser, StringView{"TracerPid:\t7x\n"}) == TracerPidStatus::untraced
+             && feedChunk(laterChunkParser, StringView{"TracerPid:\t7"}) == TracerPidStatus::pending
+             && feedChunk(laterChunkParser, StringView{"x\n"}) == TracerPidStatus::untraced;
+    }(),
+    "TracerPidParser must reject a malformed suffix in the same or a later chunk in a constant expression"
+  );
 }
 
 TEST_CASE("detail/tracer_pid_parser/reports_unterminated_value_at_end") {
@@ -83,6 +127,18 @@ TEST_CASE("detail/tracer_pid_parser/reports_unterminated_value_at_end") {
   TracerPidParser zero;
   CHECK(feedChunk(zero, StringView{"TracerPid:\t0"}) == TracerPidStatus::pending);
   CHECK(zero.finish() == TracerPidStatus::untraced);
+
+  static_assert(
+    [] {
+      TracerPidParser positiveParser;
+      TracerPidParser zeroParser;
+      return feedChunk(positiveParser, StringView{"TracerPid:\t5"}) == TracerPidStatus::pending
+             && positiveParser.finish() == TracerPidStatus::traced
+             && feedChunk(zeroParser, StringView{"TracerPid:\t0"}) == TracerPidStatus::pending
+             && zeroParser.finish() == TracerPidStatus::untraced;
+    }(),
+    "TracerPidParser must report an unterminated value at end of input in a constant expression"
+  );
 }
 
 TEST_CASE("detail/tracer_pid_parser/carries_split_key_across_chunks") {
@@ -91,6 +147,17 @@ TEST_CASE("detail/tracer_pid_parser/carries_split_key_across_chunks") {
   CHECK(feedChunk(parser, StringView{"Tracer"}) == TracerPidStatus::pending);
   CHECK(feedChunk(parser, StringView{"P"}) == TracerPidStatus::pending);
   CHECK(feedChunk(parser, StringView{"id:\t42\n"}) == TracerPidStatus::traced);
+
+  static_assert(
+    [] {
+      TracerPidParser splitKeyParser;
+      return feedChunk(splitKeyParser, StringView{"Name:\tapp\n"}) == TracerPidStatus::pending
+             && feedChunk(splitKeyParser, StringView{"Tracer"}) == TracerPidStatus::pending
+             && feedChunk(splitKeyParser, StringView{"P"}) == TracerPidStatus::pending
+             && feedChunk(splitKeyParser, StringView{"id:\t42\n"}) == TracerPidStatus::traced;
+    }(),
+    "TracerPidParser must carry a split key across chunks in a constant expression"
+  );
 }
 
 TEST_CASE("detail/tracer_pid_parser/carries_split_value_across_chunks") {
@@ -104,6 +171,21 @@ TEST_CASE("detail/tracer_pid_parser/carries_split_value_across_chunks") {
   CHECK(feedChunk(zero, StringView{"TracerPid:"}) == TracerPidStatus::pending);
   CHECK(feedChunk(zero, StringView{"\t0"}) == TracerPidStatus::pending);
   CHECK(feedChunk(zero, StringView{"\n"}) == TracerPidStatus::untraced);
+
+  static_assert(
+    [] {
+      TracerPidParser splitValueParser;
+      TracerPidParser zeroParser;
+      return feedChunk(splitValueParser, StringView{"TracerPid:\t0"}) == TracerPidStatus::pending
+             && feedChunk(splitValueParser, StringView{"0"}) == TracerPidStatus::pending
+             && feedChunk(splitValueParser, StringView{"1"}) == TracerPidStatus::pending
+             && feedChunk(splitValueParser, StringView{"\n"}) == TracerPidStatus::traced
+             && feedChunk(zeroParser, StringView{"TracerPid:"}) == TracerPidStatus::pending
+             && feedChunk(zeroParser, StringView{"\t0"}) == TracerPidStatus::pending
+             && feedChunk(zeroParser, StringView{"\n"}) == TracerPidStatus::untraced;
+    }(),
+    "TracerPidParser must carry a split value across chunks in a constant expression"
+  );
 }
 
 } // namespace toy::detail

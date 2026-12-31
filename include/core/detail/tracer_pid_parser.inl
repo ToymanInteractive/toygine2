@@ -40,7 +40,8 @@ constexpr TracerPidStatus TracerPidParser::feed(const span<const char> chunk) no
           _positive = true;
 
         continue;
-      }
+      } else if (byte != '\n')
+        return TracerPidStatus::untraced;
 
       return _positive ? TracerPidStatus::traced : TracerPidStatus::untraced;
     }
