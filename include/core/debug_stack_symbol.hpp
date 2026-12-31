@@ -45,7 +45,8 @@ namespace toy::debug {
 
   * **Aggregate initialization**: no constructor, so designated initializers name all four fields.
   * **Owned text**: \c name and \c image keep their characters inside the object, cut to capacity when longer.
-  * **Source form**: \c name carries the demangled name when demangling succeeds and the result fits.
+  * **Source form**: \c name carries the demangled name when demangling succeeds, otherwise the linker spelling; both
+    are cut to capacity when longer.
 
   \section stack_symbol_usage Usage Example
 

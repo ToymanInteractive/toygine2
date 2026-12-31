@@ -66,7 +66,7 @@ StringView imageFileName(StringView path) noexcept {
 }
 
 /*!
-  \brief Returns \a name in source form when it demangles and fits, otherwise \a name cut to capacity.
+  \brief Returns \a name in source form when it demangles, otherwise its linker spelling, cut to capacity.
 
   \param name  Symbol name the linker emitted.
 

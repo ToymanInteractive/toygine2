@@ -30,6 +30,8 @@
 #ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_LINUX_HPP_
 #define INCLUDE_PLATFORMS_PLATFORM_CONFIG_LINUX_HPP_
 
+#include <cstdio>
+
 #include <errno.h>
 #include <unistd.h>
 
