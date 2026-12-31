@@ -160,6 +160,7 @@ set(HDR_CORE_LIST
     include/core/debug.hpp
     include/core/debug_stack_frame.hpp
     include/core/debug_stack_symbol.hpp
+    include/core/detail/debug_utils.hpp
     include/core/detail/fixed_string_storage.hpp
     include/core/detail/format_arg.hpp
     include/core/detail/format_arg_type.hpp
@@ -173,6 +174,8 @@ set(HDR_CORE_LIST
     include/core/detail/log_sink_adapter.hpp
     include/core/detail/string_storage.hpp
     include/core/detail/string_utils.hpp
+    include/core/detail/tracer_pid_parser.hpp
+    include/core/detail/tracer_pid_status.hpp
     include/core/format.hpp
     include/core/format_custom.hpp
     include/core/log_backend.hpp
@@ -195,6 +198,7 @@ set(INL_CORE_LIST
     include/core/chrono_stopwatch.inl
     include/core/chrono_time_stamp.inl
     include/core/log_backend.inl
+    include/core/detail/debug_utils.inl
     include/core/detail/fixed_string_storage.inl
     include/core/detail/format_arg.inl
     include/core/detail/format_context.inl
@@ -204,6 +208,7 @@ set(INL_CORE_LIST
     include/core/detail/format_to.inl
     include/core/detail/log_sink_adapter.inl
     include/core/detail/string_utils.inl
+    include/core/detail/tracer_pid_parser.inl
     include/core/format.inl
     include/core/string_view.inl
     include/core/string.inl)
@@ -258,8 +263,10 @@ elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
 
   list(APPEND SRC_CORE_LIST src/core/assertion_stub.cpp
                             src/core/chrono_posix.cpp
-                            src/core/debug_stub.cpp
+                            src/core/debug_linux.cpp
                             src/core/log_sink_posix.cpp)
+
+  list(APPEND LIB_LIST ${CMAKE_DL_LIBS})
 
   list(APPEND SRC_APPLICATION_LIST src/application/base_application_posix.cpp)
 
@@ -530,8 +537,8 @@ if (PROJECT_IS_TOP_LEVEL)
   set(CPACK_ARCHIVE_COMPONENT_INSTALL ON)
   set(CPACK_COMPONENTS_GROUPING ONE_PER_GROUP)
 
-  # One group today, so one archive. The symbols step adds a 'debug' group holding a 'symbols' component; the group is
-  # named 'debug' so it never collides with that component name.
+  # One group today, so one archive. Debug info stays inside it: library members carry DWARF in every configuration,
+  # and macOS bundles ship a dSYM alongside.
   set(CPACK_COMPONENT_EDITOR_GROUP runtime)
   set(CPACK_COMPONENT_HEADERS_GROUP runtime)
   set(CPACK_COMPONENT_LIBRARY_GROUP runtime)

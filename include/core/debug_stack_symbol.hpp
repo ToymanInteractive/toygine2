@@ -45,7 +45,8 @@ namespace toy::debug {
 
   * **Aggregate initialization**: no constructor, so designated initializers name all four fields.
   * **Owned text**: \c name and \c image keep their characters inside the object, cut to capacity when longer.
-  * **Source form**: \c name carries the demangled name when demangling succeeds and the result fits.
+  * **Source form**: \c name holds the demangled name when demangling succeeds, otherwise the linker spelling, cut to
+    capacity when longer.
 
   \section stack_symbol_usage Usage Example
 
@@ -72,8 +73,12 @@ namespace toy::debug {
   * **Memory safety**: the object allocates nothing; only toy::debug::resolve() allocates while demangling.
   * **Exception safety**: no operation throws; exceptions are off in the build.
 
-  \note Where the image keeps no symbol for the enclosing function, as in a build stripped of non-global symbols, the
-        name belongs to the function that precedes it in link order.
+  \note On Linux, the lookup reads the dynamic symbol table: \c static functions, anonymous-namespace functions, and
+        lambdas stay unnamed even when the image keeps them in \c .symtab; the lookup never falls back to a preceding
+        symbol.
+  \note On macOS, when the image keeps global symbols but none for the enclosing function, as in a build stripped of
+        non-global symbols, the name comes from the function before it in link order, and the offset counts from that
+        function's start.
 
   \warning A file name longer than 255 bytes is cut, so it no longer names the image on disk.
 
@@ -81,8 +86,8 @@ namespace toy::debug {
   \sa \ref toy::debug::StackFrame
 */
 struct StackSymbol {
-  FixedString<256> name;      ///< Demangled name, or raw linker name cut to capacity; empty where the image keeps none.
-  FixedString<256> image;     ///< File name of the image holding the call site, cut to capacity.
+  FixedString<256> name;  ///< Demangled name or linker spelling, cut to capacity; empty where the lookup finds none.
+  FixedString<256> image; ///< File name of the image holding the call site, cut to capacity.
   const void *     imageBase; ///< Address the loader placed the image at.
   size_t           offset;    ///< Bytes from the start of \c name, or from \c imageBase when \c name is empty.
 };

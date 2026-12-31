@@ -73,7 +73,7 @@ void write(StringView text) noexcept;
   \brief Returns the frame at a depth below the caller.
 
   Captures the current stack and skips the frames internal to this API. Each backend fixes the capture depth (128 frames
-  on macOS).
+  on macOS and Linux).
 
   \param skip Number of caller frames to skip (default: \c 0, the immediate caller).
 
@@ -89,8 +89,9 @@ void write(StringView text) noexcept;
 /*!
   \brief Returns the frame one step closer to the stack root than \a frame.
 
-  Re-reads the stack on every call. Walking inside the same function that called toy::debug::topStackFrame() keeps the
-  indices in step; calling from deeper in the stack shifts them.
+  Re-reads the stack on every call, so the walk must stay at the depth of the toy::debug::topStackFrame() call that
+  produced \a frame. Walking within that function keeps the indices in step; calling from a helper or any other depth
+  shifts them.
 
   \param frame Frame returned by toy::debug::topStackFrame() or a previous call to this function.
 
@@ -111,8 +112,7 @@ void write(StringView text) noexcept;
 
   Reads only the return address of \a frame, so a frame can be resolved after the walk that returned it has ended.
   Where the image keeps its symbols, the nearest symbol is the enclosing function. A C++ name arrives in source form
-  when demangling succeeds and the result fits the name storage; otherwise it keeps the linker spelling, cut to 255
-  bytes.
+  when demangling succeeds, otherwise in its linker spelling; names longer than 255 bytes are cut.
 
   \param frame Frame whose call site to resolve.
 
@@ -124,6 +124,9 @@ void write(StringView text) noexcept;
   \note The lookup runs inside the dynamic linker and may stall while another thread loads or unloads an image.
   \note Keep it out of the engine's frame loop, the mixer callback, and signal handlers: the lookup may stall and
         demangling allocates.
+  \note On Linux, the lookup searches only the dynamic symbol table. \c Debug and \c RelWithDebInfo executables link
+        with \c -rdynamic, which exports global and weak symbols; \c static functions, anonymous-namespace functions,
+        and lambdas stay unnamed.
 
   \sa toy::debug::topStackFrame()
   \sa toy::debug::nextStackFrame()

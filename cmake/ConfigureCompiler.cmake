@@ -224,9 +224,14 @@ add_compile_options(
   "$<$<COMPILE_LANG_AND_ID:C,GNU>:-fsigned-char>"
   "$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-fsigned-char;-fchar8_t;-fconcepts-diagnostics-depth=2;-fdiagnostics-all-candidates;-fno-gnu-keywords;-fno-rtti>")
 
-if (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD" OR TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GBA"
-    OR TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo DS")
+if (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD" OR TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GBA" OR TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo DS")
+  # Console targets run single-threaded, so local static initialization needs no thread-safe guards
   add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-fno-threadsafe-statics>")
+endif ()
+
+if (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
+  # Debug and RelWithDebInfo Linux executables export symbols so dladdr() can name stack frames
+  add_link_options("$<$<CONFIG:Debug,RelWithDebInfo>:-rdynamic>")
 endif ()
 
 #-----------------------------------------------------------------------------------------------------------------------

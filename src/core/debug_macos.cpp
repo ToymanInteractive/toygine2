@@ -23,6 +23,7 @@
 */
 
 #include "core.hpp"
+#include "core/detail/debug_utils.hpp"
 
 namespace toy::debug {
 
@@ -35,54 +36,22 @@ constexpr size_t stackFrameCapacity = 128;
 constexpr size_t hiddenStackFrames = 1;
 
 /*!
-  \brief Copies \a text into \a destination, cut to the destination capacity.
-
-  \param destination  String that receives the characters.
-  \param text         Characters to copy.
-*/
-void copyTruncated(FixedString<256> & destination, StringView text) noexcept {
-  const size_t count = min(text.size(), destination.capacity());
-
-  destination.resize_and_overwrite(count, [&text](char * out, size_t length) {
-    if (length > 0)
-      memcpy(out, text.data(), length);
-
-    return length;
-  });
-}
-
-/*!
-  \brief Takes the file name from an image path.
-
-  \param path  Image path reported by the dynamic linker.
-
-  \return Characters after the last \c '/', or all of \a path when there is no slash.
-*/
-StringView imageFileName(StringView path) noexcept {
-  if (const size_t slash = path.rfind('/'); slash != StringView::npos)
-    path.remove_prefix(slash + 1);
-
-  return path;
-}
-
-/*!
-  \brief Returns \a name in source form when it demangles and fits, otherwise \a name cut to capacity.
+  \brief Returns \a name in source form when it demangles, otherwise its linker spelling, cut to capacity.
 
   \param name  Symbol name the linker emitted.
 
-  \return The demangled name, or \a name cut to 255 bytes.
+  \return The demangled name when demangling succeeds, otherwise \a name; cut to 255 bytes.
 */
 FixedString<256> demangleName(StringView name) noexcept {
   FixedString<256> result;
-  copyTruncated(result, name);
+  detail::copyTruncated(result, name);
 
   if (name.starts_with("_Z")) {
     size_t length = 0;
     int    status = 0;
-    // The runtime aborts on a short caller buffer, so it allocates and this call frees.
+    // __cxa_demangle aborts on a short caller buffer, so pass nullptr and free the returned buffer.
     if (char * demangled = abi::__cxa_demangle(name.c_str(), nullptr, &length, &status); demangled != nullptr) {
-      if (const StringView text{demangled}; text.size() <= result.capacity())
-        copyTruncated(result, text);
+      detail::copyTruncated(result, StringView{demangled});
 
       std::free(demangled);
     }
@@ -114,7 +83,7 @@ void write(StringView text) noexcept {
   funlockfile(stderr);
 }
 
-std::optional<StackFrame> topStackFrame(size_t skip) noexcept {
+[[gnu::noinline]] std::optional<StackFrame> topStackFrame(size_t skip) noexcept {
   if (skip >= stackFrameCapacity - hiddenStackFrames)
     return std::nullopt;
 
@@ -131,7 +100,7 @@ std::optional<StackFrame> topStackFrame(size_t skip) noexcept {
   return StackFrame{.index = skip, .returnAddress = buffer[rawIndex]};
 }
 
-std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept {
+[[gnu::noinline]] std::optional<StackFrame> nextStackFrame(const StackFrame & frame) noexcept {
   if (frame.index >= stackFrameCapacity)
     return std::nullopt;
 
@@ -168,7 +137,7 @@ std::optional<StackSymbol> resolve(const StackFrame & frame) noexcept {
     start       = static_cast<const char *>(info.dli_saddr);
   }
   if (info.dli_fname != nullptr)
-    copyTruncated(symbol.image, imageFileName(StringView{info.dli_fname}));
+    detail::copyTruncated(symbol.image, detail::imageFileName(StringView{info.dli_fname}));
 
   symbol.offset = static_cast<size_t>(bit_cast<uintptr_t>(callSite) - bit_cast<uintptr_t>(start));
 

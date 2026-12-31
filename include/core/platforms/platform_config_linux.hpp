@@ -30,7 +30,13 @@
 #ifndef INCLUDE_PLATFORMS_PLATFORM_CONFIG_LINUX_HPP_
 #define INCLUDE_PLATFORMS_PLATFORM_CONFIG_LINUX_HPP_
 
+#include <cstdio>
+
+#include <cxxabi.h>
+#include <dlfcn.h>
 #include <errno.h>
+#include <execinfo.h>
+#include <fcntl.h>
 #include <unistd.h>
 
 namespace toy::platform::detail {

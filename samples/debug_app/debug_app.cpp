@@ -22,9 +22,11 @@
   \brief  Debug API sample: debugger detection, debug channel output, stack walk, and breakpoint.
 
   Reports whether a debugger is attached, writes a line with toy::debug::write(), and walks the call stack, printing
-  each frame resolved through toy::debug::resolve() as a source-form name, an image file name, and the image's load
-  address for symbolication against a dSYM. With \c TOYGINE_DEBUG defined and a debugger attached, it also expands
-  \c TOYGINE_DEBUG_BREAK(). IMPLEMENT_TERMINAL_APP supplies the entry point on every target.
+  each frame resolved through toy::debug::resolve(). A resolved frame prints its return address, image file name, and
+  image load address for offline symbolication with a dSYM or debug info; a named frame also prints the symbol name
+  and the offset from its start. A frame the lookup cannot resolve prints only its return address. With
+  \c TOYGINE_DEBUG defined and a debugger attached, it also expands \c TOYGINE_DEBUG_BREAK(). IMPLEMENT_TERMINAL_APP
+  supplies the entry point on every target.
 */
 
 #include "toygine.hpp"
@@ -59,8 +61,8 @@ bool DebugApp::runInternal() noexcept {
       writeOutputLine(toy::format<1024>("  #{} {} in {} (load {})", frame->index, frame->returnAddress, symbol->image,
                                         symbol->imageBase));
     else
-      writeOutputLine(toy::format<1024>("  #{} {} +{} in {}", frame->index, symbol->name, symbol->offset,
-                                        symbol->image));
+      writeOutputLine(toy::format<1024>("  #{} {} in {} (load {}) {} +{}", frame->index, frame->returnAddress,
+                                        symbol->image, symbol->imageBase, symbol->name, symbol->offset));
   }
   if (!captured)
     writeOutputLine(toy::StringView{"  no frames captured"});
