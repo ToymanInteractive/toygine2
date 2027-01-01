@@ -163,7 +163,7 @@ function(terminal_application target)
   elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo Wii U")
     wut_create_rpx(${target})
   elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
-    # No extra packaging: the cartridge add_executable() already produces the ROM.
+    md_create_rom(${target})
   elseif (NOT TOYGINE_TARGET_PLATFORM_IS_DESKTOP)
     message(FATAL_ERROR "Unsupported TOYGINE_TARGET_PLATFORM: ${TOYGINE_TARGET_PLATFORM}")
   endif ()

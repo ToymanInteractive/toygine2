@@ -36,3 +36,34 @@ include_directories(BEFORE ${CLOWNMDSDK_OVERLAY_DIR}/include)
 
 list(APPEND SRC_LIST ${PLATFORM_SRC_EXTERN_LIST})
 list(APPEND HDR_LIST ${PLATFORM_HDR_EXTERN_LIST})
+
+#[=======================================================================[.rst:
+md_create_rom
+-------------
+
+Separate a Sega MD build into a raw ROM and an ELF companion.
+
+.. command:: md_create_rom
+
+  Link the target as an ELF, then convert that ELF to the raw cartridge image over ``.bin``, leaving the ELF beside
+  it as ``.elf`` for offline symbolization.
+
+  .. code-block:: cmake
+
+    md_create_rom(<target>)
+#]=======================================================================]
+function(md_create_rom target)
+  find_program(TOYGINE_M68K_OBJCOPY m68k-elf-objcopy PATHS ${CLOWNMDSDK_ROOT}/bin NO_DEFAULT_PATH REQUIRED)
+
+  # cartridge.ld pins OUTPUT_FORMAT(binary); this flips the same link to ELF so symtab and DWARF survive into .elf.
+  target_link_options(${target} PRIVATE "LINKER:--oformat=elf32-m68k")
+
+  add_custom_command(TARGET ${target} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:${target}>"
+                                     "$<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.elf"
+    COMMAND ${TOYGINE_M68K_OBJCOPY} -O binary "$<TARGET_FILE_DIR:${target}>/$<TARGET_FILE_BASE_NAME:${target}>.elf"
+            "$<TARGET_FILE:${target}>"
+    COMMENT "Converting $<TARGET_FILE_BASE_NAME:${target}> to a raw ROM beside its ELF companion"
+    VERBATIM
+  )
+endfunction()

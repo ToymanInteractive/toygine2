@@ -1,0 +1,76 @@
+/*
+  Overlay of the ClownMDSDK cartridge linker script (SDK v4.0.0, cartridge.ld), kept under thirdparty per the
+  dependency rules. Diff from upstream: the sections crtbegin.o references (.dtors, .fini, .eh_frame,
+  .tm_clone_table) move out of /DISCARD/ into a NOLOAD section parked past the 4 MiB ROM window, so a link that
+  emits ELF (md_create_rom, --oformat=elf32-m68k) resolves its relocations while the raw ROM stays byte-identical
+  to the upstream script's output. Update this copy together with the ClownMDSDK version bump.
+*/
+STARTUP(crt0-cartridge.o)
+ # This is needed so that _EntryPoint is not
+ # optimised-away due to being "unused".
+ENTRY(_EntryPoint)
+OUTPUT_FORMAT(binary)
+
+MEMORY
+{
+	ROM (rx) : ORIGIN = 0x00000000, LENGTH = 4M
+	RAM (rwx) : ORIGIN = 0xFFFF0000, LENGTH = 64K
+}
+
+SECTIONS
+{
+	.rom : {
+		*(.text.init)  # crt0-cartridge.s
+		*(.init)       # Global constructors
+		*(.text.entry) # _EntryPoint
+		*(.text)
+		*(.text.*)
+		*(.rodata)
+		*(.rodata.*)
+		. = ALIGN(4);
+		*(.ctors)
+		. = ALIGN(4);
+	} > ROM
+
+	.ram : {
+		. = ALIGN(2);
+_DATA_ROM_START_ = LOADADDR(.ram);
+_DATA_RAM_START_ = .;
+		*(.data)
+		*(.data.*)
+		. = ALIGN(4);
+_DATA_RAM_END_ = .;
+_DATA_SIZE_ = ABSOLUTE(_DATA_RAM_END_ - _DATA_RAM_START_);
+_DATA_LOOP_COUNT_ = ABSOLUTE(_DATA_SIZE_ / 16);
+_DATA_LOOP_OFFSET_ = ABSOLUTE(-(_DATA_SIZE_ % 16 / 4 * 2));
+		. = ALIGN(2);
+	} > RAM AT> ROM
+
+	.bss : {
+_BSS_START_ = .;
+		*(.bss)
+		*(.bss.*)
+		. = ALIGN(4);
+_BSS_END_ = .;
+_BSS_SIZE_ = ABSOLUTE(_BSS_END_ - _BSS_START_);
+_BSS_LOOP_COUNT_ = ABSOLUTE(_BSS_SIZE_ / 16);
+_BSS_LOOP_OFFSET_ = ABSOLUTE(-(_BSS_SIZE_ % 16 / 4 * 2));
+	} > RAM
+
+	.elf_only 0x00000000 (NOLOAD) : {
+		*(.dtors)
+		*(.fini)
+		*(.eh_frame)
+		*(.tm_clone_table)
+	}
+
+	/DISCARD/ : {
+		*(.comment)
+		*(.debug_str)
+		*(.debug_line)
+		*(.debug_line_str)
+		*(.debug_info)
+		*(.debug_abbrev)
+		*(.debug_aranges)
+	}
+}
