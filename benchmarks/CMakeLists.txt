@@ -144,6 +144,8 @@ else ()
       message(STATUS "mgba-headless not found: the benchmark ROM is built without a target that runs it")
     endif ()
   elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Sega MD")
+    md_create_rom(${TOYGINE_LIBRARY_NAME}-benchmarks)
+
     find_program(TOYGINE_CLOWNMDSDK_ASL asl PATHS ${CLOWNMDSDK_ROOT}/bin NO_DEFAULT_PATH REQUIRED)
     find_program(TOYGINE_CLOWNMDSDK_P2BIN p2bin PATHS ${CLOWNMDSDK_ROOT}/bin NO_DEFAULT_PATH REQUIRED)
 

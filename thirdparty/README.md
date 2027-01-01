@@ -38,6 +38,7 @@ Overlay over the installed ClownMDSDK toolchain: a file here wins over the SDK's
 
 Local files, MIT like the engine:
 
+- `cartridge.ld`, an overlay of the SDK's cartridge linker script: `md_create_rom()` swaps it in as the sole `-T` script. Diff from upstream: the sections `crtbegin.o` references (`.dtors`, `.fini`, `.eh_frame`, `.tm_clone_table`) move into a `NOLOAD` section parked past the ROM window (`crtend.o`'s empty end-marker sections go to address `0`, so the raw ROM stays byte-identical to the upstream script's output), and `.debug_*` leave `/DISCARD/`, so the ELF companion keeps DWARF. Update it together with the ClownMDSDK version bump
 - `include/cstring`, `include/string.h`, `src/string.c`
 - `src/string.c` also replaces the SDK's `memcpy`, `memmove` and `memset`: the SDK's `memmove` always copies front to back and corrupts an overlapping move to a higher address, and all three share one object in its `libc.a`, so defining `memmove` alone collides with the SDK's copy at link time
 - `memcpy`, `memset` and `memcmp` in `src/string.c` are 68000 assembly. They save no registers and take their arguments in the toolchain's registers (`a0`, `a1`, `d0`, `d1`); sizes of 64 KiB and more fall back to the C functions `_MemcpyLarge`, `_MemsetLarge` and `_MemcmpLarge`

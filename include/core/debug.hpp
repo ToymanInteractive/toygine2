@@ -80,7 +80,8 @@ void write(StringView text) noexcept;
   \return The frame whose toy::debug::StackFrame::index equals \a skip, or \c std::nullopt when \a skip reaches past the
           end of the stack or the capture depth. The stub always returns \c std::nullopt.
 
-  \note The call captures into a fixed stack array and allocates nothing.
+  \note The call captures into a fixed stack array. On Linux, the first stack capture in a process may allocate while
+        the C runtime loads its unwinder; later calls allocate nothing.
 
   \sa toy::debug::nextStackFrame()
 */
@@ -101,7 +102,8 @@ void write(StringView text) noexcept;
   \pre \a frame was returned by this API on the calling thread, and the walk runs at the same stack depth as the call
        that produced it.
 
-  \note Each call captures the stack again into a fixed stack array and allocates nothing.
+  \note Each call captures the stack again into a fixed stack array. On Linux, the first stack capture in a process may
+        allocate while the C runtime loads its unwinder; later calls allocate nothing.
 
   \sa toy::debug::topStackFrame()
 */
