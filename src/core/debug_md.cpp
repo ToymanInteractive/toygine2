@@ -42,6 +42,9 @@ constexpr uintptr_t romAddressHigh = 0x3FFFFF;
 constexpr uintptr_t ramAddressLow  = 0xFF0000;
 constexpr uintptr_t ramAddressHigh = 0xFFFFFF;
 
+/// The bus is 24-bit: a stack pointer that wrapped past zero carries upper bits the windows must ignore.
+constexpr uintptr_t addressMask = 0x00FFFFFF;
+
 /// Bytes one stack frame occupies: the saved frame pointer and the return address.
 constexpr size_t stackFrameFootprint = 2 * sizeof(void *);
 
@@ -49,16 +52,18 @@ constexpr size_t stackFrameFootprint = 2 * sizeof(void *);
 constexpr uintptr_t lastFramePointerAddress = ramAddressHigh - stackFrameFootprint + 1;
 
 /*!
-  \brief Reports whether \a address lies within the inclusive window bounds.
+  \brief Reports whether \a address lies within the inclusive window bounds once cut to the 24-bit bus.
 
-  \param address  Address to classify.
+  \param address  Address to classify, upper bits beyond the bus allowed.
   \param low      Lowest address of the window.
   \param high     Highest address of the window.
 
-  \return \c true when \a address falls inside \a low and \a high, both inclusive.
+  \return \c true when the bus address of \a address falls inside \a low and \a high, both inclusive.
 */
 bool addressInWindow(uintptr_t address, uintptr_t low, uintptr_t high) noexcept {
-  return address >= low && address <= high;
+  const uintptr_t busAddress = address & addressMask;
+
+  return busAddress >= low && busAddress <= high;
 }
 
 /*!

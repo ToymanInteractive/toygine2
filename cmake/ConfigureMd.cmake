@@ -55,8 +55,21 @@ Separate a Sega MD build into a raw ROM and an ELF companion.
 function(md_create_rom target)
   find_program(TOYGINE_M68K_OBJCOPY m68k-elf-objcopy PATHS ${CLOWNMDSDK_ROOT}/bin NO_DEFAULT_PATH REQUIRED)
 
-  # cartridge.ld pins OUTPUT_FORMAT(binary); this flips the same link to ELF so symtab and DWARF survive into .elf.
-  target_link_options(${target} PRIVATE "LINKER:--oformat=elf32-m68k")
+  # The upstream cartridge.ld discards the sections crtbegin.o references, which an ELF link must resolve, so the
+  # SDK's script is swapped for the overlay one, which keeps them out of the raw image while resolving the links.
+  set(sdkScript "-T${CLOWNMDSDK_ROOT}/cartridge.ld")
+  get_target_property(linkOptions ${target} LINK_OPTIONS)
+  list(FIND linkOptions "${sdkScript}" sdkScriptIndex)
+  if (sdkScriptIndex EQUAL -1)
+    message(FATAL_ERROR "md_create_rom: ${target} carries no ${sdkScript}; check the ClownMDSDK add_executable()")
+  endif ()
+  list(REMOVE_AT linkOptions ${sdkScriptIndex})
+  list(APPEND linkOptions "-T${CLOWNMDSDK_OVERLAY_DIR}/cartridge.ld")
+  set_property(TARGET ${target} PROPERTY LINK_OPTIONS "${linkOptions}")
+
+  # The script pins OUTPUT_FORMAT(binary); this flips the same link to ELF so symtab and DWARF survive into .elf.
+  # The ELF segment permissions are metadata: a cartridge ROM is inherently RWX, so the new link warning is noise.
+  target_link_options(${target} PRIVATE "LINKER:--oformat=elf32-m68k" "LINKER:--no-warn-rwx-segments")
 
   add_custom_command(TARGET ${target} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:${target}>"
