@@ -204,13 +204,6 @@
             }
         },
         {
-            "name": "no-assertions",
-            "hidden": true,
-            "environment": {
-                "CXXFLAGS": "$penv{CXXFLAGS} -DTOYGINE_ASSERTIONS_DISABLE"
-            }
-        },
-        {
             "name": "windows-msvc-x64",
             "displayName": "Windows x64",
             "description": "ToyGine 2 Windows MSVC Build",
@@ -362,12 +355,11 @@
         {
             "name": "macos-benchmarks",
             "displayName": "macOS benchmarks",
-            "description": "ToyGine 2 MacOS Benchmarks Build (RelWithDebInfo, assertions compiled out)",
+            "description": "ToyGine 2 MacOS Benchmarks Build (Release, assertions compiled out)",
             "inherits": [
-                "type-release",
+                "type-shipping",
                 "platform-macos",
                 "with-benchmarks",
-                "no-assertions",
                 "base"
             ]
         },
@@ -415,12 +407,11 @@
         {
             "name": "linux-benchmarks",
             "displayName": "Linux benchmarks",
-            "description": "ToyGine 2 Linux Benchmarks Build (RelWithDebInfo, assertions compiled out)",
+            "description": "ToyGine 2 Linux Benchmarks Build (Release, assertions compiled out)",
             "inherits": [
-                "type-release",
+                "type-shipping",
                 "platform-linux",
                 "with-benchmarks",
-                "no-assertions",
                 "base"
             ]
         },
@@ -466,12 +457,11 @@
         {
             "name": "md-benchmarks",
             "displayName": "Sega MegaDrive benchmarks",
-            "description": "ToyGine 2 Sega MegaDrive Benchmarks Build (RelWithDebInfo, assertions compiled out)",
+            "description": "ToyGine 2 Sega MegaDrive Benchmarks Build (Release, assertions compiled out)",
             "inherits": [
-                "type-release",
+                "type-shipping",
                 "platform-md",
                 "with-benchmarks",
-                "no-assertions",
                 "base"
             ]
         },
@@ -517,12 +507,11 @@
         {
             "name": "gba-benchmarks",
             "displayName": "Nintendo GBA benchmarks",
-            "description": "ToyGine 2 Nintendo GBA Benchmarks Build (RelWithDebInfo, assertions compiled out)",
+            "description": "ToyGine 2 Nintendo GBA Benchmarks Build (Release, assertions compiled out)",
             "inherits": [
-                "type-release",
+                "type-shipping",
                 "platform-gba",
                 "with-benchmarks",
-                "no-assertions",
                 "base"
             ]
         },
