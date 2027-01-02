@@ -235,7 +235,7 @@ jobs:
             cmake --build --preset "${{ matrix.cmake_preset_group }}-debug" --target toygine
           fi
 
-      - name: Build engine lib shipping
+      - name: Build shipping
         run: |
           cmake --preset "${{ matrix.cmake_preset_group }}-shipping"
           cmake --build --preset "${{ matrix.cmake_preset_group }}-shipping"
@@ -245,39 +245,48 @@ jobs:
         run: |
           set -euo pipefail
 
-          cpack --preset "$CMAKE_PRESET"
+          preset="$CMAKE_PRESET"
+          cpack --preset "$preset"
 
-          # Repacks the release archive with the debug and shipping engine libraries added to lib/.
-          archives=("out/package/$CMAKE_PRESET"/*.zip)
+          archives=("out/package/$preset"/*.zip)
           if [[ ${#archives[@]} -ne 1 || ! -f "${archives[0]}" ]]; then
-            echo "Expected exactly one archive in out/package/$CMAKE_PRESET, found: ${archives[*]}" >&2
+            echo "Expected exactly one archive in out/package/$preset, found: ${archives[*]}" >&2
             exit 1
           fi
           archive_name=$(basename "${archives[0]}")
           top_dir="${archive_name%.zip}"
           repack_dir=out/package/repack
+          package_dir="$repack_dir/$top_dir"
 
           rm -rf "$repack_dir"
           mkdir -p "$repack_dir"
-          cmake -E chdir "$repack_dir" cmake -E tar xf "../$CMAKE_PRESET/$archive_name"
+          cmake -E chdir "$repack_dir" cmake -E tar xf "../$preset/$archive_name"
 
+          # Repacks the RelWithDebInfo archive with the Release install and the Debug engine library added.
           debug_dir="out/build/${{ matrix.cmake_preset_group }}-debug"
           if [[ "${{ matrix.multi_config }}" == "true" ]]; then
-            debug_dir="out/build/$CMAKE_PRESET"
+            debug_dir="out/build/$preset"
           fi
-          cmake --install "$debug_dir" --config Debug --component library --prefix "$repack_dir/$top_dir"
-          cmake --install "out/build/${{ matrix.cmake_preset_group }}-shipping" --config Release --component library --prefix "$repack_dir/$top_dir"
+          cmake --install "out/build/${{ matrix.cmake_preset_group }}-shipping" --config Release --prefix "$package_dir"
+          cmake --install "$debug_dir" --config Debug --component library --prefix "$package_dir"
+
+          # A platform that named no file with its configuration postfix fails here instead of shipping half an archive.
+          if ! ls "$package_dir"/bin/*-rd* "$package_dir"/lib/*-d.* "$package_dir"/lib/*-rd.* > /dev/null 2>&1; then
+            echo "Expected -rd files in bin/ and -d, -rd libraries in lib/, found:" >&2
+            ls -R "$package_dir"/bin "$package_dir"/lib >&2 || true
+            exit 1
+          fi
 
           rm "${archives[0]}"
-          cmake -E chdir "$repack_dir" cmake -E tar cf "../$CMAKE_PRESET/$archive_name" --format=zip "$top_dir"
+          cmake -E chdir "$repack_dir" cmake -E tar cf "../$preset/${top_dir}-shipping.zip" --format=zip "$top_dir"
           rm -rf "$repack_dir"
 
-      - name: Upload runtime artifact
+      - name: Upload shipping artifact
         if: ${{ matrix.artifact_id != '' && github.event_name == 'pull_request' }}
         uses: actions/upload-artifact@v7.0.2
         with:
           path: ${{ github.workspace }}/out/package/${{ env.CMAKE_PRESET }}/*.zip
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: error
           archive: false
 
@@ -288,8 +297,7 @@ jobs:
       - name: Benchmarks
         if: ${{ matrix.run_benchmarks == 'true' }}
         run: |
-          cmake --preset "${{ matrix.cmake_preset_group }}-benchmarks"
-          cmake --build --preset "${{ matrix.cmake_preset_group }}-benchmarks" --target toygine-benchmarks-run | tee benchmarks.log
+          cmake --build --preset "${{ matrix.cmake_preset_group }}-shipping" --target toygine-benchmarks-run | tee benchmarks.log
           # Emulators exit with 0 even when the runner dies, so a log without '# done' is a failed run.
           grep -q '# done' benchmarks.log
           python3 tools/builder/bmf_from_csv.py benchmarks.log > benchmarks_bmf.json
