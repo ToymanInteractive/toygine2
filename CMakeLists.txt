@@ -537,7 +537,7 @@ if (PROJECT_IS_TOP_LEVEL)
   set(CPACK_COMPONENTS_GROUPING ONE_PER_GROUP)
 
   # One group today, so one archive. Debug info stays inside it: library members carry DWARF in every configuration,
-  # and macOS bundles ship a dSYM alongside.
+  # and Release installs strip Linux and macOS desktop applications and place their debug symbols beside them.
   set(CPACK_COMPONENT_EDITOR_GROUP runtime)
   set(CPACK_COMPONENT_HEADERS_GROUP runtime)
   set(CPACK_COMPONENT_LIBRARY_GROUP runtime)

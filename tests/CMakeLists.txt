@@ -88,7 +88,6 @@ if (TOYGINE_TESTS_RUNNER STREQUAL "doctest")
 
   doctest_discover_tests(${TOYGINE_LIBRARY_NAME}-units)
 else ()
-  # These consoles cannot load the ELF, so each converts it to its loader's image format; Sega MD is built above.
   if (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo GBA")
     gba_create_rom(${TOYGINE_LIBRARY_NAME}-units)
   elseif (TOYGINE_TARGET_PLATFORM STREQUAL "Nintendo DS")
