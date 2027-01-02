@@ -30,8 +30,8 @@ Declare terminal app executable targets shared by engine samples and tests.
 
 .. command:: terminal_application
 
-  Create a terminal app executable, stamp it with application version definitions, and apply per-platform
-  packaging (for example, Game Boy Advance ROM generation).
+  Create a terminal app executable, stamp it with application version definitions, apply per-platform packaging (for
+  example, Game Boy Advance ROM generation), and on desktop end the file name with the libraries' configuration postfix.
 
   .. code-block:: cmake
 
@@ -83,6 +83,11 @@ Declare terminal app executable targets shared by engine samples and tests.
   ``GBA_PAD``
     Pads the ROM to the next power-of-two size, which some cartridges and loaders expect.
 
+  On desktop platforms the executable's file name carries the libraries' postfix for its build configuration:
+  ``<target>-d`` in Debug, ``<target>-rd`` in RelWithDebInfo, nothing in Release. CMake initializes
+  ``<CONFIG>_POSTFIX`` on non-executable targets only, so the function sets the property itself. Console ROM names do
+  not change: ``install_application()`` adds the postfix when installing.
+
   The following variables, when set in the calling scope, are baked into the target as compile definitions:
 
   ``APP_VERSION_MAJOR``, ``APP_VERSION_MINOR``, ``APP_VERSION_PATCH``
@@ -109,6 +114,12 @@ function(terminal_application target)
   endif ()
 
   add_executable(${target} ${ARG_SOURCES})
+
+  # CMake initializes <CONFIG>_POSTFIX on libraries only, so the target takes the libraries' postfix by hand
+  if (TOYGINE_TARGET_PLATFORM_IS_DESKTOP)
+    set_target_properties(${target} PROPERTIES DEBUG_POSTFIX "${CMAKE_DEBUG_POSTFIX}"
+                                               RELWITHDEBINFO_POSTFIX "${CMAKE_RELWITHDEBINFO_POSTFIX}")
+  endif ()
 
   foreach (component MAJOR MINOR PATCH)
     if (DEFINED APP_VERSION_${component})
