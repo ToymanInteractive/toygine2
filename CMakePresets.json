@@ -204,13 +204,6 @@
             }
         },
         {
-            "name": "no-assertions",
-            "hidden": true,
-            "environment": {
-                "CXXFLAGS": "$penv{CXXFLAGS} -DTOYGINE_ASSERTIONS_DISABLE"
-            }
-        },
-        {
             "name": "windows-msvc-x64",
             "displayName": "Windows x64",
             "description": "ToyGine 2 Windows MSVC Build",
@@ -231,6 +224,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-windows-x64",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -255,6 +251,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-windows-x86",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -279,6 +278,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-windows-arm64",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -303,6 +305,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-macos-xcode",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -341,18 +346,20 @@
             "inherits": [
                 "type-shipping",
                 "platform-macos",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
         {
             "name": "macos-benchmarks",
             "displayName": "macOS benchmarks",
-            "description": "ToyGine 2 MacOS Benchmarks Build (RelWithDebInfo, assertions compiled out)",
+            "description": "ToyGine 2 MacOS Benchmarks Build (Release, assertions compiled out)",
             "inherits": [
-                "type-release",
+                "type-shipping",
                 "platform-macos",
                 "with-benchmarks",
-                "no-assertions",
                 "base"
             ]
         },
@@ -391,18 +398,20 @@
             "inherits": [
                 "type-shipping",
                 "platform-linux",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
         {
             "name": "linux-benchmarks",
             "displayName": "Linux benchmarks",
-            "description": "ToyGine 2 Linux Benchmarks Build (RelWithDebInfo, assertions compiled out)",
+            "description": "ToyGine 2 Linux Benchmarks Build (Release, assertions compiled out)",
             "inherits": [
-                "type-release",
+                "type-shipping",
                 "platform-linux",
                 "with-benchmarks",
-                "no-assertions",
                 "base"
             ]
         },
@@ -439,18 +448,20 @@
             "inherits": [
                 "type-shipping",
                 "platform-md",
+                "with-samples",
+                "with-tests",
+                "with-benchmarks",
                 "base"
             ]
         },
         {
             "name": "md-benchmarks",
             "displayName": "Sega MegaDrive benchmarks",
-            "description": "ToyGine 2 Sega MegaDrive Benchmarks Build (RelWithDebInfo, assertions compiled out)",
+            "description": "ToyGine 2 Sega MegaDrive Benchmarks Build (Release, assertions compiled out)",
             "inherits": [
-                "type-release",
+                "type-shipping",
                 "platform-md",
                 "with-benchmarks",
-                "no-assertions",
                 "base"
             ]
         },
@@ -487,18 +498,20 @@
             "inherits": [
                 "type-shipping",
                 "platform-gba",
+                "with-samples",
+                "with-tests",
+                "with-benchmarks",
                 "base"
             ]
         },
         {
             "name": "gba-benchmarks",
             "displayName": "Nintendo GBA benchmarks",
-            "description": "ToyGine 2 Nintendo GBA Benchmarks Build (RelWithDebInfo, assertions compiled out)",
+            "description": "ToyGine 2 Nintendo GBA Benchmarks Build (Release, assertions compiled out)",
             "inherits": [
-                "type-release",
+                "type-shipping",
                 "platform-gba",
                 "with-benchmarks",
-                "no-assertions",
                 "base"
             ]
         },
@@ -535,6 +548,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-nds",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -571,6 +586,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-3ds",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -607,6 +624,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-switch",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -641,6 +660,7 @@
             "inherits": [
                 "type-shipping",
                 "platform-n64",
+                "with-samples",
                 "base"
             ]
         },
@@ -677,6 +697,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-gamecube",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -713,6 +735,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-wii",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -749,6 +773,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-wii-u",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         }
@@ -827,7 +853,7 @@
         {
             "name": "macos-benchmarks",
             "configurePreset": "macos-benchmarks",
-            "inherits": "default-release"
+            "inherits": "default-shipping"
         },
         {
             "name": "linux-debug",
@@ -847,7 +873,7 @@
         {
             "name": "linux-benchmarks",
             "configurePreset": "linux-benchmarks",
-            "inherits": "default-release"
+            "inherits": "default-shipping"
         },
         {
             "name": "md-debug",
@@ -867,7 +893,7 @@
         {
             "name": "md-benchmarks",
             "configurePreset": "md-benchmarks",
-            "inherits": "default-release"
+            "inherits": "default-shipping"
         },
         {
             "name": "gba-debug",
@@ -887,7 +913,7 @@
         {
             "name": "gba-benchmarks",
             "configurePreset": "gba-benchmarks",
-            "inherits": "default-release"
+            "inherits": "default-shipping"
         },
         {
             "name": "nds-debug",

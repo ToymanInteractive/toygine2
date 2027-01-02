@@ -34,5 +34,28 @@ source_group("Platform\\Extern"      FILES ${PLATFORM_SRC_EXTERN_LIST}      ${PL
 
 include_directories(BEFORE ${CLOWNMDSDK_OVERLAY_DIR}/include)
 
+# LTO hides symbols defined in hand-written assembly from the linker and splits the short branches between the
+# assembly and its C helpers, so the overlay sources stay out of LTO while the SDK's Release build enables it.
+set_source_files_properties(${PLATFORM_SRC_EXTERN_LIST} PROPERTIES COMPILE_OPTIONS "-fno-lto")
+
 list(APPEND SRC_LIST ${PLATFORM_SRC_EXTERN_LIST})
 list(APPEND HDR_LIST ${PLATFORM_HDR_EXTERN_LIST})
+
+function(_md_strip_save_temps directory)
+  get_property(targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
+  foreach (target IN LISTS targets)
+    get_target_property(link_options ${target} LINK_OPTIONS)
+    if (link_options)
+      list(REMOVE_ITEM link_options "-save-temps=obj")
+      set_target_properties(${target} PROPERTIES LINK_OPTIONS "${link_options}")
+    endif ()
+  endforeach ()
+  get_property(subdirectories DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
+  foreach (subdirectory IN LISTS subdirectories)
+    _md_strip_save_temps("${subdirectory}")
+  endforeach ()
+endfunction()
+
+# ClownMDSDK adds -save-temps=obj to every executable link. Under LTO, parallel links of targets sharing
+# libtoygine.a race on the archive's deterministic temporary files, so strip the flag once all targets exist.
+cmake_language(DEFER CALL _md_strip_save_temps "${CMAKE_CURRENT_SOURCE_DIR}")

@@ -29,7 +29,8 @@ Install an application in the form the target platform runs.
 .. command:: install_application
 
   Add install rules for an executable target. Desktop platforms install the target itself; console platforms install
-  the packaged file the platform toolchain produces next to it (``.gba``, ``.nds``, ``.dol`` and so on).
+  the packaged file the platform toolchain produces next to it (``.gba``, ``.nds``, ``.dol`` and so on), under a name
+  that ends with the build configuration's postfix.
 
   .. code-block:: cmake
 
@@ -51,7 +52,10 @@ Install an application in the form the target platform runs.
   ``TOYGINE_TARGET_PLATFORM`` selects the installed file. On console platforms it is
   ``<BINARY_DIR>/<OUTPUT_NAME><suffix>``, with ``OUTPUT_NAME`` falling back to the target name; the devkitPro
   packaging commands write to the same path. The caller still runs the packaging command (``gba_create_rom()`` and
-  the like).
+  the like). The installed name is ``<OUTPUT_NAME>`` followed by ``CMAKE_DEBUG_POSTFIX`` in Debug and
+  ``CMAKE_RELWITHDEBINFO_POSTFIX`` in RelWithDebInfo, with nothing added in Release, so a RelWithDebInfo ROM ships
+  beside the Release one as ``<OUTPUT_NAME>-rd<suffix>``. A desktop target installs under its own file name, which
+  already carries the postfix (see ``terminal_application()``).
 #]=======================================================================]
 function(install_application target)
   cmake_parse_arguments(PARSE_ARGV 1 ARG
@@ -112,5 +116,12 @@ function(install_application target)
     endif ()
   endif ()
 
-  install(FILES "${binary_dir}/${output_name}${suffix}" DESTINATION ${ARG_DESTINATION} ${component_args})
+  # The toolchains name a console ROM after the target, so the configuration postfix joins the name at install time.
+  set(config_postfix "$<$<CONFIG:Debug>:${CMAKE_DEBUG_POSTFIX}>")
+  string(APPEND config_postfix "$<$<CONFIG:RelWithDebInfo>:${CMAKE_RELWITHDEBINFO_POSTFIX}>")
+
+  install(FILES "${binary_dir}/${output_name}${suffix}"
+          DESTINATION ${ARG_DESTINATION}
+          RENAME "${output_name}${config_postfix}${suffix}"
+          ${component_args})
 endfunction()
