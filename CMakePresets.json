@@ -231,6 +231,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-windows-x64",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -255,6 +258,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-windows-x86",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -279,6 +285,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-windows-arm64",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -303,6 +312,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-macos-xcode",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -341,6 +353,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-macos",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -391,6 +406,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-linux",
+                "with-editor",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -439,6 +457,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-md",
+                "with-samples",
+                "with-tests",
+                "with-benchmarks",
                 "base"
             ]
         },
@@ -487,6 +508,9 @@
             "inherits": [
                 "type-shipping",
                 "platform-gba",
+                "with-samples",
+                "with-tests",
+                "with-benchmarks",
                 "base"
             ]
         },
@@ -535,6 +559,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-nds",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -571,6 +597,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-3ds",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -607,6 +635,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-switch",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -641,6 +671,7 @@
             "inherits": [
                 "type-shipping",
                 "platform-n64",
+                "with-samples",
                 "base"
             ]
         },
@@ -677,6 +708,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-gamecube",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -713,6 +746,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-wii",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         },
@@ -749,6 +784,8 @@
             "inherits": [
                 "type-shipping",
                 "platform-wii-u",
+                "with-samples",
+                "with-tests",
                 "base"
             ]
         }
