@@ -46,7 +46,9 @@
   checks out of a Debug or RelWithDebInfo build and keeps the rest of \c TOYGINE_DEBUG.
 
   \note CMake has no option for it: pass \c -DTOYGINE_ASSERTIONS_DISABLE through the \c CXXFLAGS environment variable,
-        which adds to the toolchain flags, where \c -DCMAKE_CXX_FLAGS replaces them.
+        which adds to the toolchain flags. Only the first configure of a build tree reads \c CXXFLAGS; an existing
+        tree takes the definition through \c -DCMAKE_CXX_FLAGS appended to its cached flags, since replacing the cache
+        loses the toolchain flags.
   \warning Define \c TOYGINE_ASSERTIONS_DISABLE for the engine and every target that includes core.hpp, or for none: a
            consumer that keeps the checks calls toy::assertion::assertion(), which an engine built without them lacks,
            and the link fails.
