@@ -47,6 +47,10 @@ if (APPLE)
     src/vulkan_context.cpp
   )
 
+  # CMake ignores <CONFIG>_POSTFIX on app bundles, so the per-configuration output names carry the libraries' postfix
+  set_target_properties(editor PROPERTIES OUTPUT_NAME_DEBUG "editor${CMAKE_DEBUG_POSTFIX}"
+                                          OUTPUT_NAME_RELWITHDEBINFO "editor${CMAKE_RELWITHDEBINFO_POSTFIX}")
+
   # The window and menu backends are Objective-C++; ARC keeps the Cocoa object lifetimes correct.
   set_source_files_properties(src/main_menu.mm src/window.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 
@@ -62,7 +66,7 @@ if (APPLE)
     "-framework Metal"
   )
 
-  # The bundle is the whole artifact: everything the editor needs is inside editor.app. Its component joins the runtime
+  # The bundle is the whole artifact: everything the editor needs is inside it. Its component joins the runtime
   # group in the root CMakeLists, so it ships in the same archive as the library and the samples.
   install(TARGETS editor BUNDLE DESTINATION bin COMPONENT editor)
 endif ()
