@@ -28,7 +28,6 @@ project(ToyGine2
 set(TOYGINE_LIBRARY_NAME toygine)
 set(TOYGINE_SOURCE_PATH ${CMAKE_CURRENT_SOURCE_DIR})
 
-# To distinguish between debug and release builds
 set(CMAKE_DEBUG_POSTFIX "-d")
 set(CMAKE_RELWITHDEBINFO_POSTFIX "-rd")
 
