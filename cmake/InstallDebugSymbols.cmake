@@ -26,6 +26,11 @@ set(root "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
 cmake_path(APPEND root "${TOYGINE_DEBUG_SYMBOLS_EXECUTABLE}" OUTPUT_VARIABLE executable_path)
 cmake_path(APPEND root "${TOYGINE_DEBUG_SYMBOLS_FILE}" OUTPUT_VARIABLE symbols_path)
 
+# A relative install prefix, as the CI repack passes one, resolves against the process working directory; anchor the
+# paths so no command below depends on it.
+get_filename_component(executable_path "${executable_path}" ABSOLUTE)
+get_filename_component(symbols_path "${symbols_path}" ABSOLUTE)
+
 if (NOT EXISTS "${executable_path}")
   message(FATAL_ERROR "InstallDebugSymbols: installed executable not found: ${executable_path}")
 endif ()
@@ -47,6 +52,7 @@ if (TOYGINE_DEBUG_SYMBOLS_PLATFORM STREQUAL "Linux")
     COMMAND_ERROR_IS_FATAL ANY)
 elseif (TOYGINE_DEBUG_SYMBOLS_PLATFORM STREQUAL "macOS")
   cmake_path(APPEND root "${TOYGINE_DEBUG_SYMBOLS_SIGN_TARGET}" OUTPUT_VARIABLE sign_path)
+  get_filename_component(sign_path "${sign_path}" ABSOLUTE)
   file(REMOVE_RECURSE "${symbols_path}")
   execute_process(
     COMMAND "${TOYGINE_DEBUG_SYMBOLS_DSYMUTIL}" "${executable_path}" -o "${symbols_path}"
