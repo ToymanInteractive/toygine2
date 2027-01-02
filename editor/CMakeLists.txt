@@ -28,6 +28,7 @@ if (APPLE)
 endif ()
 
 include(ckdl)
+include(InstallApplication)
 
 if (APPLE)
   # Declares the Vulkan::Headers target over the vendored headers in thirdparty/vulkan.
@@ -68,7 +69,7 @@ if (APPLE)
 
   # The bundle is the whole artifact: everything the editor needs is inside it. Its component joins the runtime
   # group in the root CMakeLists, so it ships in the same archive as the library and the samples.
-  install(TARGETS editor BUNDLE DESTINATION bin COMPONENT editor)
+  install_application(editor COMPONENT editor)
 endif ()
 
 #-----------------------------------------------------------------------------------------------------------------------
