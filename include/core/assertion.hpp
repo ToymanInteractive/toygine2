@@ -45,8 +45,8 @@
   Requires \c TOYGINE_DEBUG and no \c TOYGINE_ASSERTIONS_DISABLE. Defining \c TOYGINE_ASSERTIONS_DISABLE compiles the
   checks out of a Debug or RelWithDebInfo build and keeps the rest of \c TOYGINE_DEBUG.
 
-  \note CMake has no option for it: the benchmark presets, such as \c gba-benchmarks, pass it in the \c CXXFLAGS
-        environment variable, which adds to the toolchain flags, where \c -DCMAKE_CXX_FLAGS replaces them.
+  \note CMake has no option for it: pass \c -DTOYGINE_ASSERTIONS_DISABLE through the \c CXXFLAGS environment variable,
+        which adds to the toolchain flags, where \c -DCMAKE_CXX_FLAGS replaces them.
   \warning Define \c TOYGINE_ASSERTIONS_DISABLE for the engine and every target that includes core.hpp, or for none: a
            consumer that keeps the checks calls toy::assertion::assertion(), which an engine built without them lacks,
            and the link fails.
