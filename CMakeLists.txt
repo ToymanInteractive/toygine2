@@ -29,8 +29,8 @@ set(TOYGINE_LIBRARY_NAME toygine)
 set(TOYGINE_SOURCE_PATH ${CMAKE_CURRENT_SOURCE_DIR})
 
 # To distinguish between debug and release builds
-set(CMAKE_DEBUG_POSTFIX "d")
-set(CMAKE_RELWITHDEBINFO_POSTFIX "rd")
+set(CMAKE_DEBUG_POSTFIX "-d")
+set(CMAKE_RELWITHDEBINFO_POSTFIX "-rd")
 
 # Disable automatic re-run of CMake when project files change (drops the ZERO_CHECK target on all generators)
 set(CMAKE_SUPPRESS_REGENERATION TRUE)
