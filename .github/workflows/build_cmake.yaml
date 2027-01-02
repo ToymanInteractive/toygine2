@@ -277,6 +277,16 @@ jobs:
             exit 1
           fi
 
+          # Only the Release install adds files without a postfix: none in bin/ or lib/ means that install is missing.
+          unpostfixed='[-](d|rd)([.]|$)'
+          release_bin=$(cd "$package_dir/bin" && ls | grep -c -v -E -- "$unpostfixed" || true)
+          release_lib=$(cd "$package_dir/lib" && ls | grep -c -v -E -- "$unpostfixed" || true)
+          if [[ "$release_bin" -eq 0 || "$release_lib" -eq 0 ]]; then
+            echo "Expected files without a postfix in bin/ and lib/ from the Release install, found:" >&2
+            ls -R "$package_dir"/bin "$package_dir"/lib >&2 || true
+            exit 1
+          fi
+
           rm "${archives[0]}"
           cmake -E chdir "$repack_dir" cmake -E tar cf "../$preset/${top_dir}-shipping.zip" --format=zip "$top_dir"
           rm -rf "$repack_dir"

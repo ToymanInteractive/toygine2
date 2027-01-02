@@ -853,7 +853,7 @@
         {
             "name": "macos-benchmarks",
             "configurePreset": "macos-benchmarks",
-            "inherits": "default-release"
+            "inherits": "default-shipping"
         },
         {
             "name": "linux-debug",
@@ -873,7 +873,7 @@
         {
             "name": "linux-benchmarks",
             "configurePreset": "linux-benchmarks",
-            "inherits": "default-release"
+            "inherits": "default-shipping"
         },
         {
             "name": "md-debug",
@@ -893,7 +893,7 @@
         {
             "name": "md-benchmarks",
             "configurePreset": "md-benchmarks",
-            "inherits": "default-release"
+            "inherits": "default-shipping"
         },
         {
             "name": "gba-debug",
@@ -913,7 +913,7 @@
         {
             "name": "gba-benchmarks",
             "configurePreset": "gba-benchmarks",
-            "inherits": "default-release"
+            "inherits": "default-shipping"
         },
         {
             "name": "nds-debug",
