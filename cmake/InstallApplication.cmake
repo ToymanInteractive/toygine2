@@ -56,6 +56,10 @@ Install an application in the form the target platform runs.
   ``CMAKE_RELWITHDEBINFO_POSTFIX`` in RelWithDebInfo, with nothing added in Release, so a RelWithDebInfo ROM ships
   beside the Release one as ``<OUTPUT_NAME>-rd<suffix>``. A desktop target installs under its own file name, which
   already carries the postfix (see ``terminal_application()``).
+
+  On Linux and macOS desktop platforms, a Release install also strips the installed executable and writes its debug
+  info beside it in the same component: a ``.debug`` companion with a ``.gnu_debuglink`` section on Linux, or a
+  ``.dSYM`` bundle on macOS, where the stripped executable is re-signed ad hoc. Static libraries keep their DWARF.
 #]=======================================================================]
 function(install_application target)
   cmake_parse_arguments(PARSE_ARGV 1 ARG
@@ -79,9 +83,74 @@ function(install_application target)
   if (TOYGINE_TARGET_PLATFORM STREQUAL "Windows Desktop"
       OR TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop"
       OR TOYGINE_TARGET_PLATFORM STREQUAL "macOS Desktop")
+    if (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
+      if (NOT CMAKE_OBJCOPY OR CMAKE_OBJCOPY MATCHES "-NOTFOUND$" OR NOT CMAKE_STRIP OR CMAKE_STRIP MATCHES "-NOTFOUND$")
+        message(FATAL_ERROR "install_application: objcopy and strip are required to install debug symbols for '${target}'")
+      endif ()
+
+      set(debug_symbols_executable "${ARG_DESTINATION}/$<TARGET_FILE_NAME:${target}>")
+      set(debug_symbols_file "${debug_symbols_executable}.debug")
+    elseif (TOYGINE_TARGET_PLATFORM STREQUAL "macOS Desktop")
+      find_program(TOYGINE_DEBUG_SYMBOLS_DSYMUTIL dsymutil REQUIRED)
+      find_program(TOYGINE_DEBUG_SYMBOLS_CODESIGN codesign REQUIRED)
+      if (NOT CMAKE_STRIP OR CMAKE_STRIP MATCHES "-NOTFOUND$")
+        message(FATAL_ERROR "install_application: strip is required to install debug symbols for '${target}'")
+      endif ()
+
+      get_target_property(is_bundle ${target} MACOSX_BUNDLE)
+      if (is_bundle)
+        set(debug_symbols_executable "${ARG_DESTINATION}/$<TARGET_BUNDLE_DIR_NAME:${target}>/Contents/MacOS/$<TARGET_FILE_NAME:${target}>")
+        set(debug_symbols_file "${ARG_DESTINATION}/$<TARGET_BUNDLE_DIR_NAME:${target}>.dSYM")
+        set(debug_symbols_sign_target "${ARG_DESTINATION}/$<TARGET_BUNDLE_DIR_NAME:${target}>")
+      else ()
+        set(debug_symbols_executable "${ARG_DESTINATION}/$<TARGET_FILE_NAME:${target}>")
+        set(debug_symbols_file "${debug_symbols_executable}.dSYM")
+        set(debug_symbols_sign_target "${debug_symbols_executable}")
+      endif ()
+    endif ()
+
+    # A stripped executable is newer than its build-tree source, so a repeated install would otherwise skip it
+    # and extract its debug info from an already stripped binary. Removing it first makes install copy the fresh build.
+    if (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop" OR TOYGINE_TARGET_PLATFORM STREQUAL "macOS Desktop")
+      install(CODE "
+  if (CMAKE_INSTALL_CONFIG_NAME STREQUAL \"Release\")
+    set(root \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}\")
+    cmake_path(APPEND root \"${debug_symbols_executable}\" OUTPUT_VARIABLE executable_path)
+    file(REMOVE \"\${executable_path}\")
+  endif ()
+" ${component_args})
+    endif ()
+
     install(TARGETS ${target}
             RUNTIME DESTINATION ${ARG_DESTINATION} ${component_args}
             BUNDLE DESTINATION ${ARG_DESTINATION} ${component_args})
+
+    if (TOYGINE_TARGET_PLATFORM STREQUAL "Linux Desktop")
+      install(CODE "
+  if (CMAKE_INSTALL_CONFIG_NAME STREQUAL \"Release\")
+    set(TOYGINE_DEBUG_SYMBOLS_PLATFORM \"Linux\")
+    set(TOYGINE_DEBUG_SYMBOLS_EXECUTABLE \"${debug_symbols_executable}\")
+    set(TOYGINE_DEBUG_SYMBOLS_FILE \"${debug_symbols_file}\")
+    set(TOYGINE_DEBUG_SYMBOLS_OBJCOPY \"${CMAKE_OBJCOPY}\")
+    set(TOYGINE_DEBUG_SYMBOLS_STRIP \"${CMAKE_STRIP}\")
+    include(\"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/InstallDebugSymbols.cmake\")
+  endif ()
+" ${component_args})
+    elseif (TOYGINE_TARGET_PLATFORM STREQUAL "macOS Desktop")
+      install(CODE "
+  if (CMAKE_INSTALL_CONFIG_NAME STREQUAL \"Release\")
+    set(TOYGINE_DEBUG_SYMBOLS_PLATFORM \"macOS\")
+    set(TOYGINE_DEBUG_SYMBOLS_EXECUTABLE \"${debug_symbols_executable}\")
+    set(TOYGINE_DEBUG_SYMBOLS_FILE \"${debug_symbols_file}\")
+    set(TOYGINE_DEBUG_SYMBOLS_SIGN_TARGET \"${debug_symbols_sign_target}\")
+    set(TOYGINE_DEBUG_SYMBOLS_DSYMUTIL \"${TOYGINE_DEBUG_SYMBOLS_DSYMUTIL}\")
+    set(TOYGINE_DEBUG_SYMBOLS_STRIP \"${CMAKE_STRIP}\")
+    set(TOYGINE_DEBUG_SYMBOLS_CODESIGN \"${TOYGINE_DEBUG_SYMBOLS_CODESIGN}\")
+    include(\"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/InstallDebugSymbols.cmake\")
+  endif ()
+" ${component_args})
+    endif ()
+
     return ()
   endif ()
 
